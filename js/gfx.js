@@ -5,7 +5,9 @@
 import { WIDE, M } from './geo.js';
 import { camera, lens, joint, clamp, seeded, smooth } from './math.js';
 import { PAL } from './body.js';
-import { LAMPS, HOUSE } from './level.js';
+import { LAMPS, ROOMS } from './level.js';
+
+const NEAR = 4; // how many rooms with their own light are known at a time
 
 export const SUN = (() => { const v = [-0.62, 0.42, 0.5], l = Math.hypot(...v); return v.map(q => q / l); })(); // where the light comes from: low, behind your left shoulder
 export const SKY = { top: [0.035, 0.055, 0.12], mid: [0.2, 0.15, 0.2], low: [0.62, 0.3, 0.15] };
@@ -35,7 +37,7 @@ void main() {
 const FRAG = `
 precision highp float;
 varying vec3 vP, vN, vC, vL; varying float vM;
-uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[5], lampC[5]; uniform vec4 flash; uniform vec3 flashC; uniform vec2 held; uniform vec4 opt; // held: 1 for what's in your own hands, and how much sun you stand in. opt: torch, moving shadows, detail, brightness
+uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[5], lampC[5], room[${NEAR}]; uniform float roof[${NEAR}]; uniform vec4 flash; uniform vec3 flashC; uniform vec2 held; uniform vec4 opt; // held: 1 for what's in your own hands, and how much sun you stand in. opt: torch, moving shadows, detail, brightness
 float depth(vec4 c) { return dot(c, vec4(1., 1. / 255., 1. / 65025., 0.)); }
 float sees(sampler2D t, vec3 q, float px, float bias) {
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || q.z > 1.) return 1.;
@@ -50,7 +52,7 @@ void main() {
   if (opt.z > 0. || m == 4. || m == 5. || m == 6.) {
     vec4 a = texture2D(grain, uv * .11), b = texture2D(grain, uv * .9);
     if (m == 3.) { c *= .45 + .75 * a.r + .55 * b.g; c = mix(c, c * vec3(1.35, 1.12, .7), smoothstep(.45, .7, a.g)); soft = .2; }
-    else if (m == 2.) { c *= .55 + .5 * a.r + .4 * b.g; c *= 1. - .5 * smoothstep(.62, .66, texture2D(grain, uv * .06).b); shine = .12; }
+    else if (m == 2.) { c *= .55 + .5 * a.r + .4 * b.g; c *= 1. - .22 * smoothstep(.56, .68, texture2D(grain, uv * .031).r); c *= 1. - .5 * smoothstep(.02, .004, abs(texture2D(grain, uv * .055 + .3).r - .47)) * smoothstep(.4, .6, texture2D(grain, uv * .023).g); shine = .12; }
     else if (m == 12.) { c *= .5 + .6 * a.r + .4 * b.g; }
     else if (m == 4.) { float y = fract(vL.y / .17); c *= (.62 + .38 * smoothstep(0., .16, y)) * (.95 + .1 * y); c *= .68 + .3 * a.r + .25 * texture2D(grain, uv * vec2(.12, 1.6)).b; c = mix(c, c * vec3(.62, .6, .5), smoothstep(.7, .0, vL.y) * .7 * a.g); }
     else if (m == 5.) { vec2 s = vec2(vL.x / .34, vL.y / .13); float row = floor(s.y); s.x += mod(row, 2.) * .5; vec2 f = fract(s); c *= (.55 + .45 * smoothstep(0., .2, f.y)) * (.8 + .2 * smoothstep(.0, .06, f.x)) * (.7 + .6 * fract(sin(dot(floor(s), vec2(12.9, 78.2))) * 43.7)); c *= .7 + .5 * b.g; }
@@ -62,13 +64,13 @@ void main() {
     else if (m == 13.) { shine = .3; gloss = 30.; }
   }
   if (m == 9.) { shine = .55; gloss = 30.; c *= .8 + .35 * texture2D(grain, uv * .5).r; }
-  vec3 at = held.x > .5 ? eye : vP; float inside = step(${HOUSE.x0.toFixed(2)}, at.x) * step(at.x, ${HOUSE.x1.toFixed(2)}) * step(${HOUSE.z0.toFixed(2)}, at.z) * step(at.z, ${HOUSE.z1.toFixed(2)}) * step(at.y, ${(HOUSE.h + 0.02).toFixed(2)});
+  vec3 at = held.x > .5 ? eye : vP; float in_ = 0.; for (int i = 0; i < ${NEAR}; i++) { vec4 r = room[i]; in_ = mix(in_, float(i + 1), step(r.x, at.x) * step(at.x, r.z) * step(r.y, at.z) * step(at.z, r.w) * step(at.y, roof[i])); } float inside = min(1., in_);
   vec3 light = mix(vec3(.2, .15, .13), vec3(.3, .32, .5), N.y * .5 + .5) * mix(1., .42, inside);
   float d = dot(N, sun); d = max(0., mix(d, d * .5 + .5, soft));
   if (held.x > .5) d *= held.y; // no shadow maps on your own hands: this close, their dots are as big as the gun, and they swim over it when you turn
   else if (d > 0.) { vec4 q = stillVP * vec4(vP + N * .05, 1.); d *= sees(still, q.xyz * .5 + .5, ${(1 / 2048).toFixed(8)}, .0012); if (opt.y > 0. && d > 0.) { q = movingVP * vec4(vP + N * .03, 1.); d *= sees(moving, q.xyz * .5 + .5, ${(1 / 512).toFixed(8)}, .004); } }
   vec3 sunC = vec3(2.1, 1.22, .62); light += sunC * d; vec3 mid = V + sun; vec3 spec = sunC * d * pow(clamp(dot(N, mid / max(length(mid), .05)), 0., 1.), gloss) * (held.x > .5 ? .3 : 1.);
-  for (int i = 0; i < 5; i++) { float room = lampC[i].w > .5 ? inside : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i].rgb * f * f * room * (.35 + .65 * max(0., dot(N, L / sqrt(q + .001)))) * 1.5; }
+  for (int i = 0; i < 5; i++) { float own = lampC[i].w > .5 ? 1. - min(1., abs(lampC[i].w - in_)) : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i].rgb * f * f * own * (.35 + .65 * max(0., dot(N, L / sqrt(q + .001)))) * 1.5; }
   { float a = dot(-V, look), f = smoothstep(.8, .97, a) * opt.x / (1. + far * far * .012); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(clamp(dot(N, V), 0., 1.), gloss); }
   if (flash.w > 0.) { vec3 L = flash.xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (flash.w * flash.w)); light += flashC * f * f * (.4 + .6 * max(0., dot(N, L / sqrt(q + .001)))); }
   if (m == 7. || m == 8. || m == 13.) light += vec3(.4, .3, .32) * pow(1. - clamp(dot(N, V), 0., 1.), 3.) * (1. - inside * .7);
@@ -99,7 +101,7 @@ export class Gfx {
     this.fxV = gl.createBuffer(); this.fxMax = 540; this.fxD = new Float32Array(this.fxMax * 4 * 10); gl.bindBuffer(gl.ARRAY_BUFFER, this.fxV); gl.bufferData(gl.ARRAY_BUFFER, this.fxD.byteLength, gl.DYNAMIC_DRAW);
     const ix = new Uint16Array(this.fxMax * 6); for (let k = 0; k < this.fxMax; k++) ix.set([0, 1, 2, 0, 2, 3].map(q => q + k * 4), k * 6); this.fxI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.fxI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     this.vp = new Float32Array(16); this.stillVP = sunView(0, 0, 34, 70); this.movingVP = new Float32Array(16); 
-    this.lampP = new Float32Array(20); this.lampC = new Float32Array(20); this.flash = [0, 0, 0, 0]; this.flashC = [0, 0, 0];
+    this.lampP = new Float32Array(20); this.lampC = new Float32Array(20); this.room = new Float32Array(NEAR * 4); this.roof = new Float32Array(NEAR); this.flash = [0, 0, 0, 0]; this.flashC = [0, 0, 0];
   }
   program(v, f) {
     const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, 'precision highp float;\n' + v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(q)); gl.attachShader(p, q); }
@@ -108,7 +110,7 @@ export class Gfx {
   }
   mesh(g) { // to the graphics chip
     const gl = this.gl, m = { n: g.i.length, v: gl.createBuffer(), i: gl.createBuffer() }; if (g.n > 65535) throw new Error('too many corners: ' + g.n);
-    gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.i), gl.STATIC_DRAW); return m;
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bufferData(gl.ARRAY_BUFFER, g.v instanceof Float32Array ? g.v : new Float32Array(g.v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.i), gl.STATIC_DRAW); return m;
   }
   makeGrain() { // one small picture of noise in four flavors, repeated everywhere: clouds, speckle, wood
     const gl = this.gl, S = 256, d = new Uint8Array(S * S * 4), layer = (seed, fx, fy) => { const R = seeded(seed), g = Float32Array.from({ length: fx * fy }, R); return (x, y) => { const u = x / S * fx, v = y / S * fy, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b), q = (p, r) => g[(r % fy) * fx + p % fx]; return (q(i, j) * (1 - s) + q(i + 1, j) * s) * (1 - t) + (q(i, j + 1) * (1 - s) + q(i + 1, j + 1) * s) * t; }; };
@@ -118,15 +120,22 @@ export class Gfx {
   }
   target(S) { const gl = this.gl, t = gl.createTexture(), f = gl.createFramebuffer(), r = gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, S, S); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, S }; }
 
-  level(l) { this.world = { near: [l.mesh, ...l.more].map(m => this.mesh(m)), far: this.mesh(l.far), blades: this.mesh(l.blades) }; this.sunAt = null; }
+  level(l) { // every part goes to the graphics chip, and says from how far away it's still drawn
+    const gl = this.gl; for (const p of this.parts || []) { gl.deleteBuffer(p.m.v); gl.deleteBuffer(p.m.i); } this.parts = l.parts.map(p => ({ ...p, m: this.mesh(p.g) })); this.sunAt = null; this.bound = null;
+  }
+  // The parts in front of you, nearest first, so what's hidden behind a house costs less
+  seen(cam, aspect) {
+    const L = lens(aspect), s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), wide = L.tanX * (1 + Math.abs(cam.pitch)) + Math.abs(Math.sin(cam.pitch)) * 1.2, out = []; for (const p of this.parts) { const [x0, z0, x1, z1] = p.box, d = Math.hypot(Math.max(x0 - cam.x, 0, cam.x - x1), Math.max(z0 - cam.z, 0, cam.z - z1)); if (d > p.reach) continue; let l = 0, r = 0, b = 0; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { const X = x - cam.x, Z = z - cam.z, a = X * s - Z * c, q = X * c + Z * s; if (a < -1) b++; if (q < -a * wide - 1) l++; if (q > a * wide + 1) r++; } if (d > 0 && (b > 3 || l > 3 || r > 3)) continue; p.d = d; out.push(p); } return out.sort((a, b) => a.d - b.d);
+  }
   // The shadows of things that never move are drawn once for the part of the map you're in, and again when you've gone far enough
   settle(x, z) {
-    if (this.sunAt && Math.abs(x - this.sunAt[0]) < 9 && Math.abs(z - this.sunAt[1]) < 9) return; const q = 68 / 2048 * 64; this.sunAt = [Math.round(x / q) * q, Math.round(z / q) * q]; sunView(...this.sunAt, 34, 70, this.stillVP); const gl = this.gl; this.bound = null; this.into(this.still); this.use(this.solidS, this.stillVP); gl.disable(gl.CULL_FACE); for (const m of [...this.world.near, this.world.far]) this.put(m); gl.enable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.draws = 0;
+    if (this.sunAt && Math.abs(x - this.sunAt[0]) < 9 && Math.abs(z - this.sunAt[1]) < 9) return; const q = 68 / 2048 * 64; this.sunAt = [Math.round(x / q) * q, Math.round(z / q) * q]; sunView(...this.sunAt, 34, 70, this.stillVP); const gl = this.gl; this.bound = null; this.into(this.still); this.use(this.solidS, this.stillVP); gl.disable(gl.CULL_FACE); for (const p of this.parts) if (!p.grass && !p.bare && p.box[0] < x + 46 && p.box[2] > x - 46 && p.box[1] < z + 46 && p.box[3] > z - 46) this.put(p.m); gl.enable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.draws = 0;
   }
   // The five lamps that matter most. The last in line fades out before another takes its place, so nothing snaps on or off when you turn or walk
-  lamps(x, z) {
+  lamps(x, z, cam) {
+    const far = r => Math.hypot(Math.max(r.x0 - cam.x, 0, cam.x - r.x1), Math.max(r.z0 - cam.z, 0, cam.z - r.z1)), near = ROOMS.length > NEAR ? [...ROOMS].sort((a, b) => far(a) - far(b)).slice(0, NEAR) : ROOMS; this.room.fill(9e3); near.forEach((r, i) => { this.room.set([r.x0, r.z0, r.x1, r.z1], i * 4); this.roof[i] = r.h + 0.02; });
     const l = LAMPS.map(l => [Math.hypot(l[0] - x, l[2] - z) - l[3], l]).sort((a, b) => a[0] - b[0]), next = l[5][0];
-    for (let i = 0; i < 5; i++) { const [d, q] = l[i], k = smooth((next - d) / 3); this.lampP.set(q.slice(0, 4), i * 4); this.lampC.set([q[4] * k, q[5] * k, q[6] * k, q[0] > HOUSE.x0 && q[0] < HOUSE.x1 && q[2] > HOUSE.z0 && q[2] < HOUSE.z1 ? 1 : 0], i * 4); }
+    for (let i = 0; i < 5; i++) { const [d, q] = l[i], home = q[7] ??= 1 + ROOMS.findIndex(r => q[0] > r.x0 && q[0] < r.x1 && q[2] > r.z0 && q[2] < r.z1 && q[1] < r.h + 0.1), at = home && 1 + near.indexOf(ROOMS[home - 1]), k = home && !at ? 0 : smooth((next - d) / 3); this.lampP.set(q.slice(0, 4), i * 4); this.lampC.set([q[4] * k, q[5] * k, q[6] * k, at], i * 4); }
   }
   into(t) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, t.S, t.S); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
   use(q, vp) { this.gl.useProgram(q.p); this.now = q; this.gl.uniformMatrix4fv(q.u.vp, false, vp); return q.u; }
@@ -136,15 +145,15 @@ export class Gfx {
   // One picture. o: { cam, w, h, time, bodies: [[mesh, palette]], hand: [[mesh, palette]], fx: Fx, torch }
   frame(o) {
     const gl = this.gl, { cam, w, h } = o, aspect = w / h; this.draws = 0; this.bound = null;
-    const cp = Math.cos(cam.pitch), look = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp]; camera(this.vp, cam, aspect); this.settle(cam.x + look[0] * 8, cam.z + look[2] * 8); this.lamps(cam.x + look[0] * 5, cam.z + look[2] * 5);
+    const cp = Math.cos(cam.pitch), look = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp]; camera(this.vp, cam, aspect); this.settle(cam.x + look[0] * 8, cam.z + look[2] * 8); this.lamps(cam.x + look[0] * 5, cam.z + look[2] * 5, cam);
     if (this.shadows) { const R = 13, q = R * 2 / 512, X = Math.round((cam.x + look[0] * 8) / q / 4) * q * 4, Z = Math.round((cam.z + look[2] * 8) / q / 4) * q * 4; sunView(X, Z, R, 40, this.movingVP); this.into(this.moving); this.use(this.skinS, this.movingVP); for (const [m, pal, x, z] of o.bodies) if (Math.abs(x - X) < R + 2 && Math.abs(z - Z) < R + 2) this.body(m, pal); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     gl.viewport(0, 0, w, h); gl.clearColor(0.1, 0.08, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.still.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.moving.t); gl.activeTexture(gl.TEXTURE0);
-    const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform4fv(u.lampC, this.lampC); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
+    const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform4fv(u.lampC, this.lampC); gl.uniform4fv(u.room, this.room); gl.uniform1fv(u.roof, this.roof); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
     // Your own hands come first, in a thin slice of depth nothing else uses. So nothing can cover them, and they're there even in a picture that isn't finished
     if (o.hand?.length) { gl.depthRange(0, 0.1); lit(this.skin, true); for (const [m, pal] of o.hand) this.body(m, pal); } gl.depthRange(0.1, 1);
     lit(this.skin); for (const [m, pal, x, z] of o.bodies) if ((x - cam.x) * look[0] + (z - cam.z) * look[2] > -2.2) this.body(m, pal);
-    lit(this.solid); for (const m of this.world.near) this.put(m); this.put(this.world.far);
-    if (this.grass > 0) { gl.disable(gl.CULL_FACE); const u = lit(this.blades); gl.uniform2f(u.wind, o.time * 1.6, 0); gl.uniform3f(u.near, cam.x, 0, cam.z); this.put(this.world.blades, this.grass); gl.enable(gl.CULL_FACE); }
+    const seen = this.seen(cam, aspect); lit(this.solid); for (const p of seen) if (!p.grass) this.put(p.m);
+    if (this.grass > 0) { gl.disable(gl.CULL_FACE); const u = lit(this.blades); gl.uniform2f(u.wind, o.time * 1.6, 0); gl.uniform3f(u.near, cam.x, 0, cam.z); for (const p of seen) if (p.grass) this.put(p.m, this.grass); gl.enable(gl.CULL_FACE); }
     { const q = this.sky, u = q.u, L = lens(aspect), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), sp = Math.sin(cam.pitch); gl.useProgram(q.p); this.bound = null; gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.enableVertexAttribArray(0); for (const i of [1, 2, 3, 4, 5]) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(u.lensV, L.tanX, L.tanY, cam.shift || 0, 0); gl.uniform3f(u.right, cy, 0, sy); gl.uniform3f(u.up, -sy * sp, cp, cy * sp); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3fv(u.top, SKY.top); gl.uniform3fv(u.mid, SKY.mid); gl.uniform3fv(u.low, SKY.low); gl.uniform1i(u.grain, 0); gl.uniform2f(u.time, o.time, o.time); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); this.draws++; }
     if (o.fx) this.sparks(o.fx.fill(this.fxD, this.fxMax, cam, look)); gl.depthMask(true);
     if (o.hand?.length) { if (o.fx?.near) { gl.depthRange(0, 0.1); gl.depthMask(false); this.sparks(o.fx.near(this.fxD, cam, look)); gl.depthMask(true); } } gl.depthRange(0, 1);

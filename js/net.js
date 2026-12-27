@@ -7,7 +7,7 @@
 // `fb` holds the Firebase functions and `rtc` the browser's direct connections. Both are passed in, so tests run the same code.
 export const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const SEATS = ['a', 'b', 'c', 'd'];
-export const BUILD = 3; // goes up when an old and a new version could no longer play together
+export const BUILD = 4; // goes up when an old and a new version could no longer play together
 const TOP = 'county', KNOCK = 'countyknock';
 const rand = n => { const b = new Uint32Array(n); globalThis.crypto.getRandomValues(b); return [...b].map(q => ABC[q % 32]).join(''); };
 export const newCode = () => rand(6);
@@ -47,11 +47,11 @@ export class Net {
     for (const s of SEATS) if (s !== seat) { w('me/' + s, v => this.meet(s, v)); w('on/' + s, v => { this.seen ||= {}; this.seen[s] = v || 0; }); }
     this.offs.push(F.onChildAdded(this.room('box/' + seat), c => { if (read.has(c.key)) return; read.add(c.key); const v = c.val(); F.remove(this.room(`box/${seat}/${c.key}`)).catch(() => {}); this.mail(v); }, () => {})); this.nextBeat = 0; return seat;
   }
-  card() { return JSON.stringify({ n: this.info.name || '', s: this.sid, v: BUILD, k: this.key, u: this.info.n || 0 }); }
+  card() { return JSON.stringify({ n: this.info.name || '', s: this.sid, v: BUILD, k: this.key, u: this.info.n || 0, l: this.info.level || '' }); } // l: which level they're in. Empty while somebody who just came in doesn't know yet
   rename(name) { this.info.name = name; if (this.code) this.fb.set(this.room('me/' + this.seat), this.card()).catch(() => {}); }
   meet(s, v) { // somebody sat down, changed their name, came back or left
     let q = null; try { q = v && JSON.parse(v); } catch { /* unreadable */ } const old = this.links.get(s); if (!q || typeof q.s !== 'string') { if (old) { old.close(); this.links.delete(s); } delete this.mates[s]; return this.say('mates'); }
-    this.mates[s] = { name: cleanName(q.n), v: +q.v || 0, n: +q.u || 0, sid: q.s, key: /^[A-Z2-9]{8}$/.test(q.k) ? q.k : q.s }; if (q.v === BUILD) this.link(s, q.s); this.say('mates');
+    this.mates[s] = { name: cleanName(q.n), v: +q.v || 0, n: +q.u || 0, level: String(q.l || '').slice(0, 12), sid: q.s, key: /^[A-Z2-9]{8}$/.test(q.k) ? q.k : q.s }; if (q.v === BUILD) this.link(s, q.s); this.say('mates');
   }
   link(s, sid) { let l = this.links.get(s); if (l && l.sid === sid) return l; l?.close(); l = new Link(this, s, sid); this.links.set(s, l); this.say('link', s); return l; }
   kicked(why) { if (!this.code) return; this.forget(); this.say('out', why); }

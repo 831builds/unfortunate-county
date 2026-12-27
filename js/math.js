@@ -58,3 +58,7 @@ export function project(vp, x, y, z) {
 }
 // Seeded chance, the same on every phone
 export const seeded = s => () => { s = Math.imul(s ^ s >>> 15, s | 1); s ^= s + Math.imul(s ^ s >>> 7, s | 61); return ((s ^ s >>> 14) >>> 0) / 4294967296; };
+// Boxes: x0, y0, z0, x1, y1, z1
+export function hitBox(s, o, d, most) { // how far along the ray, or `most` if it misses
+  let a = 0, b = most; for (let i = 0; i < 3; i++) { const q = 1 / (d[i] || 1e-12); let t0 = (s[i] - o[i]) * q, t1 = (s[i + 3] - o[i]) * q; if (t0 > t1) { const t = t0; t0 = t1; t1 = t; } if (t0 > a) a = t0; if (t1 < b) b = t1; if (a > b) return most; } return a;
+}

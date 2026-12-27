@@ -1,7 +1,7 @@
 // The car you can drive. The one at the wheel moves it on their own phone and tells the others.
 import { Geo, M, hex, shade } from './geo.js';
 import { clamp, wrapAngle, lerp } from './math.js';
-export const JEEP = { fast: 14, back: 4.5, pull: 7.5, brake: 15, turn: 0.62, base: 2.4, wide: 0.92, long: 1.95, hits: 3, hurt: 40, kill: 6, park: { x: 12.9, z: 13.2, yaw: 0 } }; // meters and seconds. hits: shots in the tank or engine before it goes. hurt: what that costs the people inside. kill: the speed that ends a zombie
+export const JEEP = { fast: 14, back: 4.5, pull: 7.5, brake: 15, turn: 0.62, base: 2.4, wide: 0.92, long: 1.95, hits: 3, hurt: 40, kill: 6, park: { x: 0, z: 0, yaw: 0 } }; // meters and seconds. hits: shots in the tank or engine before it goes. hurt: what that costs the people inside. kill: the speed that ends a zombie
 export const SPOTS = [[-0.42, -0.02], [0.42, -0.02], [-0.42, 1.02], [0.42, 1.02]]; // where people sit: across, along. The first one drives
 export const place = (c, x, z) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return [c.x + x * k - z * s, c.z + x * s + z * k]; };
 export const into = (c, x, z) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), a = x - c.x, b = z - c.z; return [a * k + b * s, -a * s + b * k]; };

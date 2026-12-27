@@ -1,6 +1,6 @@
 // The zombies' side of things. One phone in the group (the "host") runs this and tells the others what happened.
 // If that phone leaves, the next one carries on from the last picture it got, so nothing starts over.
-import { GATES, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
+import { GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
 import { DOORS, WOOD, boards, full, shut } from './doors.js';
 import { JEEP, SPOTS, place, into, shove } from './jeep.js';
 import { RIGS, BARRELS, JEEPS } from './boom.js';
@@ -10,7 +10,7 @@ import { clamp, turnTo, wrapAngle } from './math.js';
 
 export const REST = 0, FIGHT = 1, OVER = 2;       // what the round is doing
 export const WALK = 0, BITE = 1, DEAD = 2;        // what a zombie is doing
-export const SEATS = ['a', 'b', 'c', 'd'];
+export const SEATS = ['a', 'b', 'c', 'd'], LOSTAT = 62; // left this far behind, a zombie takes a shortcut: it turns up at a gap closer to you
 const LEGS = LOST[4] | LOST[5], ARMS = LOST[2] | LOST[3];
 export const traits = id => { const s = Math.sin(id * 127.1) * 43758.5453, seed = s - Math.floor(s); return { seed, size: 0.95 + (seed * 7 % 1) * 0.13 }; }; // the same on every phone, so it never has to be sent
 
@@ -28,15 +28,18 @@ const STEPS = 15; const packD = z => z.d.reduce((n, v, i) => i === 1 ? n : n * 1
 export const waveSize = (n, crew) => Math.min(40, Math.round((3 + n * 2) * (0.7 + 0.45 * crew)));
 
 export class Sim {
-  constructor(level, chance = Math.random) { this.solids = level.solids; this.walk = level.walk; this.blocked = blockedCells(level.walk.filter(b => b.door === undefined)); this.doorAt = doorCells(DOORS.map(shut)); this.chance = chance; this.on = {}; this.fields = {}; this.zs = new Map(); this.acks = [0, 0, 0, 0]; this.kills = [0, 0, 0, 0]; this.owners = [0, 0, 0, 0]; this.away = []; this.absent = [0, 0, 0, 0]; this.turn = 0; this.fresh(1); }
+  constructor(level, chance = Math.random) { this.solids = level.solids; this.walk = level.free; this.blocked = blockedCells(level.free.filter(b => b.door === undefined)); this.doorAt = doorCells(DOORS.map(shut)); this.chance = chance; this.on = {}; this.fields = {}; this.zs = new Map(); this.acks = [0, 0, 0, 0]; this.kills = [0, 0, 0, 0]; this.owners = [0, 0, 0, 0]; this.away = []; this.absent = [0, 0, 0, 0]; this.turn = 0; this.fresh(1); }
   fresh(round) { this.round = round; this.zs.clear(); this.wave = 0; this.phase = REST; this.timer = 6; this.left = 0; this.blown = 0; this.fuses = []; this.doors = DOORS.map(() => 0); this.park(); this.nextId ||= 1; }
   park() { this.car = { ...JEEP.park, v: 0, steer: 0, hurt: 0, seats: [0, 0, 0, 0] }; } // seats: who sits where, counted from 1
   where(r) { return r.kind === 'jeep' ? this.car : r; }
   // Kills belong to a person, not to a seat: they last through new rounds, and wait for you when you drop out. keys: who sits where, or null
   seats(keys) { keys.forEach((k, i) => { const was = this.owners[i]; if (!k || was === k) return; if (was) { this.away = this.away.filter(q => q[0] !== was); if (this.kills[i]) this.away.push([was, this.kills[i]]); if (this.away.length > 12) this.away.shift(); } const seat = this.owners.indexOf(k); if (seat >= 0) { this.away.push([k, this.kills[seat]]); this.owners[seat] = this.kills[seat] = 0; } /* came back in another chair */ const mine = this.away.find(q => q[0] === k); this.away = this.away.filter(q => q[0] !== k); this.kills[i] = mine ? mine[1] : was ? 0 : this.kills[i]; this.owners[i] = k; if (was) this.acks[i] = 0; }); }
   say(k, ...v) { this.on[k]?.(...v); }
+  gate() { // they come from where you are, but never right next to anybody
+    const near = this.targets?.length ? this.targets[Math.floor(this.chance() * this.targets.length)] : { x: START.x, z: START.z }, far = GATES.map(q => [q, Math.hypot(q[0] - near.x, q[1] - near.z)]).filter(q => (this.targets || []).every(p => Math.hypot(q[0][0] - p.x, q[0][1] - p.z) > 17)).sort((a, b) => a[1] - b[1]); return [near, (far[Math.floor(this.chance() * Math.min(5, far.length))] || [GATES[0]])[0]];
+  }
   spawn() {
-const near = this.targets?.length ? this.targets[Math.floor(this.chance() * this.targets.length)] : { x: 0, z: 0 }, far = GATES.map(q => [q, Math.hypot(q[0] - near.x, q[1] - near.z)]).filter(q => (this.targets || []).every(p => Math.hypot(q[0][0] - p.x, q[0][1] - p.z) > 17)).sort((a, b) => a[1] - b[1]), g = (far[Math.floor(this.chance() * Math.min(5, far.length))] || [GATES[0]])[0]; // they come from where you are, but never right next to anybody
+    const [near, g] = this.gate();
     const id = this.nextId++, fast = this.wave > 2 && this.chance() < Math.min(0.45, (this.wave - 2) * 0.09); if (this.nextId > 9999) this.nextId = 1;
     this.zs.set(id, { id, kind: Math.floor(this.chance() * KINDS.length), x: g[0] + (this.chance() - 0.5) * 4, z: g[1] + (this.chance() - 0.5) * 4, yaw: Math.atan2(near.x - g[0], g[1] - near.z), ...sound(fast), st: WALK, at: 0, hd: 0, sp: fast ? 2.5 + this.chance() * 0.4 : 0.95 + this.chance() * 0.55 + Math.min(0.5, this.wave * 0.06), stun: 0, gone: 0 });
   }
@@ -51,7 +54,7 @@ const near = this.targets?.length ? this.targets[Math.floor(this.chance() * this
     this.think = (this.think || 0) - dt; if (this.think <= 0) { this.think = 0.09; const i = this.turn = (this.turn + 1) % 4, p = players[i], closed = this.doors.map(v => v > 0); players.forEach((q, k) => { if (!q || q.down) delete this.fields[k]; else if (k === i || !this.fields[k]) this.fields[k] = flow(this.blocked, q.x, q.z, this.fields[k], this.doorAt, closed); }); } // one player's map at a time, so no frame gets all the work
     const list = [...this.zs.values()]; for (const z of list) {
       if (z.st === DEAD) { z.gone += dt; if (z.gone > 7) this.zs.delete(z.id); continue; }
-      let best = -1, bd = 1e9; players.forEach((p, i) => { if (!p || p.down) return; const d = Math.hypot(p.x - z.x, p.z - z.z) + (i === z.who ? -1.5 : 0); if (d < bd) { bd = d; best = i; } }); z.who = best; z.stun = Math.max(0, z.stun - dt);
+      let best = -1, bd = 1e9; players.forEach((p, i) => { if (!p || p.down) return; const d = Math.hypot(p.x - z.x, p.z - z.z) + (i === z.who ? -1.5 : 0); if (d < bd) { bd = d; best = i; } }); z.who = best; if (best >= 0 && (bd > LOSTAT || bd > 40 && this.fields[best]?.[cellOf(z.x, z.z)] === 65535)) { const [, g] = this.gate(); if (Math.hypot(g[0] - players[best].x, g[1] - players[best].z) < bd - 15) { z.x = g[0] + this.chance() - 0.5; z.z = g[1] + this.chance() - 0.5; z.st = WALK; z.at = z.door = 0; } } z.stun = Math.max(0, z.stun - dt);
       const crawl = !!(z.lost & LEGS); if (best < 0) { z.st = WALK; continue; } const p = players[best], dx = p.x - z.x, dz = p.z - z.z, d = Math.hypot(dx, dz), reach = crawl ? 1.15 : 1.25;
       if (z.st === BITE && z.door) { const was = z.at, D = DOORS[z.door - 1]; z.at += dt; z.yaw = turnTo(z.yaw, D.ax === 'x' ? (z.z > D.at ? 0 : Math.PI) : z.x > D.at ? -Math.PI / 2 : Math.PI / 2, dt * 5); if (was < 0.42 && z.at >= 0.42 && this.doors[D.id] > 0) this.doors[D.id]--; if (z.at > 1.15 || !this.doors[D.id]) { z.st = WALK; z.at = 0; z.door = 0; } continue; }
       if (z.st === BITE) { const was = z.at; z.at += dt; z.yaw = turnTo(z.yaw, Math.atan2(dx, -dz), dt * 3); if (was < 0.42 && z.at >= 0.42 && d < reach + 0.35 && this.clear(z, p)) this.say('bite', best, (z.lost & ARMS) === ARMS ? 4 : crawl ? 7 : 11, z.id); if (z.at > 1.15) { z.st = WALK; z.at = 0; } continue; }

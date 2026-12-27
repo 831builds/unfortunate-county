@@ -12,7 +12,13 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Version 1 is one test block: a house, a shed, a warehouse next door, a road that loops around all of it, a car you can drive, doors you can board up, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
+Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
+
+The street is being built in three steps:
+
+1. **The street itself** (done, December 26, 2026): roads, blockades, about 40 buildings from the outside, the health bar at the top.
+2. **Going inside:** about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
+3. **Holding out:** hordes, with a warning sound and a short time to get ready. Windows can be shot through and boarded up like doors.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -41,14 +47,20 @@ Made by the owner:
 | Damage and aim | True to the kind of gun. Weak guns don't kill in one hit |
 | Ammo | It runs out, the pistol's too. In the main game it is scarce, but nobody should be running out all the time |
 | Sound | No crickets: they sounded like a phone ringing |
-| Updates | The owner says when a new version goes to GitHub. Until then it's built, tested and held |
+| Updates | Anything bigger than a small fix goes out by itself once it's tested |
 | First step | A small test level with zombies, a house, some guns and grenades |
+| First level | One street with houses. The other roads are blocked by wrecks, fences and other random things. About a third of the buildings can be entered |
+| Loot | Food heals. Bandages, body armor, better guns and wood are in the houses |
+| Hordes | They force you to hole up in a house and shoot through windows and doors |
+| Health | A bar at the top of the screen |
 | Later | An open world survival game |
 | Privacy | No personal information anywhere in this repository |
 
 Picked while building, easy to change:
 
-- **Grenades:** tap the grenade button, then tap where it should land. No friendly fire.
+- **The street's gaps:** every blockade and back fence has gaps where a zombie fits and you don't. That's how they get in, from 29 spots. `tests/street.mjs map` proves there's no way out.
+- **Left behind:** a zombie more than 62 meters away from everybody takes a shortcut and turns up at a gap closer by.
+- **Grenades:** tap the grenade button, then tap where it should land.
 - **Switching weapons:** hold the weapon button and everything you carry fans out around the thumb. Slide to one and let go. A quick tap goes back to the one before. Everybody finds their own copy of each weapon.
 - **A fourth gun** is never picked up by itself. An icon offers a trade for the gun in your hands, which then lies there instead. Melee weapons work the same way.
 - **Everybody starts with** a pistol (12 and 60 spare) and a hammer, which never runs out. A box of ammo gives 36 for the pistol, more than for most other guns.
@@ -85,7 +97,9 @@ Picked while building, easy to change:
 | Drive | the walking thumb: push where you want to go | WASD |
 | Talk | hold the microphone | hold T |
 
-No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
+No legs means it crawls, no arms means it can only bite. On the street the shotgun is on a porch near the start, the bat is on another one further up, and the rest is behind the houses.
+
+In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
 ### Sprinting
 
@@ -147,22 +161,25 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/icons.js` | drawings on the buttons |
 | `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance |
 | `js/fresh.js` | notices a newer version and loads it |
-| `js/look.js`, `look.html` | the picture test for a phone |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
-| `js/level.js` | the yard, walls, ways around things, where things lie |
+| `js/level.js` | which level is on, its boxes, what a shot touches, ways around things |
+| `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
+| `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
+| `js/yard.js` | the practice yard |
 | `js/gfx.js` | the renderer and its automatic speed control |
 | `js/geo.js`, `js/guns.js`, `js/fx.js`, `js/scene.js` | shapes, guns, blood and smoke, putting one picture together |
 | `js/audio.js`, `js/words.js` | sounds, everything the game says |
 
-**Speed:** the shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 65 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
+**Speed:** the street is cut into parts of 40 meters. Only the parts in front of you are drawn, small things like railings only up close, and shots, feet and zombies only look at the boxes near them. The shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 75 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
 
 ## Running and testing
 
-Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, `?bot=1` lets the computer play, and `?blind=1` runs everything but the picture, for a test browser with no 3D. `four.html?n=5` adds a fifth player who should be turned away. `lines.html` shows whether a browser can open direct lines at all.
+Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, `?bot=1` lets the computer play, and `?blind=1` runs everything but the picture, for a test browser with no 3D. `four.html?n=5` adds a fifth player who should be turned away, and `&level=yard` checks that everybody follows the first one. `lines.html` shows whether a browser can open direct lines at all.
 
 | Test | What it checks |
 |---|---|
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
+| `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
 | `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |
 | `tests/crew.mjs doors`, `car`, `arms`, `waves` | boards, the car, damage table, weapon trades, and that waves can be won with only the pistol and the hammer, alone and with four |
@@ -182,13 +199,17 @@ The network tests need the Firebase database and sign-in emulators on ports 9000
 - *Shadows.* Hard-edged tree shadows slid over the hands in blocks. Hands now use one soft value for sun or shade.
 - *Size.* When a slow moment made the picture smaller, that happened right after drawing, so one empty picture was shown. Now it happens before.
 
-Two more things were changed on suspicion only: the canvas doesn't ask for `desynchronized` any more, because that lets a browser show a picture before it's finished, and the hands are drawn first instead of last. `tests/steady.mjs` keeps watch over lamps and shadows, `tests/page.mjs` over the size. Version 11 was confirmed fixed on that phone the same evening. If a phone ever shows it again, `look.html` draws the same turn four ways and asks which ones look wrong. `js/gfx-old.js` is the old renderer, kept only for that page.
+Two more things were changed on suspicion only: the canvas doesn't ask for `desynchronized` any more, because that lets a browser show a picture before it's finished, and the hands are drawn first instead of last. `tests/steady.mjs` keeps watch over lamps and shadows, `tests/page.mjs` over the size. Version 11 was confirmed fixed on that phone the same evening.
 
 ## How updates go out
 
 The start screen shows the version number. `version.json` says which one is newest, and the page reads it past every cache when it opens, when you come back to it, and once a minute. On the start screen a newer version loads by itself. During a game a button offers it, and after that you're back in the same room and seat. All files of a build carry the same number (`tests/ship.sh`).
 
 Updates are built and tested first. Anything bigger than a small fix goes out as soon as it's finished and tested. Small fixes ride along with the next one, or go out when the owner says push. Unfinished work stays out of this folder, and changes to the shared database rules always wait for the owner's yes.
+
+## Credits
+
+The street's layout is loosely based on building outlines from OpenStreetMap, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Names, colors, signs and everything else are made up.
 
 ## Not tested yet
 

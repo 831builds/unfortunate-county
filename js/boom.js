@@ -2,14 +2,13 @@
 // and what a shot hits. Who gets hurt is decided by the phone that runs the zombies, in sim.js.
 import { Geo, M, WIDE, hex, shade } from './geo.js';
 import { jeepMesh, JEEP } from './jeep.js';
-import { hitBox } from './level.js';
+import { hitBox } from './math.js';
 import { DOORS } from './doors.js';
 
 export const BLAST = { car: 6.6, barrel: 5, hurt: { car: 95, barrel: 75, nade: 85 } }; // how far they reach, in meters, and what they cost a player right next to one. It drops to nothing at the edge, and a wall in between stops it
-const car = (x, z, side, paint) => ({ kind: 'car', x, z, turn: side ? Math.PI / 2 : 0, side, paint, wide: BLAST.car }), barrel = (x, z) => ({ kind: 'barrel', x, z, turn: x * 7 + z, wide: BLAST.barrel });
-export const RIGS = [car(13, 3, 0, 0x7a3430), car(-12.6, 12.2, 1, 0x3f5a6a), car(6.2, 25.5, 1, 0x8a7a4a), barrel(10.1, 1.2), barrel(18.9, -6.9), barrel(19.6, -7.4), barrel(-18.7, 5.2), barrel(-19.3, 5.7), barrel(-5.9, -19.4), barrel(18.7, 0.2), barrel(16.5, 19.6), barrel(-9.1, 14.6), barrel(33.4, 9.6), barrel(34.1, 10), barrel(60.8, -16.4), barrel(53.4, 15.5), barrel(52.8, 14.9), barrel(29, -9.4), { kind: 'jeep', x: 0, z: 0, turn: 0, wide: BLAST.car }].map((r, id) => ({ ...r, id }));
-export const JEEPS = 1 << RIGS.findIndex(r => r.kind === 'jeep'); // the one you can drive
-export const BARRELS = RIGS.reduce((m, r) => r.kind === 'barrel' ? m | 1 << r.id : m, 0);
+export const car = (x, z, side, paint) => ({ kind: 'car', x, z, turn: side ? Math.PI / 2 : 0, side, paint, wide: BLAST.car }), barrel = (x, z) => ({ kind: 'barrel', x, z, turn: x * 7 + z, wide: BLAST.barrel });
+export let RIGS = [], JEEPS = 0, BARRELS = 0; // JEEPS: the one you can drive
+export function setRigs(list) { RIGS = [...list, { kind: 'jeep', x: 0, z: 0, turn: 0, wide: BLAST.car }].map((r, id) => ({ ...r, id })); JEEPS = 1 << RIGS.length - 1; BARRELS = RIGS.reduce((m, r) => r.kind === 'barrel' ? m | 1 << r.id : m, 0); if (RIGS.length > 31) throw new Error('too many things that blow up'); }
 const boxes = r => { if (r.kind === 'barrel') return [[r.x - 0.29, 0, r.z - 0.29, r.x + 0.29, 0.92, r.z + 0.29]]; const at = (w, a, b, y0, y1) => r.side ? [r.x + a, y0, r.z - w, r.x + b, y1, r.z + w] : [r.x - w, y0, r.z + a, r.x + w, y1, r.z + b]; return [at(0.88, -2.1, 2.1, 0, 0.88), at(0.7, -0.8, 1.2, 0.88, 1.36)]; };
 export const rigBoxes = () => RIGS.filter(r => r.kind !== 'jeep').flatMap(r => boxes(r).map(b => Object.assign(b, { rig: r.id })));
 
@@ -17,7 +16,7 @@ export const rigBoxes = () => RIGS.filter(r => r.kind !== 'jeep').flatMap(r => b
 export class Rigs {
   constructor(level) { this.level = level; this.car = { ...JEEP.park }; this.inside = false; this.gone = 0; this.first = true; this.kept = new Map(); }
   set(id, gone) { // a barrel that is gone no longer stops anything. A wreck still does
-    const bit = 1 << id; if (!!(this.gone & bit) === gone) return false; this.gone ^= bit; if (RIGS[id].kind === 'barrel') for (const l of [this.level.solids, this.level.walk]) for (let i = 0; i < l.length; i++) if (l[i].rig === id) l[i] = gone ? Object.assign([900, 0, 900, 900, 0, 900], { rig: id, was: l[i] }) : l[i].was || l[i]; return true;
+    const bit = 1 << id; if (!!(this.gone & bit) === gone) return false; this.gone ^= bit; if (RIGS[id].kind === 'barrel') for (const l of [this.level.solids, this.level.walk, this.level.free]) l.swap(id, gone); return true;
   }
   // The real surface of a car or barrel near the end of a shot: { t, p, n, m, c, rig, live } or null. live: this sets it off
   // how far a shot gets before the car you can drive stops it

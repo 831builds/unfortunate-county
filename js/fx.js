@@ -89,7 +89,7 @@ export class Nade {
   constructor(o) { Object.assign(this, { t: 0, left: 0, spin: 0, ...o }); }
   step(dt, solids, fuse) {
     this.left += dt; const S = 1 / 60; while (this.left >= S) { this.left -= S; this.t += S; if (this.still) continue; this.vy -= 14 * S;
-      for (const [k, v] of [['x', 'vx'], ['y', 'vy'], ['z', 'vz']]) { const old = this[k]; this[k] += this[v] * S; if (this.y < 0.05 || solids.some(s => this.x > s[0] - 0.05 && this.x < s[3] + 0.05 && this.y > s[1] - 0.05 && this.y < s[4] + 0.05 && this.z > s[2] - 0.05 && this.z < s[5] + 0.05)) { this[k] = old; const hard = Math.abs(this[v]); this[v] *= -0.36; if (hard > 1) this.hit = hard; if (k === 'y') { this.vx *= 0.72; this.vz *= 0.72; if (hard < 0.7 && Math.hypot(this.vx, this.vz) < 0.4) this.still = true; } } } this.spin += Math.hypot(this.vx, this.vz) * S * 6; }
+      for (const [k, v] of [['x', 'vx'], ['y', 'vy'], ['z', 'vz']]) { const old = this[k]; this[k] += this[v] * S; if (this.y < 0.05 || solids.around(this.x, this.z, 0.06, s => this.x > s[0] - 0.05 && this.x < s[3] + 0.05 && this.y > s[1] - 0.05 && this.y < s[4] + 0.05 && this.z > s[2] - 0.05 && this.z < s[5] + 0.05)) { this[k] = old; const hard = Math.abs(this[v]); this[v] *= -0.36; if (hard > 1) this.hit = hard; if (k === 'y') { this.vx *= 0.72; this.vz *= 0.72; if (hard < 0.7 && Math.hypot(this.vx, this.vz) < 0.4) this.still = true; } } } this.spin += Math.hypot(this.vx, this.vz) * S * 6; }
     return this.t >= fuse;
   }
   static toward(o, to, reach) { const dx = to[0] - o[0], dz = to[2] - o[2], d = Math.hypot(dx, dz) || 0.01, k = clamp(d, 0, reach) / d, T = 0.42 + d * k * 0.052; return { x: o[0], y: o[1], z: o[2], vx: dx * k / T, vz: dz * k / T, vy: ((k < 1 ? 0 : to[1]) + 0.05 - o[1] + 7 * T * T) / T }; }

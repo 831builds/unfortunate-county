@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-v="261227042634" data-n="14">
+<html lang="en" data-v="261227045321" data-n="15">
 <head>
 <meta charset="utf-8">
 <title>Unfortunate County</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="A house, a shed, and far too many visitors. Survive with up to four people. Early test version.">
+<meta name="description" content="One street, no way out, and far too many visitors. Survive with up to four people. Early test version.">
 <meta name="theme-color" content="#14131c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,12 +13,13 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=261227042634">
+<link rel="stylesheet" href="style.css?v=261227045321">
 </head>
 <body>
 <canvas id="view" aria-label="The game"></canvas>
 <div id="hurt"></div>
 <div id="hud" hidden>
+  <div id="hp" role="img" aria-label="Health"><i></i></div>
   <div id="top"><div id="left"><div id="wave"></div><div id="crew"></div></div><button id="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>
   <canvas id="compass" aria-hidden="true"></canvas>
   <div id="say" role="status"></div><div id="mark"></div><div id="acts"></div><div id="stick"><b></b></div><div id="hint"></div>
@@ -27,19 +28,20 @@
   <div id="wood" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l14-4 6 2v4l-14 4-6-2zm0 6l6 2 14-4v4l-14 4-6-2z"/></svg><b></b></div>
   <div id="breath"><i></i></div>
   <button id="sprint" aria-label="Hold to sprint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="3.800" r="2.300"/><path d="M13.500 8.200L9 9.400 7.200 13M13.500 8.200L11 14l4 3-.8 5M11 14l-2.200 3.800L4 18.600M13.500 8.200l2.600 3.600 3.700.4"/></svg></button>
-  <div id="low"><div id="hp"><i></i></div><button id="ammo" aria-label="Reload"></button></div>
+  <div id="low"><button id="ammo" aria-label="Reload"></button></div>
   <div id="wheel" hidden></div>
 </div>
 <div id="stats" hidden></div>
 <button id="update" hidden></button>
 <main id="front" class="sheet">
-  <h1>Unfortunate<br>County</h1><p class="sub">A house, a warehouse, and far too many visitors.</p>
+  <h1>Unfortunate<br>County</h1><p class="sub">One street, no way out, and far too many visitors.</p>
   <label class="field">Your name<input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <div id="where" role="group" aria-label="Where to play"></div>
   <button id="joinlink" class="big" hidden></button>
   <button id="host" class="big">Start a game with friends</button>
   <form id="join"><input id="code" maxlength="8" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button type="submit">Join</button></form>
   <button id="solo" class="plain">Play alone</button>
-  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One block, a few guns, no refunds. <span id="version"></span></p>
+  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One street, a few guns, no refunds. <span id="version"></span><br>Street layout: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
 </main>
 <section id="pause" class="sheet" hidden>
   <h2 id="pausename">Paused, sort of</h2><p class="small" id="still"></p>
@@ -52,7 +54,7 @@
 <div id="turn">Turn your phone upright.<br>The zombies are used to it that way.</div>
 <div id="broken" hidden></div>
 <noscript>This game needs JavaScript.</noscript>
-<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=261227042634", "./js/body.js": "./js/body.js?v=261227042634", "./js/boom.js": "./js/boom.js?v=261227042634", "./js/bot.js": "./js/bot.js?v=261227042634", "./js/compass.js": "./js/compass.js?v=261227042634", "./js/doors.js": "./js/doors.js?v=261227042634", "./js/fresh.js": "./js/fresh.js?v=261227042634", "./js/fx.js": "./js/fx.js?v=261227042634", "./js/game.js": "./js/game.js?v=261227042634", "./js/geo.js": "./js/geo.js?v=261227042634", "./js/gfx-old.js": "./js/gfx-old.js?v=261227042634", "./js/gfx.js": "./js/gfx.js?v=261227042634", "./js/guns.js": "./js/guns.js?v=261227042634", "./js/icons.js": "./js/icons.js?v=261227042634", "./js/input.js": "./js/input.js?v=261227042634", "./js/jeep.js": "./js/jeep.js?v=261227042634", "./js/level.js": "./js/level.js?v=261227042634", "./js/math.js": "./js/math.js?v=261227042634", "./js/net.js": "./js/net.js?v=261227042634", "./js/online.js": "./js/online.js?v=261227042634", "./js/scene.js": "./js/scene.js?v=261227042634", "./js/settings.js": "./js/settings.js?v=261227042634", "./js/sim.js": "./js/sim.js?v=261227042634", "./js/town.js": "./js/town.js?v=261227042634", "./js/voice.js": "./js/voice.js?v=261227042634", "./js/words.js": "./js/words.js?v=261227042634"}}</script>
-<script type="module" src="js/main.js?v=261227042634"></script>
+<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=261227045321", "./js/body.js": "./js/body.js?v=261227045321", "./js/boom.js": "./js/boom.js?v=261227045321", "./js/bot.js": "./js/bot.js?v=261227045321", "./js/compass.js": "./js/compass.js?v=261227045321", "./js/doors.js": "./js/doors.js?v=261227045321", "./js/fresh.js": "./js/fresh.js?v=261227045321", "./js/fx.js": "./js/fx.js?v=261227045321", "./js/game.js": "./js/game.js?v=261227045321", "./js/geo.js": "./js/geo.js?v=261227045321", "./js/gfx.js": "./js/gfx.js?v=261227045321", "./js/guns.js": "./js/guns.js?v=261227045321", "./js/icons.js": "./js/icons.js?v=261227045321", "./js/input.js": "./js/input.js?v=261227045321", "./js/jeep.js": "./js/jeep.js?v=261227045321", "./js/kit.js": "./js/kit.js?v=261227045321", "./js/level.js": "./js/level.js?v=261227045321", "./js/math.js": "./js/math.js?v=261227045321", "./js/net.js": "./js/net.js?v=261227045321", "./js/online.js": "./js/online.js?v=261227045321", "./js/scene.js": "./js/scene.js?v=261227045321", "./js/settings.js": "./js/settings.js?v=261227045321", "./js/sim.js": "./js/sim.js?v=261227045321", "./js/street.js": "./js/street.js?v=261227045321", "./js/town.js": "./js/town.js?v=261227045321", "./js/voice.js": "./js/voice.js?v=261227045321", "./js/words.js": "./js/words.js?v=261227045321", "./js/yard.js": "./js/yard.js?v=261227045321"}}</script>
+<script type="module" src="js/main.js?v=261227045321"></script>
 </body>
 </html>
