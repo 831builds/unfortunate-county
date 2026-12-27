@@ -109,7 +109,8 @@ Made by the owner:
 | Walking | Hold the lower third of the screen; a joystick pops up under the thumb. Looking and shooting start only above that line (the owner drew it at two thirds of the way down), and a drag that starts above keeps looking when it slides below |
 | Turning | Drag the thumb that isn't walking. A quick swipe turns much further than a slow drag (asked for after the first try, December 26, 2026) |
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
-| Voice | Push to talk. When the game opens, a pop-up asks for the microphone and shows a thumb that stays on the button while it talks. Holding a button for two seconds closes it, or it can be told not to come back |
+| Voice | Push to talk. When the game opens, a pop-up asks for the microphone and shows a thumb that stays on the button while it talks. Holding a button for two seconds closes it |
+| Tips | Four of them: the microphone, where to tap, the trash, a blocked road. Each comes up once on a phone, stays gone after updates, and can be brought back under How to play in the pause menu |
 | Leaving | The pause menu says Resume and Leave. Leave asks once more and says what it costs you |
 | Looks | Good graphics and animation from code alone, still easy on a last generation iPhone or a Galaxy from a few generations ago |
 | Marks | Shooting leaves a mark on whatever you hit |
@@ -248,6 +249,8 @@ And they have hair. A bob, pigtails, dreads, a mullet, a beehive, curlers that w
 
 Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
+When you stand on something and can't use it, the game says why, once for each thing. With full hands a button offers to trade for a cop's pistol. A gun somebody put down that you already have offers its ammo on a button, never by itself, because it can be meant for a friend. Guns on the ground lie on their side, and the short ones are drawn bigger, so you can tell them from above.
+
 To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
 
 ### Coming back as a zombie
@@ -308,7 +311,7 @@ Hold the weapon button and slide your thumb onto a gun. A red Drop button shows 
 
 ### Rooms that are shut
 
-A third of the empty rooms in the houses with a hall are nailed shut, other ones each time a level starts. Only rooms with one way in and nothing in them: no loot, nobody shouting, nothing somebody asks for, no stairs. Everybody in a game sees the same ones, because they come from the same number as the loot (`js/seals.js`). The boards say NOTHING IN HERE. That is true.
+A third of the empty rooms in the houses with a hall are nailed shut, other ones each time a level starts. Only rooms with one way in and nothing in them: no loot, nobody shouting, nothing somebody asks for, no stairs. Everybody in a game sees the same ones, because they come from the same number as the loot (`js/seals.js`). Plywood and four boards, nothing written on them.
 
 ### Rooms you've been in
 
@@ -473,6 +476,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/tour.mjs` | four people go from one level to the next, with everything they carry |
 | `LV=acre node tests/…` | most of these tests also run in another level: `grove`, `acre`, `field` |
 | `tests/floors.mjs` | houses with two floors: every room upstairs, the porch roof, a zombie that follows all the way, people hiding upstairs |
+| `tests/ground.mjs` | everything on the ground does something when you stand on it, or says why not |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
