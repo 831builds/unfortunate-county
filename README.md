@@ -109,7 +109,7 @@ Made by the owner:
 | Walking | Hold the lower third of the screen; a joystick pops up under the thumb. Looking and shooting start only above that line (the owner drew it at two thirds of the way down), and a drag that starts above keeps looking when it slides below |
 | Turning | Drag the thumb that isn't walking. A quick swipe turns much further than a slow drag (asked for after the first try, December 26, 2026) |
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
-| Voice | Push to talk |
+| Voice | Push to talk. When the game opens, a pop-up asks for the microphone and shows a thumb that stays on the button while it talks. Holding a button for two seconds closes it, or it can be told not to come back |
 | Looks | Good graphics and animation from code alone, still easy on a last generation iPhone or a Galaxy from a few generations ago |
 | Marks | Shooting leaves a mark on whatever you hit |
 | Who is here | A list of the players with how many zombies each one got |

@@ -11,11 +11,15 @@ export function encode(f, st) { const b = new Uint8Array(3 + Math.ceil(f.length 
 export function decode(t) { const s = atob(t), a = s.charCodeAt(0) | s.charCodeAt(1) << 8, st = { p: a > 32767 ? a - 65536 : a, i: Math.min(88, s.charCodeAt(2)) }, o = new Float32Array(Math.max(0, s.length - 3) * 2); for (let k = 0; k < o.length; k++) o[k] = one(st, (s.charCodeAt(3 + (k >> 1)) >> (k & 1 ? 4 : 0)) & 15) / 32768; return o; }
 export class Squeeze { constructor(from) { this.k = from / RATE; this.at = 0; this.sum = 0; this.n = 0; } push(f, out) { for (const v of f) { this.sum += v; this.n++; this.at++; if (this.at >= this.k) { this.at -= this.k; out.push(this.sum / this.n); this.sum = this.n = 0; } } } } // from whatever the phone records at down to our rate
 
+const WANT = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }, why = e => /NotAllowed|Security|Permission/i.test(e?.name || '') ? 'blocked' : /NotFound|Overconstrained/.test(e?.name || '') ? 'nomic' : 'busy';
+// Asks for the microphone before anybody needs it, and closes it again at once. Answers '' when we may use it, or what went wrong
+export async function allow() { const m = globalThis.navigator?.mediaDevices; if (!m?.getUserMedia) return 'nomic'; try { (await m.getUserMedia(WANT)).getTracks().forEach(t => t.stop()); return ''; } catch (e) { return why(e); } }
+export async function allowed() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch { return false; } } // not every phone can say
 const TAP = 'registerProcessor("tap", class extends AudioWorkletProcessor { process(i) { const c = i[0] && i[0][0]; if (c) this.port.postMessage(c.slice(0)); return true; } });';
 export const phoneIO = {
   can: () => !!(globalThis.navigator?.mediaDevices?.getUserMedia && ctx()),
   async open(on) { // answers a function that closes the microphone again
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }), stop = () => s.getTracks().forEach(t => t.stop());
+    const s = await navigator.mediaDevices.getUserMedia(WANT), stop = () => s.getTracks().forEach(t => t.stop());
     try {
       const c = ctx(); if (c.state !== 'running') await c.resume(); const src = c.createMediaStreamSource(s), q = new Squeeze(c.sampleRate), end = c.createGain(); end.gain.value = 0; end.connect(c.destination); let node;
       if (c.audioWorklet) { if (!c.tapped) { const u = URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })); await c.audioWorklet.addModule(u); c.tapped = true; } node = new AudioWorkletNode(c, 'tap'); node.port.onmessage = e => on(e.data, q); } else { node = c.createScriptProcessor(1024, 1, 1); node.onaudioprocess = e => on(e.inputBuffer.getChannelData(0), q); }
@@ -35,7 +39,7 @@ export class Voice {
     const me = this.run = {}, st = { p: 0, i: 0 }, buf = [], id = ++this.count; let n = 0, close = null, over = false; this.state = 'opening'; this.o.changed(); const net = this.o.net(), send = (f, last) => net.cast(['v', id, n++, f.length ? encode(f, st) : '', last ? 1 : 0], true);
     me.finish = () => { if (over) return; over = true; try { close?.(); } catch { /* closed */ } if (this.state === 'on') send(buf.splice(0), true); if (this.run === me) { this.run = null; this.state = 'off'; this.level = 0; this.o.changed(); this.hush(); } };
     try { close = await this.io.open((f, q) => { if (over || this.state !== 'on') return; q ? q.push(f, buf) : buf.push(...f); let m = 0; for (let i = 0; i < f.length; i += 8) m = Math.max(m, Math.abs(f[i])); this.level = Math.max(m, this.level * 0.8); while (buf.length >= PIECE) send(buf.splice(0, PIECE)); }); }
-    catch (e) { over = true; if (this.run === me) { this.run = null; this.state = 'off'; this.o.changed(); } return this.o.tell(/NotAllowed|Security|Permission/i.test(e?.name || '') ? 'blocked' : /NotFound|Overconstrained/.test(e?.name || '') ? 'nomic' : 'busy'); }
+    catch (e) { over = true; if (this.run === me) { this.run = null; this.state = 'off'; this.o.changed(); } return this.o.tell(why(e)); }
     if (this.run !== me || me.let) { over = true; close(); if (this.run === me) { this.run = null; this.state = 'off'; this.o.changed(); } return this.o.tell('micready'); } // let go while the phone was still asking
     this.state = 'on'; this.since = this.o.now(); this.o.changed(); this.hush();
   }
