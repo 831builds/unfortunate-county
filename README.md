@@ -207,6 +207,10 @@ Without any of that you only recover to 40 health on the street. In the yard you
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
+### Side jobs
+
+One per level, and nobody has to do it. About half a minute in, a purple mark shows up on the compass: something lies in one of the houses and belongs somewhere else. A library book, a garden gnome, flowers for a grave, a trophy, a jar of change for the toll, a pie for the judges, a canoe paddle, a lobster. Walk over it to carry it, and the mark moves to where it goes. If you go down, it stays where you fell. It pays with a gun that isn't lying around anywhere: **Grandpa**, a lever-action rifle whose shot goes through four of them, or the **Second opinion**, a launcher whose four grenades go off where they land. Both ends are somewhere else every trip. It's all in `js/errand.js`.
+
 ### Odd guns
 
 Two of these four lie in every level, never always the same two. All four are on the grass in the practice yard. They run out like any gun, and survivors won't take one.
@@ -302,6 +306,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
+| `js/errand.js` | the side jobs: things, places, shapes |
 | `js/weird.js` | the chainsaw, the nail gun, the leaf blower, the T-shirt cannon |
 | `js/rides.js` | the golf cart, the tractor, the forklift |
 | `js/bosses.js` | the big one at the end of every level: looks, moves, numbers |
@@ -372,6 +377,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
+| `tests/errand.mjs` | the side job of every level: both ends can be reached, it pays once |
 | `tests/weird.mjs` | the odd guns and the rides, in every level |
 | `tests/who.mjs` | the four people: each really does one thing better |
 | `tests/jump.mjs` | jumping: nobody gets out of a level, nobody gets stuck, no spot out of the zombies' reach |

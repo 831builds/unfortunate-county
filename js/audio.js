@@ -30,6 +30,8 @@ export function play(name, where = {}) { // where: { pan, far } with far 0 to 1
   else if (name === 'hup') { tone(d, t, 'triangle', 150 + R() * 30, 210, 0.02, 0.12, 0.09); hiss(d, t, 'bandpass', 420, 1100, 1.4, 0.03, 0.2, 0.12); }
   else if (name === 'whistle') { for (const at of [0, 0.32, 0.64]) { tone(d, t + at, 'square', 2150, 2280, 0.02, 0.09, at > 0.5 ? 0.6 : 0.18); tone(d, t + at, 'sine', 2190, 2240, 0.02, 0.22, at > 0.5 ? 0.6 : 0.18); hiss(d, t + at, 'bandpass', 2300, 2400, 6, 0.02, 0.2, at > 0.5 ? 0.6 : 0.18); } }
   else if (name === 'splat') { hiss(d, t, 'lowpass', 1600, 160, 2, 0.002, 1, 0.2); tone(d, t, 'sine', 180, 50, 0.002, 0.7, 0.14); for (let k = 0; k < 5; k++) hiss(d, t + 0.08 + R() * 0.3, 'bandpass', 700 + R() * 900, 300, 4, 0.002, 0.3, 0.05); }
+  else if (name === 'lever') { hiss(d, t, 'lowpass', 5200, 190, 0.6, 0.001, 1.3, 0.34); tone(d, t, 'triangle', 150, 30, 0.001, 1.1, 0.3); hiss(d, t + 0.26, 'bandpass', 2600, 1700, 6, 0.002, 0.3, 0.05); hiss(d, t + 0.38, 'bandpass', 1900, 1400, 6, 0.002, 0.35, 0.05); }
+  else if (name === 'boomer') { tone(d, t, 'sine', 260, 60, 0.001, 1, 0.14); hiss(d, t, 'lowpass', 1300, 220, 1, 0.001, 0.7, 0.1); }
   else if (name === 'chainsaw') { const f = 95 + R() * 22; tone(d, t, 'sawtooth', f, f * 1.12, 0.01, 0.34, 0.1); tone(d, t, 'square', f * 2.02, f * 2.1, 0.01, 0.12, 0.1); hiss(d, t, 'bandpass', 2600, 1900, 2, 0.01, 0.12, 0.1); }
   else if (name === 'nailer') { hiss(d, t, 'highpass', 3200, 2400, 0.8, 0.001, 0.45, 0.04); tone(d, t, 'square', 330, 120, 0.001, 0.3, 0.035); hiss(d, t + 0.05, 'highpass', 5200, 5200, 1, 0.01, 0.16, 0.07); }
   else if (name === 'blower') { hiss(d, t, 'bandpass', 700, 760, 1.2, 0.05, 0.5, 0.2); tone(d, t, 'sawtooth', 210, 214, 0.04, 0.07, 0.2); }

@@ -22,7 +22,7 @@ export const GUNS = {
 };
 export const CARRY = 3; // guns at once, plus one thing to swing
 export const force = (g, part, d) => (part === 0 ? g.head : part === 1 ? g.body : g.limb) * (d <= g.good ? 1 : 1 + (g.weak - 1) * Math.min(1, (d - g.good) / g.good));
-export const ORDER = ['pistol', 'shotgun', 'rifle', 'magnum', 'fifty', 'smg', 'hammer', 'bat', 'crowbar', 'axe', 'mounted', 'chainsaw', 'nailer', 'blower', 'tees']; // phones name a gun by its place in this list, so new ones go at the end
+export const ORDER = ['pistol', 'shotgun', 'rifle', 'magnum', 'fifty', 'smg', 'hammer', 'bat', 'crowbar', 'axe', 'mounted', 'chainsaw', 'nailer', 'blower', 'tees', 'lever', 'boomer']; // phones name a gun by its place in this list, so new ones go at the end
 export const NADES = { start: 2, most: 5, box: 3, fuse: 1.9, reach: 17, wide: 5.2 };
 
 const steel = hex(0x3c4148), dark = hex(0x1d2024), wood = hex(0x7a4a28), brass = hex(0xc49a3a), green = hex(0x46543a), glove = hex(0x2c2f35);
