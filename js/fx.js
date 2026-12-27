@@ -1,7 +1,7 @@
 // Everything that flies, bounces, bleeds or glows for a moment. Only for looks: each phone makes its own.
 import { joint, clamp } from './math.js';
 import { skin, bodyOf, corner, ONLY, PAL, B, PART_OF } from './body.js';
-import { rayWorld, Surface, floorAt } from './level.js';
+import { rayWorld, Surface, floorAt, ROOMS } from './level.js';
 import { M, WIDE } from './geo.js';
 import { BITS } from './boom.js';
 import { DOORS } from './doors.js';
@@ -54,7 +54,7 @@ export class Fx {
     if (this.loose.length > 14) this.loose.shift(); const o = ONLY[part] * 12, b = view.bones, base = new Float32Array(132); for (let k = 0; k < 11; k++) for (let i = 0; i < 12; i++) base[k * 12 + i] = b[k * 12 + i];
     this.loose.push({ mesh, part, base, at: [b[o + 3], b[o + 7], b[o + 11]], x: b[o + 3], y: b[o + 7], z: b[o + 11], vx: dx * (1.4 + R()) * hard + (R() - 0.5), vy: (2 + R() * 1.6) * Math.sqrt(hard), vz: dz * (1.4 + R()) * hard + (R() - 0.5), ax: (R() - 0.5) * 14, az: (R() - 0.5) * 14, rx: 0, rz: 0, t: 0, pal: new Float32Array(PAL * 12), low: part === 0 ? 0.12 : 0.06 }); const l = this.loose[this.loose.length - 1]; for (const w of this.wounds) if (w.own === view && w.part === part) { w.own = l; w.pal = l.pal; }
   }
-  step(dt) {
+  step(dt) { this.clock = (this.clock || 0) + dt;
     this.shake = Math.max(0, this.shake - dt * 2.4); this.muzzle = Math.max(0, this.muzzle - dt);
     for (const s of this.p) { s.t += dt; s.vy -= s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; s.r += s.grow * dt; if (s.k === SMOKE) { s.vx *= 0.96; s.vz *= 0.96; } if (s.g && s.y < 6 && s.y < 0.015 + floorAt(s.x, s.z, s.y + 0.4)) { if (s.stain) this.stain(s.x, s.z, 0.06 + R() * 0.12, 0.02 + floorAt(s.x, s.z, s.y + 0.4) * 1.004); s.t = 99; } } this.p = this.p.filter(s => s.t < s.life);
     for (const s of this.spurts) { s.t += dt; if (s.t > s.next && (s.view.sunk || 0) < 0.1) { s.next = s.t + 0.05; const b = s.view.bones, up = !s.part, o = (up || s.part < 4 ? B.chest : B.hips) * 12, j = [[0, 0.36, 0], 0, [-0.19, 0.28, 0], [0.19, 0.28, 0], [-0.1, -0.05, 0], [0.1, -0.05, 0]][s.part], P = r => b[o + r * 4] * j[0] + b[o + r * 4 + 1] * j[1] + b[o + r * 4 + 2] * j[2] + b[o + r * 4 + 3], k = (1 - s.t / 1.5) * (0.6 + 0.4 * Math.sin(s.t * 16)), out = up ? [b[o + 1], b[o + 5], b[o + 9]] : [b[o] * Math.sign(j[0]), b[o + 4] * Math.sign(j[0]), b[o + 8] * Math.sign(j[0])]; for (let i = 0; i < 2 * this.busy; i++) this.spark(P(0), P(1), P(2), { vx: out[0] * 2.4 * k + (R() - 0.5) * 0.5, vy: out[1] * 3 * k + R() * 0.7, vz: out[2] * 2.4 * k + (R() - 0.5) * 0.5, g: 9, life: 0.7, r: 0.012 + R() * 0.014, c: [0.24, 0.014, 0.01], stain: R() < 0.12 }); } } this.spurts = this.spurts.filter(s => s.t < 1.5);
@@ -78,6 +78,10 @@ export class Fx {
     if (panes && this.doors) for (const w of DOORS) { if (!w.glass || Math.hypot(w.x - cam.x, w.z - cam.z) > 48 || (w.x - cam.x) * look[0] + (w.z - cam.z) * look[2] < -1.5) continue; const x = w.ax === 'x', h = (w.b - w.a) / 2, whole = this.doors.leaf[w.id]; quad(w.x, w.y + (w.lo + w.hi) / 2, w.z, x ? h : 0, 0, x ? 0 : h, 0, (w.hi - w.lo) / 2, 0, 0.5, 0.62, 0.7, whole ? 0.16 : (w.id * 0.37) % 1, whole ? GLASS : SHARDS); }
     for (const l of this.lines) { const a = l.a, b = l.b, k = l.t / 0.07, x0 = a[0] + (b[0] - a[0]) * k * 0.7, y0 = a[1] + (b[1] - a[1]) * k * 0.7, z0 = a[2] + (b[2] - a[2]) * k * 0.7, mx = (x0 + b[0]) / 2, my = (y0 + b[1]) / 2, mz = (z0 + b[2]) / 2, hx = (b[0] - x0) / 2, hy = (b[1] - y0) / 2, hz = (b[2] - z0) / 2; let sx = hy * look[2] - hz * look[1], sy = hz * look[0] - hx * look[2], sz = hx * look[1] - hy * look[0]; const w = 0.012 / (Math.hypot(sx, sy, sz) || 1); quad(mx, my, mz, sx * w, sy * w, sz * w, hx, hy, hz, 0.9 * (1 - k), 0.65 * (1 - k), 0.3 * (1 - k), 1, SOFT); }
     for (const s of this.p) { const k = 1 - s.t / s.life, a = s.k === SMOKE ? s.a * k : s.a * Math.min(1, k * 3), r = s.r; quad(s.x, s.y, s.z, rx * r, 0, rz * r, ux * r, uy * r, uz * r, s.c[0] * (s.hot ? 0.35 + 0.65 * k : 1), s.c[1] * (s.hot ? k : 1), s.c[2] * (s.hot ? k * k : 1), a, s.k); }
+    
+    if (this.rain > 0.02) { // streaks in a box around you. Under a roof, only the ones outside of it
+      const T = this.clock, drops = Math.round(this.rain * 170 * this.busy), home = ROOMS.find(q => cam.x > q.x0 && cam.x < q.x1 && cam.z > q.z0 && cam.z < q.z1 && cam.y < (q.top || q.h) + 0.2); for (let i = 0; i < drops; i++) { const h = Math.sin(i * 127.1) * 43758.5, a = h - Math.floor(h), e = Math.sin(i * 311.7) * 24634.6, b = e - Math.floor(e), v = 9 + a * 4, S = 13, ox = cam.x + look[0] * 5.5, oz = cam.z + look[2] * 5.5, wrap = (q, c) => c + ((q - c) % S + S * 1.5) % S - S / 2, x = wrap(a * S + T * 0.9, ox), z = wrap(b * S, oz), y = 7.5 - ((T * v + i * 1.37) % 8.5); if (y < -0.2 || (x - cam.x) * look[0] + (z - cam.z) * look[2] < 0.6 || home && x > home.x0 && x < home.x1 && z > home.z0 && z < home.z1) continue; const Y = cam.y - 1.6 + y, near = Math.hypot(x - cam.x, z - cam.z), l = 0.2 + v * 0.012, k = 0.22 + 0.12 * this.gleam; quad(x, Math.max(0.05, Y), z, rx * 0.006 * (1 + near * 0.14), 0, rz * 0.006 * (1 + near * 0.14), 0.02, l, 0, k * 0.85, k * 0.95, k * 1.15, 1, SOFT); }
+    }
     return n;
   }
   near(d, cam, look) { // the flash at the end of your own gun

@@ -45,9 +45,20 @@ The numbers are `BUS` at the top of `js/bus.js`, and the size of a crowd is `swa
 
 At the end of a trip there's a score card: kills, headshots, people saved, and one award each. Every phone counts its own player's habits and works out the same awards. The numbers are in `js/sorts.js` and `js/awards.js`, the lines in `js/words.js`.
 
+### What can happen on a trip
+
+- **Heaps in the road:** two a trip, between the stops. The bus waits. Stand next to the heap and it gets moved in 11 seconds, faster with more people or with a crowbar or an axe in your hands. A grenade does it at once.
+- **Somebody won't leave:** one or two a trip want the cat, the guitar or the leftover pizza first. It's in the same house or in one close by, marked in pink on the compass. Walk over it to pick it up, and bring it. The crowd only comes once they start packing.
+- **Lend them a gun:** with a gun to spare, stand next to them and hand it over. They shoot what comes close, not very well, and it counts for you. You get it back at the bus with a few more rounds.
+- **Generators:** two a trip, beside a house. Start one and it runs for 60 seconds, with lights and one song that is made by code. Everybody who isn't right next to you goes there, until it's empty or they've broken it. Each one works once.
+- **The gun on the roof:** climb the ladder at the back of the bus. 120 shots, and 40 more for everybody you save. One person at a time. Nothing can reach you up there, so whoever is after you hits the bus instead.
+- **Night and rain:** the trip starts in the evening sun. The further the bus gets, the darker it is, and from a third of the way on it rains. Everybody has a flashlight that points where they look. The bus tells the time, so it's the same on all four phones.
+
+The numbers are in `js/road.js` and at the top of `js/bus.js`.
+
 ### Picked for the street (December 27, 2026)
 
-Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs and the frat house (**done**), survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, the gun on the bus roof. After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
+Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs, the frat house, survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, and the gun on the bus roof (**all done**). After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -214,6 +225,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
 | `js/dog.js` | the shape and the movements of a dog |
 | `js/sorts.js` | the special zombies in numbers, and who comes to which stop |
 | `js/awards.js` | the score card: what gets counted, who gets which award |
@@ -253,6 +265,8 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
 | `tests/bus.mjs`, `tests/bus.mjs trip 21` | the road is free, everybody who shouts can be reached, zombies go for the players in the house, the bus and the person can be saved or lost, another phone can take over; a computer player does a whole trip |
 | `tests/sorts.mjs` | what each special zombie does that the others don't, the package, the awards |
+| `tests/souls.mjs`, `tests/road.mjs` | who wants what, who covers you, heaps, generators |
+| `tests/roof.mjs` | the gun on the bus, and the evening |
 | `tests/floors.mjs` | houses with two floors: every room upstairs, the porch roof, a zombie that follows all the way, people hiding upstairs |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |

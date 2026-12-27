@@ -2,10 +2,14 @@
 import { Geo, M, hex, shade } from './geo.js';
 import { letters } from './town.js';
 import { seeded } from './math.js';
-// meters and seconds. wide, long: half of it. hits: how many blows it takes. patch: what one piece of wood gives back. hear: how far ahead of the stop you hear them. pack: how long they need. hold: how long the end of the road takes. down: how long somebody on the ground has left
-export const BUS = { wide: 1.35, long: 4.9, high: 3.1, fast: 1.5, hits: 240, patch: 24, mend: 40, hear: 16, pack: 30, hold: 60, down: 22, stops: 5, soul: 100, most: 3 };
+// meters and seconds. wide, long: half of it. hits: how many blows it takes. patch: what one piece of wood gives back. hear: how far ahead of the stop you hear them. pack: how long they need (alone: when there's only one of you). hold: how long the end of the road takes. down: how long somebody on the ground has left
+export const BUS = { wide: 1.35, long: 4.9, high: 3.1, fast: 1.5, hits: 240, patch: 24, mend: 40, hear: 16, pack: 30, alone: 22, hold: 60, down: 22, stops: 5, soul: 100, most: 3 };
+export const TURRET = { z: -0.6, y: 2.86, belt: 120, back: 40, up: [0.8, BUS.long + 0.62] }; // the gun on the roof: where you stand, how many shots, how many you get back for everybody you save, and where the ladder is
 export const ROLL = 0, STOP = 1, END = 2; // what the bus is doing
-export const NONE = 0, CRY = 1, PACK = 2, COME = 3, IN = 4, LOST_ = 5, HURT = 6; // what the one you came for is doing
+export const NONE = 0, CRY = 1, PACK = 2, COME = 3, IN = 4, LOST_ = 5, HURT = 6, WANT = 7; // what the one you came for is doing
+// Some of them won't leave without something. Which stops, what it is, and what it has to do with your gun
+export const WANTS = ['cat', 'guitar', 'pizza']; export const wants = (seed, n) => { const r = seed % 3; return n === r || seed % 2 && n === r + 2 ? (seed + n) % 3 : -1; }; // answers which one, or -1
+export const COVER = { far: 14, gap: 0.85, slow: 1.5, hurt: 7, much: 13 }; // what they do with a gun: how far they dare, how often they fire, and what it does. slow and much: with a big one
 export const DOOR = [-4.5, -3.35], MID = (DOOR[0] + DOOR[1]) / 2; // a folding door on each side, just ahead of the front wheels. Only the one facing the house opens
 export const facing = home => home.door.x < 0 ? -1 : 1; // which side that is
 export const gate = (b, s) => [s * (BUS.wide + 0.55), b.z + MID]; // where you get on
@@ -41,6 +45,8 @@ export function busMesh() { // bones: 0 the body, 1 to 6 the wheels
   g.box(-0.85, 2.3, -L - 0.01, 0.85, 2.72, -L + 0.05, k); { const t = new Geo(); letters(t, 'OUT OF TOWN', 0, 0, 0, 0.026, hex(0xffa030), M.glow); g.add(t, 0.74, 2.42, -L - 0.02, Math.PI); }
   // the roof: sandbags, a spare wheel, somebody's bicycle money
   for (let q = 0; q < 7; q++) for (const s of [-1, 1]) g.ball(s * 0.86, 2.95, -2.6 + q * 0.62, 0.26, 0.14, 0.33, shade(hex(0x9a8a66), 0.85 + (q * 7 + (s > 0 ? 3 : 0)) % 5 * 0.07), M.cloth, 7, 4); g.rod('y', 2.86, 3.06, 0, 2.9, 0.42, k, M.cloth, 14); g.box(-0.5, 2.86, 0.4, 0.5, 3.2, 1.6, hex(0x6a4a30), M.floor); g.box(-0.52, 3.04, 0.7, 0.52, 3.1, 0.78, k); g.box(-0.3, 2.86, -3.4, 0.35, 3.05, -2.9, hex(0x3f5a3a), P);
+  // the ring the gun goes around on. You stand in the middle
+  { const y = TURRET.y, z = TURRET.z, n = 16, r = 0.46; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, e = (k + 1) / n * 6.2832, at = (q, s, h) => [Math.sin(q) * s, h, z - Math.cos(q) * s], lo = y + 0.82, hi = y + 0.88, c0 = shade(st, 0.8); g.quad(at(a, r + 0.05, lo), at(a, r + 0.05, hi), at(e, r + 0.05, hi), at(e, r + 0.05, lo), c0, P); g.quad(at(a, r + 0.05, hi), at(a, r - 0.03, hi), at(e, r - 0.03, hi), at(e, r + 0.05, hi), st, P); g.quad(at(e, r - 0.03, lo), at(e, r - 0.03, hi), at(a, r - 0.03, hi), at(a, r - 0.03, lo), c0, P); } for (let k = 0; k < 4; k++) { const a = 0.785 + k * 1.571; g.rod('y', y, y + 0.84, Math.sin(a) * r, z - Math.cos(a) * r, 0.028, hex(0x17181a), P, 6); } }
   // the back: shut for good, with a spare wheel, a ladder and directions
   g.box(-W + 0.1, 0.62, L, W - 0.1, 2.12, L + 0.05, st, P); g.box(-W + 0.22, 0.74, L + 0.05, W - 0.22, 2.0, L + 0.08, d, P); for (const y of [1.72, 1.86]) g.box(-0.9, y, L + 0.08, 0.35, y + 0.05, L + 0.09, k); g.rod('z', -L - 0.26, -L - 0.06, -0.3, 1.18, 0.4, k, M.cloth, 16); g.rod('z', -L - 0.28, -L - 0.24, -0.3, 1.18, 0.2, st, P, 8); g.box(-W, 0.36, L, W, 0.56, L + 0.16, st, P);
   for (const x of [0.6, 0.98]) g.rod('y', 0.6, 2.95, x, L + 0.16, 0.025, k, P, 6); for (let y = 0.8; y < 2.9; y += 0.32) g.rod('x', 0.6, 0.98, y, L + 0.16, 0.02, k, P, 6); for (const x of [-1.16, 1.16]) g.box(x - 0.09, 1.0, L + 0.04, x + 0.09, 1.32, L + 0.09, hex(0xa01810), M.glow);
