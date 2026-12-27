@@ -172,13 +172,14 @@ export function sunView(x, z, R, deep, out = new Float32Array(16)) {
 
 // Keeps the game smooth. When pictures take too long the screen is drawn with fewer dots, and after that the extras go.
 export class Pace {
-  constructor(gfx, o = {}) { this.g = gfx; this.scale = o.scale || 1; this.level = 0; this.sum = 0; this.n = 0; this.slow = 0; this.good = 0; this.fps = 60; this.top = this.scale; }
+  constructor(gfx, o = {}) { this.g = gfx; this.scale = o.scale || 1; this.level = 0; this.sum = 0; this.n = 0; this.slow = 0; this.good = 0; this.fps = 60; this.top = this.best = this.scale; }
   frame(ms) { // time since the last picture
     if (ms > 250) return false; this.sum += ms; this.n++; if (this.sum < 1000) return false; const avg = this.sum / this.n; this.fps = Math.round(1000 / avg); this.sum = this.n = 0;
-    if (avg > 19.5) { this.good = 0; if (++this.slow < 2) return false; this.slow = 0; this.top = Math.min(this.top, this.scale * 0.97); /* what was too much once isn't tried again, so the size can't swing */ return this.lower(avg); } this.slow = 0; if (avg < 17.6 && ++this.good > 20 && this.scale < this.top * 0.98) { this.good = 0; this.scale = Math.min(this.top, this.scale * 1.08); return true; } return false;
+    if (this.capped && avg < 20) this.capped = false; if (avg > (this.capped ? 36 : 19.5)) { this.good = 0; if (++this.slow < 2) return false; this.slow = 0; this.top = Math.min(this.top, this.scale * 0.97); /* what was too much once isn't tried again, so the size can't swing */ return this.lower(avg); } this.slow = 0; if (avg < 17.6 && ++this.good > 20 && this.scale < this.top * 0.98) { this.good = 0; this.scale = Math.min(this.top, this.scale * 1.08); return true; } return false;
   }
   lower(avg) {
     const g = this.g; if (this.scale > 0.72) { this.scale = Math.max(0.7, this.scale * clamp(Math.sqrt(16.7 / avg), 0.78, 0.94)); return true; }
+    if (this.level > 3 && this.scale <= 0.5) { if (avg < 36 && avg > 31 && (this.again = (this.again || 0) + 1) < 3) { this.capped = true; this.scale = this.top = this.best; this.level = 0; g.grass = g.detail = 1; g.shadows = true; return true; } return false; } /* the lowest there is, and still exactly half speed: the phone is saving its battery. Then it might as well look good */
     this.level++; if (this.level === 1) g.grass = 0.45; else if (this.level === 2) { g.shadows = false; } else if (this.level === 3) { g.grass = 0.15; g.detail = 0; } else if (this.scale > 0.5) this.scale = 0.5; return true;
   }
 }

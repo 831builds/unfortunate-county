@@ -30,9 +30,10 @@ export class Net {
     F.onValue(this.r('.info/serverTimeOffset'), s => { this.skew = s.val() || 0; }); F.onValue(this.r('.info/connected'), s => { this.online = s.val() === true; this.nextBeat = 0; this.beating = null; this.say('online', this.online); });
   }
   // --- the four seats ---
+  async upTo(s, what = () => this.online) { for (let t = 0; !what(); t += 100) { if (t >= s * 1000) throw new Error('net'); await this.wait(100); } } // the database never says it can't: it just waits
   async knock(code) { for (let i = 0; ; i++) { try { return await this.fb.set(this.r(`${KNOCK}/${this.uid}`), { c: code, at: this.fb.serverTimestamp() }); } catch (e) { if (!denied(e) || i > 2) throw e; await this.wait(1300); } } }
   async join(code, make = false) { // throws 'empty' when nobody is there (unless you're making it), 'full' when four people are
-    this.leave(); await this.knock(code); const read = async p => (await this.fb.get(this.r(`${TOP}/${code}/${p}`))).val() || {};
+    this.leave(); await this.upTo(8); let in2 = false, bad = null; this.knock(code).then(() => { in2 = true; }, e => { bad = e; in2 = true; }); await this.upTo(10, () => in2); if (bad) throw bad; const read = async p => (await this.fb.get(this.r(`${TOP}/${code}/${p}`))).val() || {};
     for (let round = 0; round < 4; round++) {
       const [seats, on] = await Promise.all([read('seat'), read('on')]), now = this.serverNow(), here = SEATS.filter(s => seats[s] && now - (on[s] || 0) < STALE);
       if (!make && !here.some(s => seats[s] !== this.uid)) throw new Error('empty'); const mine = SEATS.find(s => seats[s] === this.uid), pick = mine || SEATS.find(s => !seats[s]) || SEATS.find(s => now - (on[s] || 0) > STALE + 500); if (!pick) throw new Error('full');
