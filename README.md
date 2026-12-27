@@ -63,7 +63,7 @@ At the end of a trip there's a score card: kills, headshots, people saved, and o
 - **Lend them a gun:** with a gun to spare, stand next to them and hand it over. They shoot what comes close, not very well, and it counts for you. You get it back at the bus with a few more rounds.
 - **Generators:** two a trip, beside a house. Start one and it runs for 60 seconds, with lights and one song that is made by code. Everybody who isn't right next to you goes there, until it's empty or they've broken it. Each one works once.
 - **The gun on the roof:** climb the ladder at the back of the bus. 120 shots, and 40 more for everybody you save. One person at a time. Nothing can reach you up there, so whoever is after you hits the bus instead.
-- **Night and rain:** the trip starts in the evening sun. The further the bus gets, the darker it is, and from a third of the way on it rains. Everybody has a flashlight that points where they look. The bus tells the time, so it's the same on all four phones.
+- **Night and rain:** the trip starts in the evening sun. The further the bus gets, the darker it is, and from a third of the way on it rains. Everybody has a flashlight that points where they look. The bus tells the time, so it's the same on all four phones. The four levels are one night: dusk and rain in the first, a storm in the second, fog along the ground in the third, and in the fourth the sun comes up before you get out.
 
 The numbers are in `js/road.js` and at the top of `js/bus.js`.
 
