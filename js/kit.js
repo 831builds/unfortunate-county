@@ -74,7 +74,7 @@ export function house(W, x, z, q, o) {
 // A ground floor with rooms in it, and whatever is above that stays closed
 export function enter(S, o, H) {
   const { w, d } = o, W = S.W, b = S.box(-w / 2, -d / 2, w / 2, d / 2); openHome(S, o, o.trim); if (o.plan.up) twoFloors(S, o, o.trim); else if (H > TALL) { walls(S, w, d, TALL, H, o.paint, o.skin ?? M.siding); } W.bare.push(b);
-  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL, top: o.plan.up ? H - 0.1 : 0, frat: o.frat } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
+  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL, top: o.plan.up ? H - 0.1 : 0, frat: o.frat, crypt: o.crypt } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
 }
 // A porch in front of a front door: deck, posts, rails with a way in, and its own little roof
 export function porch(S, D2, { u = 0, w = 4, deep = 2, gable = true, rail = true, lamp = false }, trim, roof, paint, open = false) {

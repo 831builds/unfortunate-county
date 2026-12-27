@@ -1,7 +1,7 @@
 // Puts everything on the page: the picture, the fingers, the buttons and the rooms.
 import { Gfx, Pace } from './gfx.js';
 import { Scene } from './scene.js';
-import { buildLevel, LEVELS, LEVEL, ROOMS } from './level.js';
+import { buildLevel, LEVELS, LEVEL, ROOMS, numberOf } from './level.js';
 import { Game, CARE } from './game.js';
 import { Input } from './input.js';
 import { Net, BUILD, SEATS, newCode, cleanCode, cleanName, readLink, denied } from './net.js';
@@ -49,6 +49,7 @@ const ears = p => { const w = place(p), dx = p.x - game.me.x, dz = p.z - game.me
 const tips = []; /* what can wait until nothing else is being said */ let barked = 0, moan = 0; const met = {};
 let cryTo = 0, talk = 0; const chat = (who, t, s = 3.5) => say(`${WHO[who]}: ${t}`, s);
 const on = {
+  onward: id => go(id, true), elsewhere: id => go(id, false),
   shot: (g, at, mine) => audio.play(GUNS[g].melee ? 'swing' : g, mine ? { far: 0.75 } : { ...place(at), far: place(at).far * 0.7 }), step: at => audio.play('step', at === game.me ? { far: 0.6 } : place(at)), empty: () => { audio.play('empty'); if (!game.me.spare[game.me.gun]) say(game.roof ? W.ROOF.dry : W.DRY, 2); }, reload: () => audio.play('reload'), ready: () => audio.play('ready'), gun: () => audio.play('ready', { far: 0.5 }),
   hit: part => { mark(part === 'head'); audio.play(part === 'head' ? 'head' : 'thud', { far: 0.7 }); }, off: (v, part, x, z) => { const b = v.bones, o = [B.head, B.chest, B.uaL, B.uaR, B.thL, B.thR][part] * 12; game.fx.blood(b[o + 3], b[o + 7], b[o + 11], x, z, 14, 1.4); scene?.loose(game, v, part, x, z); audio.play(part ? 'rip' : 'burst', place(v)); }, dead: v => { audio.play(v.kind === DOG ? 'yelp' : party(v.kind) ? 'toot' : 'thud', place(v)); setTimeout(() => game.fx.stain(v.x + v.hx * 0.6, v.z + v.hz * 0.6, 0.55), 650); }, land: v => { audio.play('stomp', { ...place(v), far: 0.6 }); buzz(30); }, lunge: v => audio.play(v.kind === DOG ? 'bark' : v.kind === BRUTE ? 'roar' : party(v.kind) && Math.random() < 0.6 ? 'toot' : 'lunge', place(v)),
   smash: d => audio.play('smash', place(d)), swing: d => audio.play('hinge', place(d)), nail: d => audio.play('nail', place(d)), thump: d => audio.play('thump', place(d)), crack: d => { audio.play('crack', place(d)); }, pry: d => audio.play('crack', { ...place(d), far: 0.4 }), nowood: () => say(W.CAR.nowood), in: at => { audio.play('ready'); say(at ? W.CAR.ride : W.CAR.drive, 3.5); buttons(); }, wheel: () => say(W.CAR.wheel), out: () => { audio.play('ready'); buttons(); }, crash: (j, v) => { audio.play('crash', { far: Math.min(1, v / 12) }); buzz(60); }, thud: v => audio.play('crash', { ...place(v), far: 0.35 }), hands: () => say(W.CAR.hands, 2),
@@ -148,6 +149,9 @@ function dress() { // puts the words on the page
 $('lang').onclick = () => { if (entering) return; speak(LANG === 'en' ? 'es' : 'en'); keep.set('lang', LANG); dress(); };
 
 // --- which level ---
+function go(id, mine) { // on to the next level in the middle of a game. mine: this phone runs the zombies, so it leads the way
+  if (!LEVELS[id] || level.id === id) return; const old = game, term = old.chair?.term || 0; travel(id); game.bring(old); if (mine && net?.code) { game.chair.term = term; game.chair.claim(); } if (net?.code) { net.info.level = id; net.rename(myName()); } input.clear(); keep.set('last', id); keep.set('level', id); if (bot) bot = new Bot(game, { slow: 0.55, range: 18, stay: Q.get('bot') === 'stay' }); if (mode === 'play') { audio.play('up'); say(W.NEXT(numberOf(id), W.PLACE[id]), 5); tips.push([W.HELLO[id], now() + 20]); }
+}
 function travel(id) { // everything that belongs to a place is made again: the ground, the picture and the game in it
   if (!LEVELS[id] || level.id === id) return; const old = game; level = buildLevel(id); scene?.change(level); game = new Game(level, net, { on }); game.time = old.time; places();
 }
@@ -172,7 +176,7 @@ let entering = false; async function enter(code, make) {
 }
 function play() { mode = 'play'; $('front').hidden = $('pause').hidden = true; $('hud').hidden = false; note(''); game.enter(); game.me.name = myName(); input.clear(); buttons(); history.pushState({ in: 1 }, ''); awake(); if (Q.has('bot')) bot = new Bot(game, { slow: 0.55, range: 18, stay: Q.get('bot') === 'stay' }); keep.set('last', level.id); say(W.HELLO[level.id], 5); }
 function leave() { voice?.release(); net?.leave(); mode = 'front'; bot = null; $('front').hidden = false; $('pause').hidden = $('hud').hidden = true; waiting = false; $('hurt').style.opacity = 0; $('joinlink').hidden = true; history.replaceState(null, '', location.pathname + location.search); input.clear(); game.enter(); note(''); }
-function roster() { const on = !!net?.code; $('room').hidden = !on; if (!on) { text($('back'), W.ROOM.back); return; } text($('showcode'), net.code); const l = SEATS.filter(s => net.mates[s]).map(s => net.mates[s].name || W.MATE.somebody); text($('who'), l.length ? `Here: you (${tally(net.seat)}), ${SEATS.filter(s => net.mates[s]).map(s => `${net.mates[s].name || W.MATE.somebody} (${tally(s)})`).join(', ')}.` : W.ROOM.nobody); text($('back'), !waiting ? W.ROOM.back : l.length ? W.ROOM.start : W.ROOM.alone); }
+function roster() { const on = !!net?.code; $('room').hidden = !on; if (!on) { text($('back'), W.ROOM.back); return; } text($('showcode'), net.code); const l = SEATS.filter(s => net.mates[s]).map(s => net.mates[s].name || W.MATE.somebody); text($('who'), l.length ? W.ROOM.here(tally(net.seat), SEATS.filter(s => net.mates[s]).map(s => `${net.mates[s].name || W.MATE.somebody} (${tally(s)})`).join(', ')) : W.ROOM.nobody); text($('back'), !waiting ? W.ROOM.back : l.length ? W.ROOM.start : W.ROOM.alone); }
 function pause() { if (mode !== 'play') return; wheel.close(); mode = 'pause'; input.clear(); voice?.release(); roster(); $('hud').hidden = true; $('pause').hidden = false; $('pause').scrollTop = 0; const f = $('full'); f.hidden = !canFull() || !!document.fullscreenElement; text($('pausename'), waiting ? W.ROOM.open : W.ROOM.paused); text($('still'), waiting ? W.ROOM.waiting : net?.code ? W.ROOM.others : W.ROOM.polite); }
 function resume() { mode = 'play'; waiting = false; $('hud').hidden = false; $('pause').hidden = true; input.clear(); awake(); }
 const canFull = () => !asApp && !!(document.fullscreenEnabled && document.documentElement.requestFullscreen); function big() { if (canFull() && coarse && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('portrait').catch(() => {})).catch(() => {}); }

@@ -5,8 +5,12 @@ import { DOORS, setDoors } from './doors.js';
 import { JEEP } from './jeep.js';
 import yard from './yard.js';
 import street from './street.js';
+import grove from './grove.js';
+import acre from './acre.js';
+import field from './field.js';
 
-export const LEVELS = { street, yard };
+export const LEVELS = { street, grove, acre, field, yard }, TOUR = ['street', 'grove', 'acre', 'field']; // TOUR: the order in which the bus goes through them
+export const onward = id => TOUR[TOUR.indexOf(id) + 1] || (TOUR.includes(id) ? TOUR[0] : null), numberOf = id => TOUR.indexOf(id) + 1; // what comes next. After the last one it starts again, and it gets worse
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
 export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; export let UPS = []; let LINK = null, HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
@@ -15,7 +19,7 @@ export function useLevel(id) {
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {
-  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35 && !s.step), ...l.only]; for (const u of UPS) for (const s of solids) if (!s.step && s[1] < u.y + 1.1 && s[4] > u.y + 0.35 && s[0] < u.x1 + 0.3 && s[3] > u.x0 - 0.3 && s[2] < u.z1 + 0.3 && s[5] > u.z0 - 0.3) walk.push(Object.assign(s.slice(), { lv: 1 })); // what stands upstairs only stops the ones upstairs
+  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35 && !s.step), ...l.only]; for (const u of UPS) for (const s of solids) if (!s.step && s[1] < u.y + 1.1 && s[4] > Math.max(u.y, u.y1 ?? 0) + 0.35 && s[0] < u.x1 + 0.3 && s[3] > u.x0 - 0.3 && s[2] < u.z1 + 0.3 && s[5] > u.z0 - 0.3) walk.push(Object.assign(s.slice(), { lv: 1 })); // what stands upstairs only stops the ones upstairs
   const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
   return { id: LEVEL.id, parts, solids: new Boxes(solids), walk: new Boxes(walk), free: new Boxes(walk.filter(b => !b.crew)) };
 }
@@ -80,7 +84,7 @@ export function rayWorld(solids, o, d, most) { // how far you can see or shoot f
 // --- the way around things: for each player, every spot knows which way is closer ---
 const flat = (x, z) => clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
 const upper = (u, x, z) => (u.row + Math.floor((z - EDGE.z0) / CELL) - u.j0) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
-export const cellOf = (x, z, y = 0) => { const c = flat(x, z); if (y > 1.2) { const k = upAt(x, z, y), q = k ? upper(UPS[k - 1], x, z) : -1; if (k && !SHUT[q]) return q; } if (SHUT[c]) for (const u of UPS) if (over(u, x, z)) { const q = upper(u, x, z); if (!SHUT[q]) return q; } return c; }; // halfway up the stairs, a spot belongs to the floor its middle is on
+export const cellOf = (x, z, y = 0) => { const c = flat(x, z); if (y > 1.2) { const k = upAt(x, z, y), q = k ? upper(UPS[k - 1], x, z) : -1; if (k && !SHUT[q]) return q; if (k) { const X = (Math.floor((x - EDGE.x0) / CELL) + 0.5) * CELL + EDGE.x0, Z = (Math.floor((z - EDGE.z0) / CELL) + 0.5) * CELL + EDGE.z0; for (const u of UPS) if (u !== UPS[k - 1] && over(u, X, Z) && Math.abs(u.y - UPS[k - 1].y) < 1) { const t = upper(u, x, z); if (!SHUT[t]) return t; } } /* between a window and the roof in front of it */ } if (SHUT[c]) for (const u of UPS) if (over(u, x, z)) { const q = upper(u, x, z); if (!SHUT[q]) return q; } return c; }; // halfway up the stairs, a spot belongs to the floor its middle is on
 function grid(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(i, j, x, z); } }
 export function cells(s, r, f) { if (s.lv !== 1) grid(s, r, (i, j) => f(j * NX + i)); if (s.lv) for (const u of UPS) if (s[0] - r < u.x1 && s[3] + r > u.x0 && s[2] - r < u.z1 && s[5] + r > u.z0) grid(s, r, (i, j, x, z) => { if (over(u, x, z)) f((u.row + j - u.j0) * NX + i); }); } // lv: 0 on the ground, 1 upstairs, 2 both
 export function blockedCells(walk, r = 0.27) { const b = SHUT.slice(); for (const s of walk) cells(s, r, k => { b[k] = 1; }); return b; }

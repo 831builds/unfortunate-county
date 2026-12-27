@@ -12,7 +12,7 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies. In the yard they arrive in waves. On the street an armored bus sets the pace. Whoever starts a game picks the place, and everybody who joins goes there.
+Four levels in a row, and a practice yard. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies. In the yard they arrive in waves. On the street an armored bus sets the pace. Whoever starts a game picks the place, and everybody who joins goes there.
 
 The street is being built in three steps:
 
@@ -20,6 +20,17 @@ The street is being built in three steps:
 2. **Going inside** (done, December 26, 2026): about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
 3. **Holding out** (done, December 26, 2026): hordes, and windows that can be shot through and boarded up like doors.
 4. **The armored bus** (done, December 27, 2026): see below. It replaced the timed hordes on the street.
+
+### The levels (December 27, 2026)
+
+When the bus reaches the end of a level, it goes on to the next one, and everybody in the room comes along. You keep your guns, ammo, wood, bandages, armor and the score. If it doesn't make it, you start that level again. After the last one it starts over at the first, with bigger crowds. Every level can also be picked on the front page.
+
+1. **Tuttle Street:** three blocks of old houses.
+2. **Dogwood Street:** quieter blocks, with a corner market and a small church you can walk into.
+3. **Graves Avenue:** a wide avenue with a graveyard along the left side. You can walk in. There are about 200 stones, a family vault somebody may be hiding in, and nine open graves that they climb out of.
+4. **Stadium Way:** playing fields with a row of flags, a locker room, a stadium in the background, a place to eat, and the way out of town.
+
+Levels 2 to 4 have 14 or 15 open buildings each, and seven or eight of those have a real second floor. The layout loosely follows a real neighborhood. Every name, sign and room is made up.
 
 ### The armored bus
 
@@ -58,7 +69,7 @@ The numbers are in `js/road.js` and at the top of `js/bus.js`.
 
 ### Picked for the street (December 27, 2026)
 
-Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs, the frat house, survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, and the gun on the bus roof (**all done**). After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
+Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs, the frat house, survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, and the gun on the bus roof (**all done**). After that, one new level for each next stretch of road, with a graveyard to walk into and houses with a real upstairs (**done**, see The levels).
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -241,6 +252,9 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/floors.js` | houses with two real floors: stairs, rooms, the way onto the porch roof |
 | `js/gable.js` | the gray house with an apartment upstairs |
 | `js/rooms.js` | going inside: walls with real holes, furniture, and the spots where loot can lie |
+| `js/stretch.js` | what every level after the first is built with: ground, curbs, trees, fences, closed ends, loot |
+| `js/homes.js` | floor plans that are used more than once, the market, the church, the vault, the diner, the locker room |
+| `js/grove.js`, `js/acre.js`, `js/field.js` | levels 2, 3 and 4 |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
 | `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
 | `js/yard.js` | the practice yard |
@@ -267,6 +281,8 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/sorts.mjs` | what each special zombie does that the others don't, the package, the awards |
 | `tests/souls.mjs`, `tests/road.mjs` | who wants what, who covers you, heaps, generators |
 | `tests/roof.mjs` | the gun on the bus, and the evening |
+| `tests/tour.mjs` | four people go from one level to the next, with everything they carry |
+| `LV=acre node tests/…` | most of these tests also run in another level: `grove`, `acre`, `field` |
 | `tests/floors.mjs` | houses with two floors: every room upstairs, the porch roof, a zombie that follows all the way, people hiding upstairs |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
