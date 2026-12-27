@@ -207,6 +207,23 @@ Without any of that you only recover to 40 health on the street. In the yard you
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
+### Coming back as a zombie
+
+Only with friends. When you go down and nobody gets you up within 20 seconds, you turn. You keep playing: you walk, a tap swings at whatever is in front of you, and doors you hit give way in the end. A swing costs a friend 6 health and shoves them, but it can't finish anybody off. The other zombies leave you alone. Friends can't walk through you, and one shot from them knocks you over for four seconds. The next time somebody gets a survivor on the bus, you're a person again, next to the bus door, with everything you were carrying. When everybody left is down or turned, the trip starts over, the same as before. Alone, going down still ends the trip.
+
+Numbers are in `js/undead.js`.
+
+### The dog
+
+In every level a good dog waits beside a house, in a different spot every trip. When you're close you hear it whine and it shows on the compass. Take it along and it's yours, also in the next level.
+
+- It follows the way you went, sits when you stop, and gets in when you drive.
+- It barks at a zombie behind you or on the other side of a wall. After a bark, everybody's compass reaches 36 meters instead of 22 for a few seconds.
+- When you're low on ammo it goes and gets a box off the ground, at most every 35 seconds.
+- Nothing ever happens to the dog.
+
+Its owner's phone decides where it goes. If they leave the game, it goes to the next player. It's in `js/pup.js`.
+
 ### Wildlife
 
 It got the animals too.
@@ -316,6 +333,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
+| `js/undead.js` | what happens when nobody gets you up |
+| `js/pup.js` | the good dog |
 | `js/wild.js` | deer, raccoons, garbage cans, gulls |
 | `js/errand.js` | the side jobs: things, places, shapes |
 | `js/weird.js` | the chainsaw, the nail gun, the leaf blower, the T-shirt cannon |
@@ -388,6 +407,8 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
+| `tests/undead.mjs` | turning, getting in the way, coming back, on three phones |
+| `tests/pup.mjs` | the dog: finding it, following, barking, fetching, the next level |
 | `tests/wild.mjs` | the animals: where they show up, what they do |
 | `tests/errand.mjs` | the side job of every level: both ends can be reached, it pays once |
 | `tests/weird.mjs` | the odd guns and the rides, in every level |

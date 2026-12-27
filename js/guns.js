@@ -91,9 +91,9 @@ export function gunMesh(kind, who) {
     const c = hex(0x6d5a38); g.box(-0.2, 0, -0.13, 0.2, 0.13, 0.13, c, M.floor); g.box(-0.21, 0, -0.14, -0.17, 0.15, 0.14, hex(0x4e4026), M.floor); g.box(0.17, 0, -0.14, 0.21, 0.15, 0.14, hex(0x4e4026), M.floor);
     const n = gunMesh('nade'); for (const [x, z] of [[-0.1, -0.05], [0, 0.04], [0.1, -0.04]]) g.add(n, x, 0.16, z, x * 9);
   } else if (kind === 'arm') { // the sleeve and hand you see at the bottom of the screen, reaching along -z
-    const s = [who?.top ?? 0xc98a2c, who?.skin ?? 0xc58c68].map((h, i) => shade(hex(h), i ? 0.5 : 0.42)); g.loft([{ y: -0.5, rx: 0.062, c: s[0] }, { y: -0.2, rx: 0.053, c: s[0] }, { y: -0.07, rx: 0.045, c: s[0] }, { y: -0.068, rx: 0.036, c: s[0] }], 9, M.cloth, 'z');
-    g.loft([{ y: -0.09, rx: 0.03, rz: 0.028, c: s[1], m: M.cloth }, { y: -0.05, rx: 0.03, rz: 0.027, c: s[1], m: M.cloth }, { y: -0.03, rx: 0.037, rz: 0.034, c: glove }, { y: 0.01, rx: 0.042, rz: 0.04, c: glove }, { y: 0.045, rx: 0.038, rz: 0.036, c: glove }, { y: 0.065, rx: 0.02, rz: 0.02, c: glove }], 9, M.cloth, 'z');
-    for (const k of [0, 1, 2, 3]) g.ball(-0.034, 0.026 - k * 0.019, -0.025, 0.016, 0.011, 0.024, glove, M.cloth, 6, 4);
+    const paw = who?.alive === 0 ? shade(hex(who.skin), 0.62) : glove, s = [who?.top ?? 0xc98a2c, who?.skin ?? 0xc58c68].map((h, i) => shade(hex(h), i ? 0.5 : 0.42)); g.loft([{ y: -0.5, rx: 0.062, c: s[0] }, { y: -0.2, rx: 0.053, c: s[0] }, { y: -0.07, rx: 0.045, c: s[0] }, { y: -0.068, rx: 0.036, c: s[0] }], 9, M.cloth, 'z');
+    g.loft([{ y: -0.09, rx: 0.03, rz: 0.028, c: s[1], m: M.cloth }, { y: -0.05, rx: 0.03, rz: 0.027, c: s[1], m: M.cloth }, { y: -0.03, rx: 0.037, rz: 0.034, c: paw }, { y: 0.01, rx: 0.042, rz: 0.04, c: paw }, { y: 0.045, rx: 0.038, rz: 0.036, c: paw }, { y: 0.065, rx: 0.02, rz: 0.02, c: paw }], 9, M.cloth, 'z');
+    for (const k of [0, 1, 2, 3]) g.ball(-0.034, 0.026 - k * 0.019, -0.025, 0.016, 0.011, 0.024, paw, M.cloth, 6, 4);
   }
   return g;
 }

@@ -16,4 +16,5 @@ const WEAR = [
   { legs: 0x3f6f78, skin: 0x9a6448, shoe: 0xe4e6e8, hair: 0x1c1512, long: 1, bag: 0xd8d4cc, pack: 0 },
   { legs: 0x4a4038, skin: 0x7a4e38, shoe: 0x2a2522, hair: 0x14100e, cap: 0x35302c, pack: 0x4a5236, bare: 1 },
 ];
+export const deadOf = (n, seat, skin) => ({ ...lookOf(n, seat), skin, alive: 0, legs: WEAR[n]?.shorts ? skin : lookOf(n, seat).legs }); // the same person, a little later
 export const lookOf = (n, seat) => { const w = WEAR[n]; return w ? { ...CREW[seat], cap: 0, ...w, legs: w.shorts ? w.skin : w.legs, alive: 1 } : CREW[seat]; };
