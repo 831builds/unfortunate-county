@@ -77,13 +77,19 @@ export const OUTFITS = [
   // more of the party
   { name: 'luau', ...S, bare: 1, shorts: LEGS, legs: SKIN, cone: [TWO, 0xe8d04a], cup: 1, lei: ACC, dye: { top: [0x2a7a9a, 0xc0503a, 0x3a8a5a, 0xd08a3a, 0x7a3a8a], legs: [0xb0a078, 0x3a5a7a, 0x8a3a5a], acc: [0xd84a7a, 0xe0a03a, 0xd8d4cc], two: [0xe0508a, 0x50b0e0, 0x5ac03a], shoe: [0x7a5a3a, 0xd0d4d8] }, print: [[FLOWERS, 6, 0xe8d8a0], [FLOWERS, 8, 0xe8a0b0], [FLOWERS, 5, 0x1a3a2a]] },
   { name: 'rugby shirt', ...S, bare: 1, shorts: LEGS, legs: SKIN, cone: [ACC, 0xe8e4d8], cup: 1, shades: 1, dye: { top: [0x2a4a8a, 0x8a2a2e, 0x2a6a44, 0xc8a03a], legs: [0xb0a078, 0x2a3040, 0x6a6a60], acc: [0xd84a4a, 0x3a8ad8, 0x5ac03a], shoe: [0xd0d4d8, 0x7a5a3a] }, print: [[STRIPES, 5, 0xe0dcd0], [STRIPES, 6, 0x26262c], [BAND, 1, 0xe0dcd0]] },
+  // the ones who scream
+  { name: 'opera singer', ...S, legs: SKIN, tank: 1, skirt: [TOP, 0.12, 1.2, ACC], gape: 1, bun: 1, pearls: 1, gloves: 0xd8d4cc, dye: { skin: [0xb6bcaa, 0xc0c0b8, 0xa8b4b4], top: [0x8a1a2a, 0x3a1a5a, 0x1a3a4a, 0x1c1c24], acc: [0xc8a03a, 0xd8d4cc], hair: [0x15131a, 0x6a2a1a, 0x9a98a0], shoe: 'top' }, print: [null, [DOTS, 26, 0xd0a83a]] }, // still holding the note
+  { name: 'choir', ...S, legs: SKIN, skirt: [TOP, 0.14, 1.05], gape: 1, long: 1, ruff: 0xd8d4cc, cross: ACC, dye: { skin: [0xb6bcaa, 0xc0c0b8, 0xa8b4b4], top: [0x7a1a24, 0x2a3a7a, 0x4a1a5a], acc: [0xd0a83a, 0xd8d4cc], hair: [0x15131a, 0x6a2a1a, 0x9a98a0, 0xb89a58], shoe: [0x1c1a1a] }, print: [null] },
+  // neither snow nor rain
+  { name: 'mail, december', ...S, puffer: TWO, beanie: ACC, bag: 0x2e4468, boots: 0x3a2e24, gloves: 0x1e1e22, dye: { top: [0x6f8fb4], legs: [0x2a3650], two: [0x2a3a5a, 0x34486a], acc: [0x2a3650, 0xb03a2a, 0x3a5a3a], shoe: [0x2a2420] }, print: [null] },
+  { name: 'mail, rain', ...S, hoodie: ACC, coat: ACC, bare: 0, bag: 0x2e4468, boots: ACC, dye: { top: 'acc', legs: [0x2a3650], acc: [0xc8a82a, 0x2a4a7a, 0xc8502a], shoe: 'acc' }, print: [null] },
   { name: 'birthday', ...S, legs: SKIN, tank: 1, skirt: [TOP, 0.6, 0.7], cone: [TWO, 0xe8d04a], cup: 1, cross: ACC, long: 1, dye: { top: [0xd84a7a, 0x3aa0b0, 0x8a4ab0, 0xc8a03a, 0x26262c], acc: [0xe8e0d0, 0xe8d060], two: [0x50b0e0, 0xe0508a], hair: HAIRS, shoe: 'top' }, print: [null, [DOTS, 20, 0xe8e4d8]] },
 ];
 export const FIRST = 22; // their place in KINDS, after everybody in sorts.js and bosses.js
 const at = n => FIRST + OUTFITS.findIndex(o => o.name === n), ALL = ['cop', 'cop', 'nurse', 'nurse', 'student', 'pajamas', 'mechanic', 'punk', 'grandma', 'gym', 'shower', 'pizza', 'patient', 'biker', 'chef'];
 const LOCAL = { street: ['barista', 'letter jacket', 'moving day', 'referee'], grove: ['church lady', 'gardener', 'grocer', 'beekeeper'], acre: ['undertaker', 'bride', 'gravedigger', 'judge'], field: ['football', 'cheerleader', 'marching band', 'graduate'], river: ['trucker', 'motel maid', 'tourist', 'swimmer'], fair: ['clown', 'farmer', 'ticket seller', 'magician', 'pageant'], timber: ['lumberjack', 'camper', 'ranger'], harbor: ['fisherman', 'deckhand', 'diver', 'swimmer'] };
 const BIGS = ['bouncer', 'butcher', 'wrestler', 'linebacker', 'sleepwalker', 'heavy load'], PARTY = ['luau', 'rugby shirt', 'birthday']; // brutes and party people, now and then in the old clothes
-export const OTHERS = { 5: [5, ...PARTY.map(at)], 6: [6, ...PARTY.map(at)], 7: [7, ...BIGS.map(at)] };
+export const OTHERS = { 5: [5, ...PARTY.map(at)], 6: [6, ...PARTY.map(at)], 7: [7, ...BIGS.map(at)], 8: [8, ...['opera singer', 'choir'].map(at)], 9: [9, ...['mail, december', 'mail, rain'].map(at)] };
 // Which shapes walk around in a level. The local ones are in there three times, because it's their town
 export const poolOf = level => { const l = (LOCAL[level] || LOCAL.street).map(at); return [0, 1, 2, 3, 4, ...ALL.map(at), ...l, ...l, ...l]; };
 // For the shapes in body.js: which colors they come in
@@ -98,6 +104,8 @@ const BASE = {
   brute: { dye: { top: [0x6a6258, 0xb0aca0, 0x4a5a3a, 0x3a4a66, 0x7a2a26], legs: [0x36404e, 0x4a4034, 0x26262a], shoe: [0x2a2420] }, print: [null, null, [STRIPES, 6, 0x3a3634], [CAMO, 4, 0x3a4028]] },
   screamer: { dye: { skin: [0xb6bcaa, 0xc0c0b8, 0xa8b4b4], top: [0xc6c4d4, 0xb8d0c8, 0xd0c4b8, 0xc8b0bc], hair: [0x15131a, 0x15131a, 0x6a2a1a, 0x9a98a0], shoe: 'skin' }, print: [null, [DOTS, 12, 0x5a7a9a], [FLOWERS, 9, 0x8a6a9a]] },
   'mail carrier': { dye: { top: [0x6f8fb4], legs: [0x2a3650] } },
+  deer: { dye: { top: [0x7a5636, 0x7a5636, 0x5a3e2a, 0x9a6a40, 0x4a4238, 0xc8c0b4] }, print: [null, null, [DOTS, 12, 0xc8b490], [CAMO, 4, 0xb8a88c]] }, // now and then a white one. That used to be good luck
+  raccoon: { dye: { top: [0x66645e, 0x7a7870, 0x4a4540, 0x8a6a4a, 0xa8a294] }, print: [null] },
   dog: { dye: { top: [0x6a5646, 0x2c2a2e, 0xb08a58, 0x8a8884, 0xc8beb0, 0x7a4a34], acc: [0xa02a22, 0x2a4aa0, 0x2a7a3a, 0xc8a02a, 0xb04a90] }, print: [null, null, [CAMO, 5, 0x2a2422], [CAMO, 4, 0xd0c8b8], [DOTS, 11, 0x26221f]] },
 };
 const NAMES = ['top', 'legs', 'hair', 'acc', 'skin', 'shoe', 'two'], STOCK = { top: SHIRTS, legs: PANTS, hair: HAIRS, acc: SHIRTS, skin: SKINS, shoe: SHOES, two: SHIRTS }, cache = new Map(), paint = h => { let q = cache.get(h); if (!q) cache.set(h, q = dull(hex(h))); return q; };
