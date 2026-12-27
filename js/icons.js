@@ -1,0 +1,7 @@
+// Small drawings for the buttons.
+const s = (box, d) => `<svg viewBox="0 0 ${box}" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`, gun = d => s('48 20', d);
+export const ICON = {
+  pistol: gun('M13 4h24v6H25c0 3-3 3-5 3l-1 6h-7l2-9h-1z'), shotgun: gun('M1 11l12-4h33v3H33v3H20v-2h-5L3 17H1z'), rifle: gun('M1 8h15V6h13v2h17v2H29v2h-5l2 7h-4l-2-7h-3l-2 4h-4l1-4H9l-7 4H1z'), magnum: gun('M2 5h24v2h4l2-2h3l1 5c3 1 5 5 6 8h-7c-1-3-2-5-5-5h-3l-1 2h-4v-2h2v-2H16l-1-2H2z'), fifty: gun('M6 3h32v8H27c0 3-3 4-5 4v4h-9l2-8H6z'), smg: gun('M1 8h7V5h24v3h13v7h-3v-4H32v2h-5l1 6h-5l-1-6h-4v7h-5v-7H8V9H1z'),
+  hammer: s('24 24', 'M3 7l5-4 8 3 1-2 3 1-2 6-3-1 1-2-4-1L7 21l-3-2L11 7 7 6 5 9z'), bat: s('24 24', 'M18 2c2-1 5 2 4 4L9 18l-3 1-2 3-2-2 3-2 1-3z'), crowbar: s('24 24', 'M15 2c4 0 7 3 6 7l-2 0c0-3-2-5-4-5-2 0-3 1-4 3L5 22l-3-1L9 6c1-3 3-4 6-4z'), axe: s('24 24', 'M14 3l2-1 1 2c3 0 5 2 5 5-2-1-4 0-5 2l-3-4L5 22l-3-1L13 6z'),
+  pry: s('24 24', 'M4 4h16v3H4zm0 6h7l-2 3H4zm9 0h7v3h-9zM4 17h16v3H4z'), out: s('24 24', 'M3 3h10v3H6v12h7v3H3zm11 4l7 5-7 5v-3H9v-4h5z'), in: s('24 24', 'M5 5l2-1h7l4 5 4 1v7h-2a3 3 0 01-6 0H10a3 3 0 01-6 0H2V10zm2 1L6 9h4V6zm5 0v3h4l-2-3z'), trade: s('24 24', 'M7 3l5 5H9v6H5V8H2zm10 18l-5-5h3v-6h4v6h3z'), wood: s('24 24', 'M2 8l14-4 6 2v4l-14 4-6-2zm0 6l6 2 14-4v4l-14 4-6-2z'),
+};

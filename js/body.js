@@ -148,8 +148,10 @@ export function poseCrew(out, z, time) {
   const pit = clamp(z.pitch || 0, -0.9, 0.9), kick = z.kick || 0; put(B.chest, -0.1 * w + pit * 0.45 + 0.015 * br + kick * 0.1, -0.3 + 0.1 * s1 * w, 0); put(B.head, 0.04 + pit * 0.4 + 0.05 * w, 0.3 - 0.1 * s1 * w, 0);
   put(B.uaR, 1.0 + pit * 0.25 + kick * 0.25, 0.42, 0.04); put(B.faR, 0.55 - kick * 0.2 + 0.02 * br, 0.12, 0); put(B.uaL, 1.05 + pit * 0.25, -0.42, 0.05); put(B.faL, z.long ? 0.42 : 0.55, -0.4, 0);
   if (z.reload > 0) { const t = sin(z.reload * PI); mix(B.uaL, t, 0.5, -0.2, 0); mix(B.faL, t, 1.5, -0.4, 0); mix(B.faR, t, 1.0, 0.3, 0); add(B.head, -0.25 * t); }
+  if (z.melee) { const t = z.swing || 0, a = t > 0.72 ? (1 - t) / 0.28 : t / 0.72; put(B.uaR, lerp(0.75, 2.5, t > 0.72 ? a : a * a), 0.3 - 0.5 * (1 - a) * +(t > 0), 0.1); put(B.faR, lerp(1.35, 0.5, t > 0.72 ? 0 : 1 - a), 0.1, 0); put(B.uaL, 0.35, -0.1, -0.12); put(B.faL, 1.1, -0.2, 0); if (t > 0) add(B.chest, -0.25 * (1 - a), 0.5 * (1 - a) - 0.2 * a); }
   if (z.toss > 0) { const t = z.toss, a = sin(clamp(t, 0, 1) * PI); mix(B.uaL, a, 2.9 - t * 2.2, 0, -0.2); mix(B.faL, a, 0.9 - t * 0.7); }
   let y = 0.945 - 0.05 * w + 0.045 * abs(c1) * w, rx = -0.05 * w, ry = 0, rz = 0, dz = 0;
+  if (z.sit) { y = z.sit; rx = 0; put(B.thL, 1.42, 0.06, -0.07); put(B.thR, 1.42, -0.06, 0.07); put(B.shL, -1.0); put(B.shR, -1.0); put(B.chest, 0.02 + 0.01 * br, z.twist || 0, 0); }
   if (z.down > 0) { const d = smooth(z.down); y = lerp(y, 0.2, d); rx = lerp(rx, 0.35, d); mix(B.thL, d, 1.45, 0, -0.25); mix(B.shL, d, -0.55); mix(B.thR, d, 1.3, 0, 0.2); mix(B.shR, d, -0.15); mix(B.chest, d, -0.15 + 0.03 * br, 0, 0.12); mix(B.head, d, -0.2 + 0.08 * br, 0, 0.2); mix(B.uaL, d, 2.6 + 0.25 * sin(time * 4), 0, -0.1); mix(B.faL, d, 0.3 + 0.3 * sin(time * 4 + 1)); mix(B.uaR, d, 0.2, 0, 0.35); mix(B.faR, d, 0.5); dz = lerp(0, 0.1, d); }
   return finish(out, z, y, rx, ry, rz, 0, dz);
 }
@@ -157,12 +159,14 @@ export function poseCrew(out, z, time) {
 // Two hands on a gun. The gun is placed first, in front of the chest and pointing where they look, and both arms are bent to reach it.
 export function holdGun(out, z, gun, hand) {
   const long = z.long, t = z.reload > 0 ? sin(clamp(z.reload, 0, 1) * PI) : 0, kick = z.kick || 0;
+  if (z.melee) { joint(gun, 0, out, B.faR * 12, 0.0, -0.36, -0.02, -PI / 2 + 0.25, 0, 0); return; } // it sits in the fist and goes where the fist goes
   if ((z.down || 0) > 0.4) { joint(gun, 0, out, B.faR * 12, 0.02, -0.36, -0.03, -PI / 2 + 0.08, 0, 0); return; }
   joint(H0, 0, null, 0, out[15], out[19] + 0.27, out[23], clamp(z.pitch || 0, -0.9, 0.9) * 0.9, -z.yaw, 0);
   joint(gun, 0, H0, 0, long ? 0.16 : 0.05, long ? -0.075 : -0.05, (long ? -0.35 : -0.43) + kick * 0.04, kick * 0.14 - t * 0.35, 0, t * 0.25);
   reach(out, B.uaR, spot(gun, 0.012, -0.045, 0.035), z, 1); if (z.toss > 0) return;
   const l = spot(gun, hand[0], hand[1] - 0.015, hand[2]), far = spot(H0, -0.08, -0.34, -0.22); for (let i = 0; i < 3; i++) l[i] = lerp(l[i], far[i], t); reach(out, B.uaL, l, z, -1);
 }
+export function holdRim(out, z, l, r) { reach(out, B.uaL, l, z, -1); reach(out, B.uaR, r, z, 1); } // two hands on a steering wheel
 const H0 = new Float32Array(12), spot = (m, x, y, z) => [0, 1, 2].map(i => m[i * 4] * x + m[i * 4 + 1] * y + m[i * 4 + 2] * z + m[i * 4 + 3]);
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function reach(out, b, T, z, side) { // shoulder, elbow, hand: the elbow hangs down and a bit out

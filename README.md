@@ -12,7 +12,7 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Version 1 is a small test yard: one house you can walk through, one shed, six guns, grenades, cars and barrels that blow up, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
+Version 1 is one test block: a house, a shed, a warehouse next door, a road that loops around all of it, a car you can drive, doors you can board up, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -34,6 +34,13 @@ Made by the owner:
 | Explosions | Cars blow up when you hit the gas tank or the engine. Red barrels in some places blow up too |
 | Guns | More of them, with a big magnum and a heavy .50 pistol |
 | Gore | More of it. Heads burst |
+| Warehouse | A business and industrial warehouse next door |
+| Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
+| Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
+| Weapons carried | Three guns at most, plus one melee weapon, all in one pop-out wheel instead of a row of buttons |
+| Damage and aim | True to the kind of gun. Weak guns don't kill in one hit |
+| Ammo | It runs out, the pistol's too. In the main game it is scarce, but nobody should be running out all the time |
+| Sound | No crickets: they sounded like a phone ringing |
 | Updates | The owner says when a new version goes to GitHub. Until then it's built, tested and held |
 | First step | A small test level with zombies, a house, some guns and grenades |
 | Later | An open world survival game |
@@ -42,9 +49,15 @@ Made by the owner:
 Picked while building, easy to change:
 
 - **Grenades:** tap the grenade button, then tap where it should land. No friendly fire.
-- **Switching guns:** the guns you own are buttons on the right edge. Everybody finds their own copy of each gun.
+- **Switching weapons:** hold the weapon button and everything you carry fans out around the thumb. Slide to one and let go. A quick tap goes back to the one before. Everybody finds their own copy of each weapon.
+- **A fourth gun** is never picked up by itself. An icon offers a trade for the gun in your hands, which then lies there instead. Melee weapons work the same way.
+- **Everybody starts with** a pistol (12 and 60 spare) and a hammer, which never runs out. A box of ammo gives 36 for the pistol, more than for most other guns.
+- **Wood:** six piles, 4 pieces each, again after 40 seconds. You can carry 12. A door takes 4 boards, the shed 5, a loading door 8. One tap nails them all up, about three a second.
+- **Boards:** each one takes 8 blows. One zombie needs about 40 seconds for a full door, four need about 14. They look for another way in first, and only go for the boards when the way around is long. You can shoot through the gaps. Boards can be taken down again, and the wood comes back.
+- **The car:** four seats. Passengers shoot, the driver can't. From 6 meters a second it kills what it hits, and every hit slows it. Three shots in the engine or the gas tank blow it up, which costs the people inside 40 health and throws them out. When the driver leaves or drops out, the next one in the car takes the wheel. A new car comes with the next wave.
+- **Zombies come from the side you're on,** never from right next to anybody.
 - **Blasts don't hurt players,** same as grenades. One switch changes that for cars and barrels: `hurtsPlayers` at the top of `js/boom.js`. How far they reach is on the same line.
-- **What sets a car off:** the engine is everything under the hood. The tank sits low behind the back seat, on both sides. Doors, windows, roof and wheels only take marks. A blast sets off other cars and barrels close by, a moment later. New barrels stand there every third wave; wrecks stay until the round starts again.
+- **What sets a parked car off:** the engine is everything under the hood. The tank sits low behind the back seat, on both sides. Doors, windows, roof and wheels only take marks. A blast sets off other cars and barrels close by, a moment later. New barrels stand there every third wave; wrecks stay until the round starts again.
 - **Kills belong to the person,** not the seat. They last through new rounds, reloads and dropped connections, for as long as somebody is in the room. For that, each browser keeps one random word that says nothing about who you are.
 - **The new guns:** a magnum revolver (six shots, one in the body is enough), a .50 pistol (seven shots) and a submachine gun. The big ones make a bigger mess, and everybody sees the same size of mess.
 - **Limits that keep old phones happy:** 60 marks, 48 wounds, 58 stains, 5 bursts of pieces. The oldest one goes first.
@@ -66,10 +79,31 @@ Picked while building, easy to change:
 | Shoot | tap the spot | click |
 | Grenade | button, then tap the spot | G, then click |
 | Reload | tap the ammo counter | R |
-| Guns | buttons on the right | 1 to 6 |
+| Weapons | hold the weapon button, slide, let go. Tap for the last one | 1 to 4, Q |
+| Board up, get in, trade | tap the icon | E |
+| Drive | the walking thumb: push where you want to go | WASD |
 | Talk | hold the microphone | hold T |
 
-A head shot ends it. An arm or leg comes off after two pistol hits. No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch and in the shed.
+No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
+
+### Damage
+
+Hits it takes to kill a normal zombie, close up. Fast ones take a little less. All numbers are at the top of `js/guns.js`.
+
+| | Head | Body | An arm or leg off | Further away |
+|---|---|---|---|---|
+| Submachine gun | 3 | 8 | 4 | half as strong from 24 m |
+| Pistol | 2 | 5 | 3 | a bit weaker from 22 m |
+| Rifle | 1 | 3 | 2 | the same |
+| Shotgun | 1 | 1 | 1 blast | falls off fast after 5 m |
+| .50 pistol | 1 | 2 | 1 | a bit weaker from 40 m |
+| Magnum | 1 | 1 | 1 | the same |
+| Hammer | 2 | 5 | 3 | |
+| Bat | 2 | 4 | 2 | longest reach, dazes them |
+| Crowbar | 2 | 4 | 2 | quickest |
+| Axe | 1 | 2 | 1 | slowest |
+
+A calm single shot goes exactly where you tap, with every gun but the shotgun. Fast firing and walking spoil the aim, most with the submachine gun, least with the rifle, and it settles in half a second. The magnum and the .50 need about a second.
 
 **Full screen:** on Android the game goes full screen when you press a start button. iPhones have no full screen for web pages except video ([WebKit bug 206854](https://bugs.webkit.org/show_bug.cgi?id=206854), checked December 26, 2026), so on an iPhone use Share, Add to Home Screen, and open it from there.
 
@@ -102,13 +136,17 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/town.js` | the road, the warehouse and its lot |
+| `js/doors.js` | which doors can be boarded, and how much boards take |
+| `js/jeep.js` | the car: driving, seats, shape |
+| `js/icons.js` | drawings on the buttons |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | the yard, walls, ways around things, where things lie |
 | `js/gfx.js` | the renderer and its automatic speed control |
 | `js/geo.js`, `js/guns.js`, `js/fx.js`, `js/scene.js` | shapes, guns, blood and smoke, putting one picture together |
 | `js/audio.js`, `js/words.js` | sounds, everything the game says |
 
-**Speed:** the yard's shadows are drawn once and kept, every body is one draw call (about 30 to 45 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
+**Speed:** the shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 65 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
 
 ## Running and testing
 
@@ -119,6 +157,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
 | `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |
+| `tests/crew.mjs doors`, `car`, `arms`, `waves` | boards, the car, damage table, weapon trades, and that waves can be won with only the pistol and the hammer, alone and with four |
 | `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
@@ -136,5 +175,5 @@ The network tests need the Firebase database and sign-in emulators on ports 9000
 ## What comes next
 
 1. Fix whatever real phones show: turning speed, how wide a tap counts, button places.
-2. Make the place bigger: a road, a few houses and a gas station, loaded in pieces, so walking somewhere becomes a decision.
-3. Survival: things to find and carry, boarding up windows, day and night, progress that stays.
+2. Make the place bigger, loaded in pieces: more streets, a gas station, places worth driving to.
+3. Survival: things to find and carry, day and night, progress that stays. Ammo is scarce there, but not so scarce that you're always out. Idea, not decided: the strongest ammo is the rarest, and finds lean a little toward what you're low on.
