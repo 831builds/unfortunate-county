@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unfortunate County</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="A house, a shed, and far too many visitors. Survive with up to four people. Early test version.">
+<meta name="theme-color" content="#14131c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Unfortunate">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=1227023127">
+</head>
+<body>
+<canvas id="view" aria-label="The game"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="top"><div id="left"><div id="wave"></div><div id="crew"></div></div><button id="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  <div id="say" role="status"></div><div id="mark"></div><div id="stick"><b></b></div><div id="hint"></div>
+  <div id="side"><button class="gun" data-gun="rifle" hidden aria-label="Rifle"><svg viewBox="0 0 48 20"><path d="M1 8h15V6h13v2h17v2H29v2h-5l2 7h-4l-2-7h-3l-2 4h-4l1-4H9l-7 4H1z"/></svg></button><button class="gun" data-gun="shotgun" hidden aria-label="Shotgun"><svg viewBox="0 0 48 20"><path d="M1 11l12-4h33v3H33v3H20v-2h-5L3 17H1z"/></svg></button><button class="gun" data-gun="pistol" aria-label="Pistol"><svg viewBox="0 0 48 20"><path d="M13 4h24v6H25c0 3-3 3-5 3l-1 6h-7l2-9h-1z"/></svg></button>
+  <button id="nade" aria-label="Grenade"><svg viewBox="0 0 24 24"><path d="M10 2h7l3 6-1 1-3-4h-2v2c4 1 6 4 6 8 0 5-3 8-8 8s-8-3-8-8c0-4 2-7 6-8z"/></svg><b></b></button><button id="mic" aria-label="Hold to talk"><svg viewBox="0 0 24 24"><path d="M12 2c2 0 3.5 1.5 3.5 3.5v6c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5v-6C8.5 3.5 10 2 12 2zM5 11h2c0 3 2 5 5 5s5-2 5-5h2c0 3.6-2.5 6.400-6 6.900V21h3v2H8v-2h3v-3.100C7.5 17.400 5 14.600 5 11z"/></svg></button></div>
+  <div id="low"><div id="hp"><i></i></div><button id="ammo" aria-label="Reload"></button></div>
+</div>
+<div id="stats" hidden></div>
+<main id="front" class="sheet">
+  <h1>Unfortunate<br>County</h1><p class="sub">A house, a shed, and far too many visitors.</p>
+  <label class="field">Your name<input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <button id="joinlink" class="big" hidden></button>
+  <button id="host" class="big">Start a game with friends</button>
+  <form id="join"><input id="code" maxlength="8" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button type="submit">Join</button></form>
+  <button id="solo" class="plain">Play alone</button>
+  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One yard, a few guns, no refunds.</p>
+</main>
+<section id="pause" class="sheet" hidden>
+  <h2>Paused, sort of</h2><p class="small" id="still"></p>
+  <div id="room" hidden><p>Code <b id="showcode"></b></p><button id="share" class="big">Invite with a link</button><p id="who"></p></div>
+  <button id="full" hidden>Full screen</button>
+  <label>Turning speed<input id="speed" type="range" min="0.4" max="2" step="0.1"></label><label>Sound<input id="sound" type="range" min="0" max="1" step="0.05"></label><label class="row"><input id="showfps" type="checkbox"> Show frame rate</label>
+  <details><summary>How to play</summary><ul><li>Hold a thumb low on the screen to walk. The joystick appears under it.</li><li>Drag your other thumb to look around.</li><li>Tap a zombie exactly where it should hurt. Heads end the argument. Legs slow it down. Arms make it less persuasive.</li><li>Rifle: hold a finger still to keep firing.</li><li>Grenade button, then tap where it should go.</li><li>Hold the microphone to talk to the others.</li><li>Friend down? Stand next to them.</li></ul><p class="small">On a computer: WASD, drag to look, click to shoot, R, G, 1 to 3, hold T to talk.</p></details>
+  <button id="back" class="big">Back to it</button><button id="quit" class="plain">Leave</button>
+</section>
+<div id="turn">Turn your phone upright.<br>The zombies are used to it that way.</div>
+<div id="broken" hidden></div>
+<noscript>This game needs JavaScript.</noscript>
+<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=1227023127", "./js/body.js": "./js/body.js?v=1227023127", "./js/bot.js": "./js/bot.js?v=1227023127", "./js/fx.js": "./js/fx.js?v=1227023127", "./js/game.js": "./js/game.js?v=1227023127", "./js/geo.js": "./js/geo.js?v=1227023127", "./js/gfx.js": "./js/gfx.js?v=1227023127", "./js/guns.js": "./js/guns.js?v=1227023127", "./js/input.js": "./js/input.js?v=1227023127", "./js/level.js": "./js/level.js?v=1227023127", "./js/math.js": "./js/math.js?v=1227023127", "./js/net.js": "./js/net.js?v=1227023127", "./js/online.js": "./js/online.js?v=1227023127", "./js/scene.js": "./js/scene.js?v=1227023127", "./js/settings.js": "./js/settings.js?v=1227023127", "./js/sim.js": "./js/sim.js?v=1227023127", "./js/voice.js": "./js/voice.js?v=1227023127", "./js/words.js": "./js/words.js?v=1227023127"}}</script>
+<script type="module" src="js/main.js?v=1227023127"></script>
+</body>
+</html>

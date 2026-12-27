@@ -1,0 +1,2 @@
+// The Firebase web settings. These are meant to be public: they only say which database to knock on. The rules in the database decide who gets in.
+export default { apiKey: 'AIzaSyAz3eEIk6n0Kju_lMBJpWPuy0AhE8GsrJk', authDomain: 'drizzlekin-13d84.firebaseapp.com', databaseURL: 'https://drizzlekin-13d84-default-rtdb.firebaseio.com', projectId: 'drizzlekin-13d84', appId: '1:802762326713:web:cf8c67de5dd78378b55168' };

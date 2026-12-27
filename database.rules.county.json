@@ -1,0 +1,51 @@
+{
+  "county": {
+    "$c": {
+      ".validate": "$c.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+      "seat": {
+        ".read": "auth != null && (root.child('countyknock/'+auth.uid+'/c').val() === $c || data.child('a').val() === auth.uid || data.child('b').val() === auth.uid || data.child('c').val() === auth.uid || data.child('d').val() === auth.uid)",
+        "$s": {
+          ".write": "auth != null && ((!newData.exists() && data.val() === auth.uid) || (newData.val() === auth.uid && (data.val() === auth.uid || (root.child('countyknock/'+auth.uid+'/c').val() === $c && (!data.exists() || !root.child('county/'+$c+'/on/'+$s).exists() || root.child('county/'+$c+'/on/'+$s).val() < now - 60000)))))",
+          ".validate": "$s.matches(/^[a-d]$/) && newData.val() === auth.uid && ($s === 'a' || newData.parent().child('a').val() !== auth.uid) && ($s === 'b' || newData.parent().child('b').val() !== auth.uid) && ($s === 'c' || newData.parent().child('c').val() !== auth.uid) && ($s === 'd' || newData.parent().child('d').val() !== auth.uid)"
+        }
+      },
+      "on": {
+        ".read": "auth != null && (root.child('countyknock/'+auth.uid+'/c').val() === $c || root.child('county/'+$c+'/seat/a').val() === auth.uid || root.child('county/'+$c+'/seat/b').val() === auth.uid || root.child('county/'+$c+'/seat/c').val() === auth.uid || root.child('county/'+$c+'/seat/d').val() === auth.uid)",
+        "$s": {
+          ".write": "auth != null && (newData.parent().parent().child('seat/'+$s).val() === auth.uid || (!newData.exists() && root.child('county/'+$c+'/seat/'+$s).val() === auth.uid))",
+          ".validate": "$s.matches(/^[a-d]$/) && newData.val() === now"
+        }
+      },
+      "me": {
+        ".read": "auth != null && (root.child('county/'+$c+'/seat/a').val() === auth.uid || root.child('county/'+$c+'/seat/b').val() === auth.uid || root.child('county/'+$c+'/seat/c').val() === auth.uid || root.child('county/'+$c+'/seat/d').val() === auth.uid)",
+        "$s": {
+          ".write": "auth != null && root.child('county/'+$c+'/seat/'+$s).val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        }
+      },
+      "box": {
+        "$s": {
+          ".read": "auth != null && root.child('county/'+$c+'/seat/'+$s).val() === auth.uid",
+          ".write": "auth != null && !newData.exists() && root.child('county/'+$c+'/seat/'+$s).val() === auth.uid",
+          "$m": {
+            ".write": "auth != null && !data.exists() && newData.child('f').isString() && root.child('county/'+$c+'/seat/'+newData.child('f').val()).val() === auth.uid && root.child('county/'+$c+'/seat/'+$s).exists()",
+            ".validate": "$m.length <= 24 && newData.hasChildren(['f', 'm'])",
+            "f": { ".validate": "newData.val().matches(/^[a-d]$/)" },
+            "m": { ".validate": "newData.isString() && newData.val().length <= 16000" },
+            "$o": { ".validate": false }
+          }
+        }
+      },
+      "$o": { ".validate": false }
+    }
+  },
+  "countyknock": {
+    "$u": {
+      ".write": "auth != null && auth.uid === $u && newData.exists() && (!data.exists() || data.child('at').val() < now - 1200)",
+      ".validate": "newData.hasChildren(['c', 'at'])",
+      "c": { ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{6}$/)" },
+      "at": { ".validate": "newData.val() === now" },
+      "$o": { ".validate": false }
+    }
+  }
+}
