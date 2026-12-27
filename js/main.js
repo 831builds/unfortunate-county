@@ -81,7 +81,7 @@ async function connect() { // one connection for the whole visit
 }
 const reason = e => W.WHY[e.message] || (denied(e) ? W.WHY.rules : /auth|identity/i.test(e.code || '') && !/network/i.test(e.code) ? W.WHY.rules : W.WHY.net);
 async function enter(code, make) {
-  audio.wake(); big(); lock(true); note(make ? 'Opening the gate...' : 'Knocking...'); try { await connect(); net.info.name = myName(); await net.join(code, make); history.replaceState(null, '', location.pathname + location.search + '#g=' + code); play(); if (make && !who) { waiting = true; pause(); } }
+  audio.wake(); big(); lock(true); note(make ? 'Opening the gate...' : 'Knocking...'); try { await connect(); net.info.name = myName(); await net.join(code, make); history.replaceState(null, '', location.pathname + location.search + '#g=' + code); play(); if (make && !Q.has('go')) { waiting = true; pause(); } }
   catch (e) { console.warn(e); note(reason(e)); if (e.message === 'empty') { const b = $('joinlink'); b.hidden = false; b.textContent = `Open ${code} yourself and wait`; b.onclick = () => enter(code, true); } } finally { lock(false); }
 }
 function play() { mode = 'play'; $('front').hidden = $('pause').hidden = true; $('hud').hidden = false; note(''); game.enter(); game.me.name = myName(); input.clear(); buttons(); history.pushState({ in: 1 }, ''); awake(); if (Q.has('bot')) bot = new Bot(game, { slow: 0.55, range: 18, stay: Q.get('bot') === 'stay' }); say(net?.code ? 'You have a few seconds. Get to know the lawn.' : 'You have a few seconds. The shotgun is in the kitchen.', 5); }

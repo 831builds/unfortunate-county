@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Four players in one window (test page)</title>
 <style>body { margin: 0; background: #14131c; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); height: 100vh; gap: 2px; } iframe { border: 0; width: 100%; height: 100%; }</style></head>
 <body><script>
-// Four pretend players in one new room, all played by the computer. For testing only. ?n=5 adds a fifth, who should be turned away. ?relay=1 forbids direct lines. ?blind=1 runs everything but the picture, for test browsers with no 3D.
+// Four pretend players in one new room, all played by the computer. For testing only. ?n=5 adds a fifth, who should be turned away. ?relay=1 forbids direct lines. ?hands=1 leaves them all on the start screen for you. ?blind=1 runs everything but the picture, for test browsers with no 3D.
 const q = new URLSearchParams(location.search), abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = q.get('go') || [...crypto.getRandomValues(new Uint8Array(6))].map(b => abc[b % 32]).join('');
-for (let i = 1; i <= +(q.get('n') || 4); i++) { const f = document.createElement('iframe'); f.allow = 'microphone; autoplay'; f.title = 'Player ' + i; f.src = `./?who=${i}&stats=1&tone=1&go=${code}${q.has('still') ? '' : '&bot=1'}${i < 3 ? '&talk=1' : ''}${q.has('relay') ? '&relay=1' : ''}${q.has('blind') ? '&blind=1' : ''}`; document.body.append(f); }
+for (let i = 1; i <= +(q.get('n') || 4); i++) { const f = document.createElement('iframe'); f.allow = 'microphone; autoplay'; f.title = 'Player ' + i; f.src = `./?who=${i}&stats=1&tone=1${q.has('hands') ? '' : `&go=${code}${q.has('still') ? '' : '&bot=1'}`}${i < 3 ? '&talk=1' : ''}${q.has('relay') ? '&relay=1' : ''}${q.has('blind') ? '&blind=1' : ''}`; document.body.append(f); }
 </script></body></html>
