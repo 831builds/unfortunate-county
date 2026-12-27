@@ -59,7 +59,7 @@ void main() {
     else if (m == 8.) { vec2 q = vec2(vL.x + vL.z, vL.y); c *= .66 + .34 * texture2D(grain, q * vec2(1.2, .5)).r + .3 * texture2D(grain, q * 5.).g; }
     else if (m == 7.) { c *= .74 + .5 * texture2D(grain, vL.xy * 2.2 + vL.z).r; shine = .16; gloss = 14.; }
     else if (m == 11.) { c *= .35 + 1.1 * texture2D(grain, uv * .7).g; soft = .35; }
-    else if (m == 13.) { shine = .9; gloss = 40.; }
+    else if (m == 13.) { shine = .3; gloss = 30.; }
   }
   if (m == 9.) { shine = .55; gloss = 30.; c *= .8 + .35 * texture2D(grain, uv * .5).r; }
   float inside = step(${HOUSE.x0.toFixed(2)}, vP.x) * step(vP.x, ${HOUSE.x1.toFixed(2)}) * step(${HOUSE.z0.toFixed(2)}, vP.z) * step(vP.z, ${HOUSE.z1.toFixed(2)}) * step(vP.y, ${(HOUSE.h + 0.02).toFixed(2)});
@@ -83,7 +83,9 @@ void main() { vec3 d = normalize(vD); float h = max(0., d.y), s = max(0., dot(d,
   if (d.y > .01) { vec2 u = d.xz / (d.y + .16); float a = texture2D(grain, u * .085 + time * .0007).r, b = texture2D(grain, u * vec2(.13, .2) - time * .0004).r, k = smoothstep(.5, .8, a * .72 + b * .4) * smoothstep(.0, .16, d.y) * smoothstep(.8, .3, d.y); vec3 lit = mix(vec3(.4, .24, .28), vec3(1.5, .75, .42), pow(s, 2.)); c = mix(c, lit * (.65 + .6 * b), k * .8); vec2 g = d.xz / (d.y + .4) * 60.; float t = fract(sin(dot(floor(g), vec2(12.98, 78.23))) * 43758.5); c += step(.993, t) * smoothstep(.3, .7, h) * (1. - k) * .5 * smoothstep(.35, .1, length(fract(g) - .5)); }
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); gl_FragColor = vec4(pow(c, vec3(.4545)), 1.); }`;
 const FXV = `attribute vec3 p; attribute vec2 u; attribute vec4 c; attribute float k; uniform mat4 vp; varying vec2 vU; varying vec4 vC; varying float vK; void main() { vU = u; vC = c; vK = k; gl_Position = vp * vec4(p, 1.); }`;
-const FXF = `precision mediump float; varying vec2 vU; varying vec4 vC; varying float vK; uniform sampler2D grain; void main() { float r = length(vU), a; if (vK < .5) a = smoothstep(1., .2, r); else if (vK < 1.5) a = smoothstep(1., .75, r); else if (vK < 2.5) { float n = texture2D(grain, vU * .13 + vC.rg).r; a = smoothstep(1., .1, r + (n - .5) * 1.1); } else { float n = texture2D(grain, vU * .17 + vC.a * .7).r; a = smoothstep(.72, .6, r + (n - .5) * 1.2); } a *= vK > 2.5 ? .85 : 1.; gl_FragColor = vec4(vC.rgb * a, vK < .5 ? 0. : a * vC.a); }`;
+const FXF = `precision mediump float; varying vec2 vU; varying vec4 vC; varying float vK; uniform sampler2D grain; void main() { float r = length(vU), a; if (vK < .5) a = smoothstep(1., .2, r); else if (vK < 1.5) a = smoothstep(1., .75, r); else if (vK < 2.5) { float n = texture2D(grain, vU * .13 + vC.rg).r; a = smoothstep(1., .1, r + (n - .5) * 1.1) * smoothstep(1., .72, r); } else if (vK < 3.5) { float n = texture2D(grain, vU * .17 + vC.a * .7).r; a = smoothstep(.72, .6, r + (n - .5) * 1.2); }
+  else { r += (texture2D(grain, vU * .19 + vC.a * 7.).r - .5) * .7; float core = smoothstep(.5, .34, r); a = max(core, smoothstep(.92, .62, r) * .85); gl_FragColor = vec4(mix(vC.rgb, vec3(.02, .012, .01), core) * a, a); return; }
+  a *= vK > 2.5 ? .85 : 1.; a *= vC.a; gl_FragColor = vec4(vC.rgb * a, vK < .5 ? 0. : vK > 1.5 && vK < 2.5 ? a * clamp(1.5 - vC.r, .35, 1.) : a); }`;
 
 export class Gfx {
   constructor(gl) {
@@ -93,7 +95,7 @@ export class Gfx {
     this.solidS = this.program(VERT, SHADE); this.skinS = this.program('#define SKIN\n' + VERT, SHADE); this.sky = this.program(SKYV, SKYF); this.fx = this.program(FXV, FXF);
     this.grain = this.makeGrain(); this.still = this.target(2048); this.moving = this.target(512);
     this.tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    this.fxV = gl.createBuffer(); this.fxMax = 420; this.fxD = new Float32Array(this.fxMax * 4 * 10); gl.bindBuffer(gl.ARRAY_BUFFER, this.fxV); gl.bufferData(gl.ARRAY_BUFFER, this.fxD.byteLength, gl.DYNAMIC_DRAW);
+    this.fxV = gl.createBuffer(); this.fxMax = 540; this.fxD = new Float32Array(this.fxMax * 4 * 10); gl.bindBuffer(gl.ARRAY_BUFFER, this.fxV); gl.bufferData(gl.ARRAY_BUFFER, this.fxD.byteLength, gl.DYNAMIC_DRAW);
     const ix = new Uint16Array(this.fxMax * 6); for (let k = 0; k < this.fxMax; k++) ix.set([0, 1, 2, 0, 2, 3].map(q => q + k * 4), k * 6); this.fxI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.fxI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     this.vp = new Float32Array(16); this.stillVP = sunView(0, 0, 34, 70); this.movingVP = new Float32Array(16); 
     this.lampP = new Float32Array(LAMPS.flatMap(l => l.slice(0, 4))); this.lampC = new Float32Array(LAMPS.flatMap(l => l.slice(4))); this.flash = [0, 0, 0, 0]; this.flashC = [0, 0, 0];

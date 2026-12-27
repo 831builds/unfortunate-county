@@ -1,6 +1,7 @@
 // The test yard: one house, one shed, a fence with holes in it. Built from boxes that also stop bullets and feet.
 import { Geo, M, hex, shade } from './geo.js';
 import { seeded, clamp } from './math.js';
+import { rigBoxes } from './boom.js';
 
 export const YARD = 24, START = { x: 0, z: 15, yaw: 0 };
 export const HOUSE = { x0: -7, x1: 7, z0: -14, z1: -4, h: 2.75 };
@@ -10,6 +11,7 @@ export const GATES = [[13, 28, 13, 21], [-28, 2, -21, 2], [-9, -28, -9, -21], [2
 export const PICKUPS = [ // what lies where
   { id: 'shotgun', what: 'gun', x: 4.6, y: 0.8, z: -6.4, turn: 0.5 }, { id: 'rifle', what: 'gun', x: 16.6, y: 0.93, z: -11.4, turn: 1.3 },
   { id: 'nades1', what: 'crate', x: -2.6, y: 0.33, z: -2.9, turn: 0.2 }, { id: 'nades2', what: 'crate', x: 14.4, y: 0.02, z: -11.6, turn: 0.9 },
+  { id: 'magnum', what: 'gun', x: -5.0, y: 0.52, z: -11.7, turn: 0.4 }, { id: 'fifty', what: 'gun', x: -14.0, y: 0.78, z: 6.6, turn: 0.7 }, { id: 'smg', what: 'gun', x: 8.5, y: 1.02, z: -1, turn: 0.9 },
   { id: 'ammo1', what: 'ammo', x: 2.0, y: 0.93, z: -8.55, turn: 0.1 }, { id: 'ammo2', what: 'ammo', x: -5.6, y: 0.5, z: -12.4, turn: 0.4 }, { id: 'ammo3', what: 'ammo', x: -14.5, y: 0.78, z: 7, turn: 1.1 }];
 
 export function buildLevel() {
@@ -62,12 +64,8 @@ export function buildLevel() {
   slab(sx0, sz0, sx1, sz0 + thick); slab(sx0, sz0, sx0 + thick, sz1); slab(sx1 - thick, sz0, sx1, sz1); slab(sx0, sz1 - thick, 14.5, sz1); slab(16.5, sz1 - thick, sx1, sz1); g.box(14.5, 2.1, sz1 - thick, 16.5, sh, sz1, W, M.siding); g.quad([sx0 - 0.3, 2.3, sz1 + 0.4], [sx1 + 0.3, 2.3, sz1 + 0.4], [sx1 + 0.3, 2.95, sz0 - 0.3], [sx0 - 0.3, 2.95, sz0 - 0.3], hex(0x5a5f64), M.metal); g.quad([sx1 + 0.3, 2.26, sz1 + 0.4], [sx0 - 0.3, 2.26, sz1 + 0.4], [sx0 - 0.3, 2.9, sz0 - 0.3], [sx1 + 0.3, 2.9, sz0 - 0.3], hex(0x4a4038), M.floor);
   for (const [a, b] of [[sx0, sx0 + 0.01], [sx1 - 0.01, sx1]]) g.quad(...(a === sx0 ? [[a, sh, sz0], [a, sh, sz1], [a, 2.42, sz1], [a, 2.9, sz0]] : [[b, sh, sz1], [b, sh, sz0], [b, 2.9, sz0], [b, 2.42, sz1]]), W, M.siding); g.quad([sx1, sh, sz0], [sx0, sh, sz0], [sx0, 2.9, sz0], [sx1, 2.9, sz0], W, M.siding);
   g.quad([sx0, 0.02, sz1], [sx1, 0.02, sz1], [sx1, 0.02, sz0], [sx0, 0.02, sz0], hex(0x6a645a), M.dirt); block(15.4, 0.84, -12.85, 17.85, 0.92, -11, hex(0x7a6040), M.floor); g.box(15.5, 0, -12.8, 15.6, 0.84, -11.1, wood); g.box(17.7, 0, -12.8, 17.8, 0.84, -11.1, wood); ghost(15.4, 0, -12.85, 17.85, 0.92, -11); g.box(15.35, 2.16, -8.42, 15.65, 2.24, -8.3, hex(0xbfffe0), M.glow);
-  // --- a car that isn't going anywhere, and things to hide behind ---
-  { const c = hex(0x7a3430), k = new Geo(), gl = hex(0x232c34), t = hex(0x16171a); const hull = [[-2.15, 0.3, 0.55, 0.76], [-2.1, 0.28, 0.78, 0.84], [-1.2, 0.26, 0.88, 0.88], [1.1, 0.26, 0.9, 0.88], [1.95, 0.28, 0.86, 0.85], [2.1, 0.34, 0.7, 0.78]]; for (let i = 0; i < hull.length - 1; i++) { const [z0, a0, b0, w0] = hull[i], [z1, a1, b1, w1] = hull[i + 1]; k.quad([w0, a0, z0], [w0, b0, z0], [w1, b1, z1], [w1, a1, z1], c, M.metal); k.quad([-w0, b0, z0], [-w0, a0, z0], [-w1, a1, z1], [-w1, b1, z1], c, M.metal); k.quad([-w1, b1, z1], [w1, b1, z1], [w0, b0, z0], [-w0, b0, z0], c, M.metal); }
-    k.quad([-0.76, 0.3, -2.15], [-0.76, 0.55, -2.15], [0.76, 0.55, -2.15], [0.76, 0.3, -2.15], shade(c, 0.6), M.metal); k.quad([-0.78, 0.7, 2.1], [-0.78, 0.34, 2.1], [0.78, 0.34, 2.1], [0.78, 0.7, 2.1], shade(c, 0.6), M.metal);
-    const cab = [[-0.95, 0.88, 0.8], [-0.35, 1.36, 0.64], [0.85, 1.38, 0.64], [1.45, 0.9, 0.8]]; for (let i = 0; i < 3; i++) { const [z0, y0, w0] = cab[i], [z1, y1, w1] = cab[i + 1]; k.quad([-w1, y1, z1], [w1, y1, z1], [w0, y0, z0], [-w0, y0, z0], i === 1 ? c : gl, M.metal); } k.quad([0.8, 0.88, -0.95], [0.64, 1.36, -0.35], [0.64, 1.38, 0.85], [0.8, 0.9, 1.45], gl, M.metal); k.quad([-0.8, 0.9, 1.45], [-0.64, 1.38, 0.85], [-0.64, 1.36, -0.35], [-0.8, 0.88, -0.95], gl, M.metal); k.box(-0.72, 0.9, 0.2, 0.72, 1.36, 0.28, c, M.metal);
-    for (const z of [-1.35, 1.3]) for (const s of [-1, 1]) { k.rod('x', s < 0 ? -0.9 : 0.66, s < 0 ? -0.66 : 0.9, 0.32, z, 0.32, t, M.cloth, 12); k.rod('x', s < 0 ? -0.92 : 0.88, s < 0 ? -0.88 : 0.92, 0.32, z, 0.17, hex(0x8a8e92), M.metal, 8); } for (const x of [-0.55, 0.55]) { k.box(x - 0.16, 0.5, -2.17, x + 0.16, 0.64, -2.08, hex(0xffe6b0), M.glow); k.box(x - 0.16, 0.55, 2.06, x + 0.16, 0.66, 2.12, hex(0x8a1a14), 0); }
-    g.add(k, 13, 0, 3, 0); ghost(12.12, 0, 0.9, 13.88, 0.88, 5.1); ghost(12.3, 0.88, 2.2, 13.7, 1.36, 4.2); }
+  // --- things to hide behind. Cars and barrels are in boom.js, because they can go off ---
+  solids.push(...rigBoxes());
   const crate = (x, z, s, t = 0) => { const k = new Geo(), c = hex(0x8a6e44), d = shade(c, 0.62); k.box(-s / 2, 0, -s / 2, s / 2, s, s / 2, c, M.floor); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(a * s / 2 - 0.05, -0.001, b * s / 2 - 0.05, a * s / 2 + 0.05, s + 0.02, b * s / 2 + 0.05, d, M.floor); g.add(k, x, t, z, 0); ghost(x - s / 2, t, z - s / 2, x + s / 2, t + s, z + s / 2); };
   crate(-7.5, 6, 1); crate(-6.4, 6.1, 0.9); crate(-7.2, 6, 0.8, 1); crate(8.5, -1, 1); crate(19.5, 8, 1.1); crate(-16, -9, 1.1); crate(-15, -9.3, 0.8); crate(7.5, 15, 1);
   { const c = hex(0x8a6a48); block(-15.6, 0.7, 6.1, -13.4, 0.76, 7.9, c, M.floor); for (const z of [5.5, 8.1]) g.box(-15.6, 0.4, z - 0.02, -13.4, 0.45, z + 0.32, c, M.floor); for (const x of [-15.2, -13.9]) { g.box(x, 0, 5.6, x + 0.1, 0.4, 5.75, c); g.box(x, 0, 8.2, x + 0.1, 0.4, 8.35, c); g.box(x, 0, 6.9, x + 0.1, 0.7, 7.1, c); } ghost(-15.6, 0, 6.1, -13.4, 0.76, 7.9); }
@@ -94,6 +92,21 @@ export function push(walk, p, r) { // moves a round thing out of every box it's 
 }
 export function hitBox(s, o, d, most) { // how far along the ray, or `most` if it misses
   let a = 0, b = most; for (let i = 0; i < 3; i++) { const q = 1 / (d[i] || 1e-12); let t0 = (s[i] - o[i]) * q, t1 = (s[i + 3] - o[i]) * q; if (t0 > t1) { const t = t0; t0 = t1; t1 = t; } if (t0 > a) a = t0; if (t1 < b) b = t1; if (a > b) return most; } return a;
+}
+// What you can see is finer than the boxes that stop a shot. This finds the real surface near the end of a shot, for the mark it leaves.
+export class Surface {
+  constructor(level) { this.from = [level.mesh, level.far]; }
+  build() { // each triangle: a corner, two edges, middle and size
+    let n = 0; for (const g of this.from) n += g.i.length / 3; const T = this.T = new Float32Array(n * 13), W = 13, V = [], src = this.src = new Int32Array(n * 2); let t = 0;
+    this.from.forEach((g, q) => { for (let k = 0; k < g.i.length; k += 3, t++) { const [a, b, c] = [0, 1, 2].map(j => g.i[k + j] * W), o = t * 13, v = g.v; for (let j = 0; j < 3; j++) { T[o + j] = v[a + j]; T[o + 3 + j] = v[b + j] - v[a + j]; T[o + 6 + j] = v[c + j] - v[a + j]; T[o + 9 + j] = (v[a + j] + v[b + j] + v[c + j]) / 3; } T[o + 12] = Math.max(...[a, b, c].map(p => Math.hypot(v[p] - T[o + 9], v[p + 1] - T[o + 10], v[p + 2] - T[o + 11]))); src[t * 2] = q; src[t * 2 + 1] = a; } }); this.n = n;
+  }
+  at(o, d, t0) { // t0: how far the shot went. Answers { p, n, m, c } or null
+    if (!this.T) this.build(); const T = this.T, lo = Math.max(0, t0 - 0.5), hi = t0 + 0.9, mid = (lo + hi) / 2, X = o[0] + d[0] * mid, Y = o[1] + d[1] * mid, Z = o[2] + d[2] * mid, R = (hi - lo) / 2; let best = -1, t = hi;
+    for (let k = 0, q = 0; k < this.n; k++, q += 13) {
+      const mx = T[q + 9] - X, my = T[q + 10] - Y, mz = T[q + 11] - Z, r = T[q + 12] + R; if (mx * mx + my * my + mz * mz > r * r) continue; const ux = T[q + 3], uy = T[q + 4], uz = T[q + 5], wx = T[q + 6], wy = T[q + 7], wz = T[q + 8], px = d[1] * wz - d[2] * wy, py = d[2] * wx - d[0] * wz, pz = d[0] * wy - d[1] * wx, det = ux * px + uy * py + uz * pz; if (det < 1e-9) continue;
+      const sx = o[0] - T[q], sy = o[1] - T[q + 1], sz = o[2] - T[q + 2], U = (sx * px + sy * py + sz * pz) / det; if (U < 0 || U > 1) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, V = (d[0] * qx + d[1] * qy + d[2] * qz) / det; if (V < 0 || U + V > 1) continue; const a = (wx * qx + wy * qy + wz * qz) / det; if (a > lo && a < t) { t = a; best = k; }
+    } if (best < 0) return null; const q = best * 13, n = [T[q + 4] * T[q + 8] - T[q + 5] * T[q + 7], T[q + 5] * T[q + 6] - T[q + 3] * T[q + 8], T[q + 3] * T[q + 7] - T[q + 4] * T[q + 6]], l = Math.hypot(...n), v = this.from[this.src[best * 2]].v, a = this.src[best * 2 + 1]; return { p: [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t], n: n.map(e => e / l), m: v[a + 9], c: [v[a + 6], v[a + 7], v[a + 8]] };
+  }
 }
 export function rayWorld(solids, o, d, most) { let m = most; if (d[1] < 0) m = Math.min(m, -o[1] / d[1]); for (const s of solids) m = hitBox(s, o, d, m); return m; }
 

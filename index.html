@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=1227025145">
+<link rel="stylesheet" href="style.css?v=1227030932">
 </head>
 <body>
 <canvas id="view" aria-label="The game"></canvas>
@@ -21,7 +21,7 @@
 <div id="hud" hidden>
   <div id="top"><div id="left"><div id="wave"></div><div id="crew"></div></div><button id="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>
   <div id="say" role="status"></div><div id="mark"></div><div id="stick"><b></b></div><div id="hint"></div>
-  <div id="side"><button class="gun" data-gun="rifle" hidden aria-label="Rifle"><svg viewBox="0 0 48 20"><path d="M1 8h15V6h13v2h17v2H29v2h-5l2 7h-4l-2-7h-3l-2 4h-4l1-4H9l-7 4H1z"/></svg></button><button class="gun" data-gun="shotgun" hidden aria-label="Shotgun"><svg viewBox="0 0 48 20"><path d="M1 11l12-4h33v3H33v3H20v-2h-5L3 17H1z"/></svg></button><button class="gun" data-gun="pistol" aria-label="Pistol"><svg viewBox="0 0 48 20"><path d="M13 4h24v6H25c0 3-3 3-5 3l-1 6h-7l2-9h-1z"/></svg></button>
+  <div id="side"><div id="guns"><button class="gun" data-gun="magnum" hidden aria-label="Magnum revolver"><svg viewBox="0 0 48 20"><path d="M2 5h24v2h4l2-2h3l1 5c3 1 5 5 6 8h-7c-1-3-2-5-5-5h-3l-1 2h-4v-2h2v-2H16l-1-2H2z"/></svg></button><button class="gun" data-gun="fifty" hidden aria-label=".50 pistol"><svg viewBox="0 0 48 20"><path d="M6 3h32v8H27c0 3-3 4-5 4l0 4h-9l2-8H6z"/></svg></button><button class="gun" data-gun="smg" hidden aria-label="Submachine gun"><svg viewBox="0 0 48 20"><path d="M1 8h7V5h24v3h13v7h-3v-4H32v2h-5l1 6h-5l-1-6h-4v7h-5v-7H8V9H1z"/></svg></button><button class="gun" data-gun="rifle" hidden aria-label="Rifle"><svg viewBox="0 0 48 20"><path d="M1 8h15V6h13v2h17v2H29v2h-5l2 7h-4l-2-7h-3l-2 4h-4l1-4H9l-7 4H1z"/></svg></button><button class="gun" data-gun="shotgun" hidden aria-label="Shotgun"><svg viewBox="0 0 48 20"><path d="M1 11l12-4h33v3H33v3H20v-2h-5L3 17H1z"/></svg></button><button class="gun" data-gun="pistol" aria-label="Pistol"><svg viewBox="0 0 48 20"><path d="M13 4h24v6H25c0 3-3 3-5 3l-1 6h-7l2-9h-1z"/></svg></button></div>
   <button id="nade" aria-label="Grenade"><svg viewBox="0 0 24 24"><path d="M10 2h7l3 6-1 1-3-4h-2v2c4 1 6 4 6 8 0 5-3 8-8 8s-8-3-8-8c0-4 2-7 6-8z"/></svg><b></b></button><button id="mic" aria-label="Hold to talk"><svg viewBox="0 0 24 24"><path d="M12 2c2 0 3.5 1.5 3.5 3.5v6c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5v-6C8.5 3.5 10 2 12 2zM5 11h2c0 3 2 5 5 5s5-2 5-5h2c0 3.6-2.5 6.400-6 6.900V21h3v2H8v-2h3v-3.100C7.5 17.400 5 14.600 5 11z"/></svg></button></div>
   <div id="low"><div id="hp"><i></i></div><button id="ammo" aria-label="Reload"></button></div>
 </div>
@@ -40,13 +40,13 @@
   <div id="room" hidden><p>Code <b id="showcode"></b></p><button id="share" class="big">Invite with a link</button><p id="who"></p></div>
   <button id="full" hidden>Full screen</button>
   <label>Turning speed<input id="speed" type="range" min="0.4" max="2.5" step="0.1"></label><label>Sound<input id="sound" type="range" min="0" max="1" step="0.05"></label><label class="row"><input id="showfps" type="checkbox"> Show frame rate</label>
-  <details><summary>How to play</summary><ul><li>Hold a thumb low on the screen to walk. The joystick appears under it.</li><li>Drag your other thumb to look around.</li><li>Tap a zombie exactly where it should hurt. Heads end the argument. Legs slow it down. Arms make it less persuasive.</li><li>Rifle: hold a finger still to keep firing.</li><li>Grenade button, then tap where it should go.</li><li>Hold the microphone to talk to the others.</li><li>Friend down? Stand next to them.</li></ul><p class="small">On a computer: WASD, drag to look, click to shoot, R, G, 1 to 3, hold T to talk.</p></details>
+  <details><summary>How to play</summary><ul><li>Hold a thumb low on the screen to walk. The joystick appears under it.</li><li>Drag your other thumb to look around.</li><li>Tap a zombie exactly where it should hurt. Heads end the argument. Legs slow it down. Arms make it less persuasive.</li><li>Rifle and submachine gun: hold a finger still to keep firing.</li><li>The big handguns are loud, slow and thorough. One is by the bed, one is on the picnic table.</li><li>Red barrels go off when you shoot them. So does a car, if you hit the engine or the gas tank, low behind the back seat.</li><li>Grenade button, then tap where it should go.</li><li>Hold the microphone to talk to the others.</li><li>Friend down? Stand next to them.</li></ul><p class="small">On a computer: WASD, drag to look, click to shoot, R, G, 1 to 6, hold T to talk.</p></details>
   <button id="back" class="big">Back to it</button><button id="quit" class="plain">Leave</button>
 </section>
 <div id="turn">Turn your phone upright.<br>The zombies are used to it that way.</div>
 <div id="broken" hidden></div>
 <noscript>This game needs JavaScript.</noscript>
-<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=1227025145", "./js/body.js": "./js/body.js?v=1227025145", "./js/bot.js": "./js/bot.js?v=1227025145", "./js/fx.js": "./js/fx.js?v=1227025145", "./js/game.js": "./js/game.js?v=1227025145", "./js/geo.js": "./js/geo.js?v=1227025145", "./js/gfx.js": "./js/gfx.js?v=1227025145", "./js/guns.js": "./js/guns.js?v=1227025145", "./js/input.js": "./js/input.js?v=1227025145", "./js/level.js": "./js/level.js?v=1227025145", "./js/math.js": "./js/math.js?v=1227025145", "./js/net.js": "./js/net.js?v=1227025145", "./js/online.js": "./js/online.js?v=1227025145", "./js/scene.js": "./js/scene.js?v=1227025145", "./js/settings.js": "./js/settings.js?v=1227025145", "./js/sim.js": "./js/sim.js?v=1227025145", "./js/voice.js": "./js/voice.js?v=1227025145", "./js/words.js": "./js/words.js?v=1227025145"}}</script>
-<script type="module" src="js/main.js?v=1227025145"></script>
+<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=1227030932", "./js/body.js": "./js/body.js?v=1227030932", "./js/boom.js": "./js/boom.js?v=1227030932", "./js/bot.js": "./js/bot.js?v=1227030932", "./js/fx.js": "./js/fx.js?v=1227030932", "./js/game.js": "./js/game.js?v=1227030932", "./js/geo.js": "./js/geo.js?v=1227030932", "./js/gfx.js": "./js/gfx.js?v=1227030932", "./js/guns.js": "./js/guns.js?v=1227030932", "./js/input.js": "./js/input.js?v=1227030932", "./js/level.js": "./js/level.js?v=1227030932", "./js/math.js": "./js/math.js?v=1227030932", "./js/net.js": "./js/net.js?v=1227030932", "./js/online.js": "./js/online.js?v=1227030932", "./js/scene.js": "./js/scene.js?v=1227030932", "./js/settings.js": "./js/settings.js?v=1227030932", "./js/sim.js": "./js/sim.js?v=1227030932", "./js/voice.js": "./js/voice.js?v=1227030932", "./js/words.js": "./js/words.js?v=1227030932"}}</script>
+<script type="module" src="js/main.js?v=1227030932"></script>
 </body>
 </html>

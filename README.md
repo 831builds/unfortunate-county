@@ -12,7 +12,7 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Version 1 is a small test yard: one house you can walk through, one shed, three guns, grenades, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
+Version 1 is a small test yard: one house you can walk through, one shed, six guns, grenades, cars and barrels that blow up, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -29,6 +29,12 @@ Made by the owner:
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
 | Voice | Push to talk |
 | Looks | Good graphics and animation from code alone, still easy on a last generation iPhone or a Galaxy from a few generations ago |
+| Marks | Shooting leaves a mark on whatever you hit |
+| Who is here | A list of the players with how many zombies each one got |
+| Explosions | Cars blow up when you hit the gas tank or the engine. Red barrels in some places blow up too |
+| Guns | More of them, with a big magnum and a heavy .50 pistol |
+| Gore | More of it. Heads burst |
+| Updates | The owner says when a new version goes to GitHub. Until then it's built, tested and held |
 | First step | A small test level with zombies, a house, some guns and grenades |
 | Later | An open world survival game |
 | Privacy | No personal information anywhere in this repository |
@@ -37,6 +43,11 @@ Picked while building, easy to change:
 
 - **Grenades:** tap the grenade button, then tap where it should land. No friendly fire.
 - **Switching guns:** the guns you own are buttons on the right edge. Everybody finds their own copy of each gun.
+- **Blasts don't hurt players,** same as grenades. One switch changes that for cars and barrels: `hurtsPlayers` at the top of `js/boom.js`. How far they reach is on the same line.
+- **What sets a car off:** the engine is everything under the hood. The tank sits low behind the back seat, on both sides. Doors, windows, roof and wheels only take marks. A blast sets off other cars and barrels close by, a moment later. New barrels stand there every third wave; wrecks stay until the round starts again.
+- **Kills belong to the person,** not the seat. They last through new rounds, reloads and dropped connections, for as long as somebody is in the room. For that, each browser keeps one random word that says nothing about who you are.
+- **The new guns:** a magnum revolver (six shots, one in the body is enough), a .50 pistol (seven shots) and a submachine gun. The big ones make a bigger mess, and everybody sees the same size of mess.
+- **Limits that keep old phones happy:** 60 marks, 48 wounds, 58 stains, 5 bursts of pieces. The oldest one goes first.
 - **Turning numbers:** a slow drag across the whole screen turns about 140 degrees, and a quick swipe over half of it turns you around. Up and down gets less of that boost. The menu has a turning speed slider, and the numbers are at the top of `js/input.js`.
 - **Rifle:** hold a finger still to keep firing, then slide to follow somebody.
 - **Reloading:** by itself when empty, or tap the ammo counter.
@@ -55,10 +66,10 @@ Picked while building, easy to change:
 | Shoot | tap the spot | click |
 | Grenade | button, then tap the spot | G, then click |
 | Reload | tap the ammo counter | R |
-| Guns | buttons on the right | 1, 2, 3 |
+| Guns | buttons on the right | 1 to 6 |
 | Talk | hold the microphone | hold T |
 
-A head shot ends it. An arm or leg comes off after two pistol hits. No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, and grenades are on the porch and in the shed.
+A head shot ends it. An arm or leg comes off after two pistol hits. No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch and in the shed.
 
 **Full screen:** on Android the game goes full screen when you press a start button. iPhones have no full screen for web pages except video ([WebKit bug 206854](https://bugs.webkit.org/show_bug.cgi?id=206854), checked December 26, 2026), so on an iPhone use Share, Add to Home Screen, and open it from there.
 
@@ -91,12 +102,13 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | the yard, walls, ways around things, where things lie |
 | `js/gfx.js` | the renderer and its automatic speed control |
 | `js/geo.js`, `js/guns.js`, `js/fx.js`, `js/scene.js` | shapes, guns, blood and smoke, putting one picture together |
 | `js/audio.js`, `js/words.js` | sounds, everything the game says |
 
-**Speed:** the yard's shadows are drawn once and kept, every body is one draw call (about 30 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
+**Speed:** the yard's shadows are drawn once and kept, every body is one draw call (about 30 to 45 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
 
 ## Running and testing
 
@@ -106,6 +118,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 |---|---|
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
+| `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |
 | `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |

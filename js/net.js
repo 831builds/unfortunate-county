@@ -7,7 +7,7 @@
 // `fb` holds the Firebase functions and `rtc` the browser's direct connections. Both are passed in, so tests run the same code.
 export const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const SEATS = ['a', 'b', 'c', 'd'];
-export const BUILD = 1; // goes up when an old and a new version could no longer play together
+export const BUILD = 2; // goes up when an old and a new version could no longer play together
 const TOP = 'county', KNOCK = 'countyknock';
 const rand = n => { const b = new Uint32Array(n); globalThis.crypto.getRandomValues(b); return [...b].map(q => ABC[q % 32]).join(''); };
 export const newCode = () => rand(6);
@@ -18,7 +18,7 @@ export const denied = e => /permission.denied/i.test((e?.code || '') + ' ' + (e?
 const FRESH = 25000, STALE = 60000, BEAT = 10, ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
 
 export class Net {
-  constructor(fb, o = {}) { this.fb = fb; this.rtc = o.rtc; this.ice = o.ice || ICE; this.now = o.now || (() => performance.now() / 1000); this.wait = o.wait || (ms => new Promise(r => setTimeout(r, ms))); this.on = {}; this.links = new Map(); this.sid = rand(8); this.offs = []; this.code = null; this.seat = null; this.info = {}; this.stat = { direct: 0, relayed: 0 }; this.noDirect = o.noDirect; }
+  constructor(fb, o = {}) { this.fb = fb; this.rtc = o.rtc; this.ice = o.ice || ICE; this.now = o.now || (() => performance.now() / 1000); this.wait = o.wait || (ms => new Promise(r => setTimeout(r, ms))); this.on = {}; this.links = new Map(); this.sid = rand(8); this.offs = []; this.code = null; this.seat = null; this.info = {}; this.stat = { direct: 0, relayed: 0 }; this.noDirect = o.noDirect; this.key = o.key || rand(8); } // key: a random word this browser keeps, so your kills find you again
   say(k, ...v) { this.on[k]?.(...v); }
   r(p) { return this.fb.ref(this.db, p); }
   room(p) { return this.r(`${TOP}/${this.code}/${p}`); }
@@ -47,11 +47,11 @@ export class Net {
     for (const s of SEATS) if (s !== seat) { w('me/' + s, v => this.meet(s, v)); w('on/' + s, v => { this.seen ||= {}; this.seen[s] = v || 0; }); }
     this.offs.push(F.onChildAdded(this.room('box/' + seat), c => { if (read.has(c.key)) return; read.add(c.key); const v = c.val(); F.remove(this.room(`box/${seat}/${c.key}`)).catch(() => {}); this.mail(v); }, () => {})); this.nextBeat = 0; return seat;
   }
-  card() { return JSON.stringify({ n: this.info.name || '', s: this.sid, v: BUILD }); }
+  card() { return JSON.stringify({ n: this.info.name || '', s: this.sid, v: BUILD, k: this.key }); }
   rename(name) { this.info.name = name; if (this.code) this.fb.set(this.room('me/' + this.seat), this.card()).catch(() => {}); }
   meet(s, v) { // somebody sat down, changed their name, came back or left
     let q = null; try { q = v && JSON.parse(v); } catch { /* unreadable */ } const old = this.links.get(s); if (!q || typeof q.s !== 'string') { if (old) { old.close(); this.links.delete(s); } delete this.mates[s]; return this.say('mates'); }
-    this.mates[s] = { name: cleanName(q.n), v: +q.v || 0, sid: q.s }; if (q.v === BUILD) this.link(s, q.s); this.say('mates');
+    this.mates[s] = { name: cleanName(q.n), v: +q.v || 0, sid: q.s, key: /^[A-Z2-9]{8}$/.test(q.k) ? q.k : q.s }; if (q.v === BUILD) this.link(s, q.s); this.say('mates');
   }
   link(s, sid) { let l = this.links.get(s); if (l && l.sid === sid) return l; l?.close(); l = new Link(this, s, sid); this.links.set(s, l); this.say('link', s); return l; }
   kicked(why) { if (!this.code) return; this.forget(); this.say('out', why); }
