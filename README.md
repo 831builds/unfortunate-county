@@ -12,7 +12,7 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Eight of the 24 buildings right by the street are open. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
+Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
 
 The street is being built in three steps:
 
@@ -60,6 +60,7 @@ Made by the owner:
 
 Picked while building, easy to change:
 
+- **Upstairs:** the ground has one height at every spot (`floorAt` in `js/level.js`), so stairs and porches work, but there's never one floor above another that you can both stand on. Good enough, and nearly free.
 - **Loot:** the host picks one number per game and sends it along. Every phone works out the same places from it.
 - **The street's gaps:** every blockade and back fence has gaps where a zombie fits and you don't. That's how they get in, from 29 spots. `tests/street.mjs map` proves there's no way out.
 - **Left behind:** a zombie more than 62 meters away from everybody takes a shortcut and turns up at a gap closer by.
@@ -177,6 +178,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/fresh.js` | notices a newer version and loads it |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | which level is on, its boxes, what a shot touches, ways around things |
+| `js/gable.js` | the gray house with an apartment upstairs |
 | `js/rooms.js` | going inside: walls with real holes, furniture, and the spots where loot can lie |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
 | `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
@@ -184,6 +186,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/gfx.js` | the renderer and its automatic speed control |
 | `js/geo.js`, `js/guns.js`, `js/fx.js`, `js/scene.js` | shapes, guns, blood and smoke, putting one picture together |
 | `js/audio.js`, `js/words.js` | sounds, everything the game says |
+
+**Measured on a real phone so far:** 60 frames a second on one recent Android phone (December 26, 2026). Older phones and iPhones haven't been measured.
 
 **Speed:** the street is cut into parts of 40 meters. Only the parts in front of you are drawn, small things like railings only up close, and shots, feet and zombies only look at the boxes near them. The shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 75 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
 
@@ -195,6 +199,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 |---|---|
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
+| `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
 | `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |

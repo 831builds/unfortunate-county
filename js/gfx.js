@@ -64,7 +64,8 @@ void main() {
     else if (m == 13.) { shine = .3; gloss = 30.; }
   }
   if (m == 9.) { shine = .55; gloss = 30.; c *= .8 + .35 * texture2D(grain, uv * .5).r; }
-  vec3 at = held.x > .5 ? eye : vP; float in_ = 0.; for (int i = 0; i < ${NEAR}; i++) { vec4 r = room[i]; in_ = mix(in_, float(i + 1), step(r.x, at.x) * step(at.x, r.z) * step(r.y, at.z) * step(at.z, r.w) * step(at.y, roof[i])); } float inside = min(1., in_);
+  vec3 at = held.x > .5 ? eye : vP; float in_ = 0.; for (int i = 0; i < ${NEAR}; i++) { vec4 r = room[i]; in_ = mix(in_, float(i + 1), step(r.x, at.x) * step(at.x, r.z) * step(r.y, at.z) * step(at.z, r.w) * step(at.y, roof[i])); } if (m == 5.) in_ = 0.; float inside = min(1., in_); // shingles are always outside
+ 
   vec3 light = mix(vec3(.2, .15, .13), vec3(.3, .32, .5), N.y * .5 + .5) * mix(1., .42, inside);
   float d = dot(N, sun); d = max(0., mix(d, d * .5 + .5, soft));
   if (held.x > .5) d *= held.y; // no shadow maps on your own hands: this close, their dots are as big as the gun, and they swim over it when you turn

@@ -8,14 +8,14 @@ import street from './street.js';
 
 export const LEVELS = { street, yard };
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
-export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let queue, slow; // these change together, and everybody who imports them sees the new ones
+export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let queue, slow, HIGH = []; // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
   LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); queue = new Int32Array(NX * NZ); slow = new Int32Array(NX * NZ);
-  setDoors(LEVEL.DOORS); setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
+  HIGH = LEVEL.HIGH || []; setDoors(LEVEL.DOORS); setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {
-  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35), ...l.only]; const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
+  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35 && !s.step), ...l.only]; const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
   return { id: LEVEL.id, parts, solids: new Boxes(solids), walk: new Boxes(walk), free: new Boxes(walk.filter(b => !b.crew)) };
 }
 function size(g) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, h = 0; for (let i = 0; i < g.v.length; i += 13) { a = Math.min(a, g.v[i]); c = Math.max(c, g.v[i]); b = Math.min(b, g.v[i + 2]); d = Math.max(d, g.v[i + 2]); h = Math.max(h, g.v[i + 1]); } return [a, b, c, d, h]; }
@@ -32,6 +32,10 @@ const PLOT = 4; export class Boxes {
   around(x, z, r, f) { for (let i = Math.floor((x - r) / PLOT); i <= Math.floor((x + r) / PLOT); i++) for (let j = Math.floor((z - r) / PLOT); j <= Math.floor((z + r) / PLOT); j++) { const l = this.map.get(i * 4096 + j); if (l) for (const s of l) if (f(s)) return true; } for (const s of this.loose) if (f(s)) return true; return false; }
   swap(rig, gone) { const l = this.loose; for (let i = 0; i < l.length; i++) if (l[i].rig === rig) l[i] = gone ? Object.assign([900, 0, 900, 900, 0, 900], { rig, was: l[i] }) : l[i].was || l[i]; }
 }
+
+// How high the ground is at a spot. Nearly always 0. There's never one floor above another that you can both stand on, so this one number is enough for porches, stairs and what's at the top of them
+export function floorAt(x, z) { for (const h of HIGH) if (x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1) return h.y0 === h.y1 ? h.y0 : h.y0 + (h.y1 - h.y0) * (h.ax === 'x' ? (x - h.x0) / (h.x1 - h.x0) : (z - h.z0) / (h.z1 - h.z0)); return 0; }
+export const level2 = (a, b) => Math.abs(floorAt(a.x, a.z) - floorAt(b.x, b.z)) < 1.5; // on the same floor, or nearly
 
 // --- bumping and seeing ---
 export { hitBox };

@@ -1,6 +1,6 @@
 // The zombies' side of things. One phone in the group (the "host") runs this and tells the others what happened.
 // If that phone leaves, the next one carries on from the last picture it got, so nothing starts over.
-import { GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
+import { floorAt, GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
 import { DOORS, WOOD, boards, full, shut } from './doors.js';
 import { JEEP, SPOTS, place, into, shove } from './jeep.js';
 import { RIGS, BARRELS, JEEPS } from './boom.js';
@@ -64,7 +64,7 @@ export class Sim {
       const l = Math.hypot(vx, vz) || 1, go = z.sp * (crawl ? 0.5 : 1) * (z.stun > 0 ? 0.15 : 1); z.yaw = turnTo(z.yaw, Math.atan2(vx, -vz), dt * (crawl ? 2.2 : 4)); const face = Math.max(0.15, Math.cos(wrapAngle(Math.atan2(vx, -vz) - z.yaw))); z.x += vx / l * go * face * dt; z.z += vz / l * go * face * dt; push(this.walk, z, 0.27); if (!(this.blown & JEEPS) && Math.abs(this.car.v) < 3) shove(this.car, z, 0.27);
     }
   }
-  clear(a, b) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); return d < 0.3 || rayWorld(this.solids, [a.x, 1.0, a.z], [dx / d, 0, dz / d], d) >= d - 0.05; }
+  clear(a, b) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), y = floorAt(a.x, a.z), dy = floorAt(b.x, b.z) - y, l = Math.hypot(d, dy); if (d < 2.5 && Math.abs(dy) > 1.5) return false; /* one of you is upstairs */ return d < 0.3 || rayWorld(this.solids, [a.x, y + 1.0, a.z], [dx / l, dy / l, dz / l], l) >= l - 0.05; }
   get living() { let n = 0; for (const z of this.zs.values()) if (z.st !== DEAD) n++; return n; }
   // a shot somebody fired. list: [[zombie, part, how much]]
   hits(seat, seq, list, dir, daze = 0) {

@@ -7,7 +7,7 @@ import { openHome, TALL } from './rooms.js';
 
 export const LONG = 40;
 export class World {
-  constructor(R) { this.R = R; this.layers = new Map(); this.solids = []; this.only = []; this.homes = []; this.bare = []; } // homes: the ones you can go into. bare: where no grass grows
+  constructor(R) { this.R = R; this.layers = new Map(); this.solids = []; this.only = []; this.homes = []; this.bare = []; this.high = []; } // homes: the ones you can go into. bare: where no grass grows
   layer(kind, x, z) { const k = `${kind} ${x < 0 ? 'w' : 'e'} ${Math.floor(z / LONG)}`; if (!this.layers.has(k)) this.layers.set(k, new Geo()); return this.layers.get(k); }
   base(x, z) { return this.layer('base', x, z); } fine(x, z) { return this.layer('fine', x, z); } grass(x, z) { return this.layer('grass', x, z); }
   ghost(x0, y0, z0, x1, y1, z1) { this.solids.push([x0, y0, z0, x1, y1, z1]); }
