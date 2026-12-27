@@ -1,6 +1,6 @@
 // Where you are: which level is on, its boxes, what a shot touches, and the ways around things. The places themselves are in yard.js and street.js.
 import { clamp, hitBox } from './math.js';
-import { setRigs } from './boom.js';
+import { setRigs, rigBoxes } from './boom.js';
 import { setDoors } from './doors.js';
 import { JEEP } from './jeep.js';
 import yard from './yard.js';
@@ -10,13 +10,13 @@ export const LEVELS = { street, yard };
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
 export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let queue, slow; // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
-  LEVEL = LEVELS[id] || street; ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); queue = new Int32Array(NX * NZ); slow = new Int32Array(NX * NZ);
+  LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); queue = new Int32Array(NX * NZ); slow = new Int32Array(NX * NZ);
   setDoors(LEVEL.DOORS); setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {
-  if (id) useLevel(id); const l = LEVEL.build(); const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
-  return { id: LEVEL.id, parts, solids: new Boxes(l.solids), walk: new Boxes(l.walk), free: new Boxes(l.walk.filter(b => !b.crew)) };
+  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35), ...l.only]; const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
+  return { id: LEVEL.id, parts, solids: new Boxes(solids), walk: new Boxes(walk), free: new Boxes(walk.filter(b => !b.crew)) };
 }
 function size(g) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, h = 0; for (let i = 0; i < g.v.length; i += 13) { a = Math.min(a, g.v[i]); c = Math.max(c, g.v[i]); b = Math.min(b, g.v[i + 2]); d = Math.max(d, g.v[i + 2]); h = Math.max(h, g.v[i + 1]); } return [a, b, c, d, h]; }
 

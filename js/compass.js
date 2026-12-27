@@ -12,6 +12,6 @@ export function spots(game) {
 }
 export function draw(x, q, k = 1) { // x: a flat canvas, k: dots per point
   x.setTransform(k, 0, 0, k, SIZE / 2 * k, SIZE / 2 * k); x.clearRect(-SIZE / 2, -SIZE / 2, SIZE, SIZE); const circle = (X, Y, r) => { x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); };
-  x.fillStyle = '#000c'; circle(0, 0, R); x.fillStyle = '#ff3626'; for (const d of q.dots) circle(d.x * (R - 3), d.y * (R - 3), 2.7);
+  x.fillStyle = '#000c'; circle(0, 0, R); x.fillStyle = '#ff3626'; for (const d of q.dots) circle(d.x * (R - 3), d.y * (R - 3), 2.7); x.fillStyle = '#fff'; circle(0, 0, 2.4); // you
   x.fillStyle = '#4fe06a'; for (const a of q.arrows) { x.save(); x.rotate(a.a); x.beginPath(); x.moveTo(0, -R - 9.5); x.lineTo(6, -R - 1.5); x.lineTo(-6, -R - 1.5); x.closePath(); x.fill(); x.restore(); }
 }

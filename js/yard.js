@@ -1,7 +1,7 @@
 // The test yard: one house, one shed, a fence with holes in it. Built from boxes that also stop bullets and feet.
 import { Geo, M, hex, shade } from './geo.js';
 import { seeded, lerp } from './math.js';
-import { rigBoxes, car, barrel } from './boom.js';
+import { car, barrel } from './boom.js';
 import { ROAD, ground, warehouse } from './town.js';
 import { door } from './doors.js';
 
@@ -76,7 +76,6 @@ function build() {
   for (const [a, b] of [[sx0, sx0 + 0.01], [sx1 - 0.01, sx1]]) g.quad(...(a === sx0 ? [[a, sh, sz0], [a, sh, sz1], [a, 2.42, sz1], [a, 2.9, sz0]] : [[b, sh, sz1], [b, sh, sz0], [b, 2.9, sz0], [b, 2.42, sz1]]), W, M.siding); g.quad([sx1, sh, sz0], [sx0, sh, sz0], [sx0, 2.9, sz0], [sx1, 2.9, sz0], W, M.siding);
   g.quad([sx0, 0.02, sz1], [sx1, 0.02, sz1], [sx1, 0.02, sz0], [sx0, 0.02, sz0], hex(0x6a645a), M.dirt); block(15.4, 0.84, -12.85, 17.85, 0.92, -11, hex(0x7a6040), M.floor); g.box(15.5, 0, -12.8, 15.6, 0.84, -11.1, wood); g.box(17.7, 0, -12.8, 17.8, 0.84, -11.1, wood); ghost(15.4, 0, -12.85, 17.85, 0.92, -11); g.box(15.35, 2.16, -8.42, 15.65, 2.24, -8.3, hex(0xbfffe0), M.glow);
   // --- things to hide behind. Cars and barrels are in boom.js, because they can go off ---
-  solids.push(...rigBoxes());
   const crate = (x, z, s, t = 0) => { const k = new Geo(), c = hex(0x8a6e44), d = shade(c, 0.62); k.box(-s / 2, 0, -s / 2, s / 2, s, s / 2, c, M.floor); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(a * s / 2 - 0.05, -0.001, b * s / 2 - 0.05, a * s / 2 + 0.05, s + 0.02, b * s / 2 + 0.05, d, M.floor); g.add(k, x, t, z, 0); ghost(x - s / 2, t, z - s / 2, x + s / 2, t + s, z + s / 2); };
   crate(-7.5, 6, 1); crate(-6.4, 6.1, 0.9); crate(-7.2, 6, 0.8, 1); crate(8.5, -1, 1); crate(19.5, 8, 1.1); crate(-16, -9, 1.1); crate(-15, -9.3, 0.8); crate(7.5, 15, 1);
   { const c = hex(0x8a6a48); block(-15.6, 0.7, 6.1, -13.4, 0.76, 7.9, c, M.floor); for (const z of [5.5, 8.1]) g.box(-15.6, 0.4, z - 0.02, -13.4, 0.45, z + 0.32, c, M.floor); for (const x of [-15.2, -13.9]) { g.box(x, 0, 5.6, x + 0.1, 0.4, 5.75, c); g.box(x, 0, 8.2, x + 0.1, 0.4, 8.35, c); g.box(x, 0, 6.9, x + 0.1, 0.7, 7.1, c); } ghost(-15.6, 0, 6.1, -13.4, 0.76, 7.9); }
@@ -94,6 +93,6 @@ function build() {
   // --- grass that moves ---
   const free = (x, z) => !(Math.abs(x) < 1.1 && z > -2 && z < 19) && !(x > 10.4 && x < 15.6 && z > -4) && !(x > 0.7 && x < 10.8 && z > 5.8 && z < 7.8) && !(x > -7.3 && x < 7.3 && z > -14.4 && z < -1.1) && !(x > 12.8 && x < 18.2 && z > -13.2 && z < -8.2) && z < 23.6 && z > -24.6 && x > -24.6 && x < 22.7 && Math.hypot(x + 11, z - 9.5) > 0.9 && Math.hypot(x + 9.2, z + 7) > 0.9;
   for (let k = 0; k < 5200; k++) { const x = (R() - 0.5) * 60, z = (R() - 0.5) * 60; if (!free(x, z)) continue; const edge = Math.min(Math.abs(Math.abs(x) - Y), Math.abs(Math.abs(z) - Y)) < 0.8 || Math.abs(x) > Y || Math.abs(z) > Y, h = (edge ? 0.35 : 0.13) + R() * (edge ? 0.4 : 0.16), a = R() * 3.14, w = 0.05 + R() * 0.06, c = Math.cos(a) * w, s = Math.sin(a) * w, lx = (R() - 0.5) * 0.16, lz = (R() - 0.5) * 0.16, col = shade(hex(0x6c7644), 0.7 + R() * 0.7), n = [0, 1, 0], q = blades.n; blades.put([x - c, 0, z - s], n, shade(col, 0.45), M.leaf); blades.put([x + c, 0, z + s], n, shade(col, 0.45), M.leaf); blades.put([x + lx, h, z + lz], n, col, M.leaf, 0, 0, h); blades.i.push(q, q + 1, q + 2); }
-  return { mesh: g, more, far, blades, solids, walk: [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35), ...only] };
+  return { mesh: g, more, far, blades, solids, only };
 }
 export default { id: 'yard', name: 'Practice yard', EDGE, START, LAMPS, GATES, PICKUPS, DOORS, RIGS, PARK: { x: 12.9, z: 13.2, yaw: 0 }, ROOMS: [HOUSE], build, hello: 'You have a few seconds. The shotgun is in the kitchen.', show: (t, c) => { const s = t * 0.05; c.x = Math.sin(s) * 6 - 2; c.z = 13 + Math.cos(s * 0.7) * 2; c.y = 1.9; c.yaw = -Math.sin(s) * 0.35 + 0.1; c.pitch = 0.02; } };

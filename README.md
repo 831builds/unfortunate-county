@@ -12,12 +12,12 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
+Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Eight of the 24 buildings right by the street are open. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
 
 The street is being built in three steps:
 
 1. **The street itself** (done, December 26, 2026): roads, blockades, about 40 buildings from the outside, the health bar at the top.
-2. **Going inside:** about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
+2. **Going inside** (done, December 26, 2026): about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
 3. **Holding out:** hordes, with a warning sound and a short time to get ready. Windows can be shot through and boarded up like doors.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
@@ -53,11 +53,14 @@ Made by the owner:
 | Loot | Food heals. Bandages, body armor, better guns and wood are in the houses |
 | Hordes | They force you to hole up in a house and shoot through windows and doors |
 | Health | A bar at the top of the screen |
+| Text | No big text for no reason: a small title, small messages |
+| Compass | A white dot in the middle is you |
 | Later | An open world survival game |
 | Privacy | No personal information anywhere in this repository |
 
 Picked while building, easy to change:
 
+- **Loot:** the host picks one number per game and sends it along. Every phone works out the same places from it.
 - **The street's gaps:** every blockade and back fence has gaps where a zombie fits and you don't. That's how they get in, from 29 spots. `tests/street.mjs map` proves there's no way out.
 - **Left behind:** a zombie more than 62 meters away from everybody takes a shortcut and turns up at a gap closer by.
 - **Grenades:** tap the grenade button, then tap where it should land.
@@ -97,7 +100,18 @@ Picked while building, easy to change:
 | Drive | the walking thumb: push where you want to go | WASD |
 | Talk | hold the microphone | hold T |
 
-No legs means it crawls, no arms means it can only bite. On the street the shotgun is on a porch near the start, the bat is on another one further up, and the rest is behind the houses.
+No legs means it crawls, no arms means it can only bite. 
+
+**On the street** things lie somewhere else each game, but in the same places for everybody in it. The shotgun is always in one of the three houses closest to the start. The other guns are each in a different house. There's always some ammo and wood outside.
+
+| Thing | What it does | Comes back after |
+|---|---|---|
+| Food | +25 health right away. It stays where it is when you're not hurt | 5 minutes |
+| Bandage | +60 health, takes 3.5 seconds, shooting stops it and you keep it. Three at most. Tap the cross, or B | 5 minutes |
+| Body armor | takes 60% of each hit until it has taken 100. Thin blue bar under your health | 5 minutes |
+| Ammo, wood, grenades | as in the yard | 150, 60 and 240 seconds |
+
+Without any of that you only recover to 40 health on the street. In the yard you recover all the way.
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
@@ -159,10 +173,11 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/doors.js` | which doors can be boarded, and how much boards take |
 | `js/jeep.js` | the car: driving, seats, shape |
 | `js/icons.js` | drawings on the buttons |
-| `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance |
+| `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance, a white dot in the middle for you |
 | `js/fresh.js` | notices a newer version and loads it |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | which level is on, its boxes, what a shot touches, ways around things |
+| `js/rooms.js` | going inside: walls with real holes, furniture, and the spots where loot can lie |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
 | `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
 | `js/yard.js` | the practice yard |
@@ -180,6 +195,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 |---|---|
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
+| `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
 | `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |
 | `tests/crew.mjs doors`, `car`, `arms`, `waves` | boards, the car, damage table, weapon trades, and that waves can be won with only the pistol and the hammer, alone and with four |
