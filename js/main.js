@@ -1,7 +1,7 @@
 // Puts everything on the page: the picture, the fingers, the buttons and the rooms.
 import { Gfx, Pace } from './gfx.js';
 import { Scene } from './scene.js';
-import { buildLevel, LEVELS, LEVEL, ROOMS, numberOf } from './level.js';
+import { buildLevel, LEVELS, LEVEL, ROOMS, numberOf, forget } from './level.js';
 import { Game, CARE } from './game.js';
 import { Input } from './input.js';
 import { Net, BUILD, SEATS, newCode, cleanCode, cleanName, readLink, denied } from './net.js';
@@ -156,7 +156,7 @@ function go(id, mine) { // on to the next level in the middle of a game. mine: t
   if (!LEVELS[id] || level.id === id) return; const old = game, term = old.chair?.term || 0; travel(id); game.bring(old); if (mine && net?.code) { game.chair.term = term; game.chair.claim(); } if (net?.code) { net.info.level = id; net.rename(myName()); } input.clear(); keep.set('last', id); keep.set('level', id); if (bot) bot = new Bot(game, { slow: 0.55, range: 18, stay: Q.get('bot') === 'stay' }); if (mode === 'play') { audio.play('up'); say(W.NEXT(numberOf(id), W.PLACE[id]), 5); tips.push([W.HELLO[id], now() + 20]); }
 }
 function travel(id) { // everything that belongs to a place is made again: the ground, the picture and the game in it
-  if (!LEVELS[id] || level.id === id) return; const old = game; level = buildLevel(id); scene?.change(level); game = new Game(level, net, { on }); game.time = old.time; places();
+  if (!LEVELS[id] || level.id === id) return; const old = game; level = buildLevel(id); forget(); scene?.change(level); game = new Game(level, net, { on }); game.time = old.time; places();
 }
 function places() { $('card').hidden = true; $('ride').hidden = $('soul').hidden = true; for (const b of $('where').children) { const on2 = b.value === level.id; cls(b, 'on', on2); b.setAttribute('aria-pressed', on2); } }
 for (const id in LEVELS) { const b = document.createElement('button'); b.type = 'button'; b.value = id; b.dataset.place = id; b.onclick = () => { if (mode !== 'front' || entering) return; keep.set('level', id); travel(id); }; $('where').append(b); } places();

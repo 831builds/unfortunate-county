@@ -15,6 +15,7 @@ export const LEVELS = { street, grove, acre, field, river, fair, yard }, TOUR = 
 export const onward = id => TOUR[TOUR.indexOf(id) + 1] || (TOUR.includes(id) ? TOUR[0] : null), numberOf = id => TOUR.indexOf(id) + 1; // what comes next. After the last one it starts again, and it gets worse
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
 export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; export let UPS = []; let LINK = null, HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
+export function forget() { for (const k in LEVELS) if (LEVELS[k] !== LEVEL) LEVELS[k].forget?.(); } // a phone only has to remember the place it's in
 export function useLevel(id) {
   LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL);
   HIGH = LEVEL.HIGH || []; stack(LEVEL.UPS || []); lanes = [0, 1, 2, 3].map(() => new Int32Array(ALL)); setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
