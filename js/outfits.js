@@ -72,7 +72,7 @@ const BASE = {
   brute: { dye: { top: [0x6a6258, 0xb0aca0, 0x4a5a3a, 0x3a4a66, 0x7a2a26], legs: [0x36404e, 0x4a4034, 0x26262a], shoe: [0x2a2420] }, print: [null, null, [STRIPES, 6, 0x3a3634], [CAMO, 4, 0x3a4028]] },
   screamer: { dye: { skin: [0xb6bcaa, 0xc0c0b8, 0xa8b4b4], top: [0xc6c4d4, 0xb8d0c8, 0xd0c4b8, 0xc8b0bc], hair: [0x15131a, 0x15131a, 0x6a2a1a, 0x9a98a0], shoe: 'skin' }, print: [null, [DOTS, 12, 0x5a7a9a], [FLOWERS, 9, 0x8a6a9a]] },
   'mail carrier': { dye: { top: [0x6f8fb4], legs: [0x2a3650] } },
-  dog: { dye: { top: [0x4a3c30, 0x1e1c1e, 0x8a6a42, 0x6a6864, 0xa09688, 0x6a3420], acc: [0xa02a22, 0x2a4aa0, 0x2a7a3a, 0xc8a02a] } },
+  dog: { dye: { top: [0x6a5646, 0x2c2a2e, 0xb08a58, 0x8a8884, 0xc8beb0, 0x7a4a34], acc: [0xa02a22, 0x2a4aa0, 0x2a7a3a, 0xc8a02a, 0xb04a90] }, print: [null, null, [CAMO, 5, 0x2a2422], [CAMO, 4, 0xd0c8b8], [DOTS, 11, 0x26221f]] },
 };
 const NAMES = ['top', 'legs', 'hair', 'acc', 'skin', 'shoe', 'two'], STOCK = { top: SHIRTS, legs: PANTS, hair: HAIRS, acc: SHIRTS, skin: SKINS, shoe: SHOES, two: SHIRTS }, cache = new Map(), paint = h => { let q = cache.get(h); if (!q) cache.set(h, q = dull(hex(h))); return q; };
 // What number `id` looks like. kinds: the list in body.js

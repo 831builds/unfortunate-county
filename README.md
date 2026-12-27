@@ -237,6 +237,8 @@ The ordinary zombies come in 38 outfits: thirteen you meet anywhere, three that 
 
 They also come in builds: heavy, thin and everything between, tall and short. And everybody died in their own way, so some walk with a broken neck, some hunched over, some twitching, some half asleep and some sideways. Aiming follows the shape: a heavy one is easier to hit in the belly.
 
+Up close, no two faces match either: sunken eyes, blotches, veins, a mouth that has been busy, and now and then half a face with the skin gone. The dogs have coats of their own, plain, patched or spotted, and still wear their collars.
+
 Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
 To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
@@ -422,6 +424,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *The horizon*: hills in two rows, and three places that are still burning, with smoke that leans with the wind. At night you see the glow. It's part of the sky, so it costs no shapes.
 - *Rooms* have skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.
 - *Sun through the leaves*: trees let some light through in the shadow map, in a pattern that stays put when the map moves along with you.
 - *Cars* are one smooth skin over a row of cross sections, as a sedan or a hatchback, so light runs along them. The yellow cap still marks the tank.
