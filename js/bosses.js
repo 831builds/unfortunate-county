@@ -2,7 +2,7 @@
 import { Geo, M, hex, shade } from './geo.js';
 import { letters } from './town.js';
 export const BOSS = 11, SLAM = 4, THROW = 5, CHARGE = 6, CALLUP = 7, DAZED = 8; // BOSS: the first one's place in KINDS, one for each level. The rest: what one is doing
-export const isBoss = k => k >= BOSS;
+export const isBoss = k => k >= BOSS && k < BOSS + 8;
 export const MOVES = [[SLAM, CALLUP], [CHARGE, SLAM], [CALLUP, SLAM], [CHARGE, SLAM], [THROW, SLAM], [THROW, CHARGE], [THROW, SLAM], [SLAM, CALLUP, THROW]]; // in the order of the levels
 // wind: the warning, in seconds. Slam: everybody on the ground within `wide` meters feels it, a jump gets you over it. Throw: it lands where you were heading, after `fly` seconds
 export const FIGHTS = { slam: { wind: 1, end: 1.7, wide: 4.8, hurt: 24 }, toss: { wind: 0.75, fly: 0.85, end: 2, wide: 2, hurt: 20 }, charge: { wind: 0.8, run: 1.5, fast: 8.5, wide: 1.45, hurt: 28 }, call: { wind: 1.2, end: 2 }, daze: 2.4, soft: 1.7, rest: [2.6, 4.4], late: 45, first: 7 }; // daze: how long it stands there after running into something. soft: what a hit counts for then. late: this long after the bus is ready, the driver stops waiting for you

@@ -2,7 +2,8 @@
 // The same bones are used to draw a zombie and to decide what a tap hit, so what you touch is what you hit.
 import { Geo, M, WIDE, hex, shade } from './geo.js';
 import { dogMesh, poseDog, JOINT as DOGJ, HULL as DOGH } from './dog.js';
-import { spec, DOG, BRUTE } from './sorts.js';
+import { spec, DOG, BRUTE, GULL, four } from './sorts.js';
+import { deerMesh, coonMesh, gullMesh, poseGull, JOINT as GULLJ, HULL as GULLH } from './wild.js';
 import { LOOK, isBoss, poseBoss } from './bosses.js';
 import { joint, clamp, lerp, smooth, seeded } from './math.js';
 
@@ -13,7 +14,7 @@ export const PART_OF = [1, 1, 0, 2, 2, 3, 3, 4, 4, 5, 5]; // which part each bon
 export const LOST = [1, 0, 2, 4, 8, 16]; // a bit for each part that can come off
 export const JOINT = [[0, 0.95, 0], [0, 1.12, 0], [0, 1.5, -0.01], [-0.205, 1.41, 0], [-0.235, 1.12, 0], [0.205, 1.41, 0], [0.235, 1.12, 0], [-0.1, 0.93, 0], [-0.105, 0.49, 0], [0.1, 0.93, 0], [0.105, 0.49, 0]];
 const PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9];
-const rest = J => J.map((j, k) => PARENT[k] < 0 ? j : j.map((v, i) => v - J[PARENT[k]][i])), REST = rest(JOINT), DOGR = rest(DOGJ), jointsOf = kind => kind === DOG ? DOGJ : JOINT;
+const rest = J => J.map((j, k) => PARENT[k] < 0 ? j : j.map((v, i) => v - J[PARENT[k]][i])), REST = rest(JOINT), DOGR = rest(DOGJ), GULLR = rest(GULLJ), jointsOf = kind => four(kind) ? DOGJ : kind === GULL ? GULLJ : JOINT;
 // A box around each bone, measured from its joint: what a shot is tested against
 export const HULL = [[-0.18, -0.14, -0.13, 0.18, 0.2, 0.13], [-0.2, 0.02, -0.13, 0.2, 0.37, 0.13], [-0.1, 0.0, -0.13, 0.1, 0.31, 0.12], [-0.07, -0.3, -0.07, 0.06, 0.06, 0.07], [-0.055, -0.43, -0.07, 0.055, 0.03, 0.06], [-0.06, -0.3, -0.07, 0.07, 0.06, 0.07], [-0.055, -0.43, -0.07, 0.055, 0.03, 0.06], [-0.09, -0.46, -0.1, 0.09, 0.02, 0.1], [-0.075, -0.5, -0.17, 0.075, 0.04, 0.09], [-0.09, -0.46, -0.1, 0.09, 0.02, 0.1], [-0.075, -0.5, -0.17, 0.075, 0.04, 0.09]];
 
@@ -30,7 +31,7 @@ export const KINDS = [
   { name: 'brute', skin: 0x8c9878, top: 0x6a6258, legs: 0x36404e, shoe: 0x2a2420, hair: 0x2c2824, bare: 1, bulk: 1 },
   { name: 'screamer', skin: 0xb6bcaa, top: 0xc6c4d4, legs: 0xb6bcaa, shoe: 0xb6bcaa, hair: 0x15131a, robe: 1, gown: 1, long: 1, gape: 1 },
   { name: 'mail carrier', skin: 0x97a283, top: 0x6f8fb4, legs: 0x97a283, shoe: 0x1c1a1a, hair: 0x4a4038, shorts: 0x2a3650, bare: 1, cap: 0x2a3650, bag: 0x2e4468 },
-  { name: 'dog' }, ...LOOK,
+  { name: 'dog' }, ...LOOK, { name: 'deer' }, { name: 'raccoon' }, { name: 'gull' },
 ];
 export const CREW = [ // the living
   { name: 'amber', skin: 0xc58c68, top: 0xc98a2c, legs: 0x3a4250, shoe: 0x4a3526, hair: 0x3a281c, pack: 0x5a4a30, alive: 1 },
@@ -41,7 +42,7 @@ export const CREW = [ // the living
 export const TINT = ['#f0b040', '#46c8bc', '#f07a6a', '#a88af0'];
 
 export function bodyMesh(k, seed = 1) {
-  if (k.name === 'dog') return dogMesh();
+  if (k.name === 'dog') return dogMesh(); if (k.name === 'deer') return deerMesh(); if (k.name === 'raccoon') return coonMesh(); if (k.name === 'gull') return gullMesh();
   const g = new Geo(); g.caps = true; const R = seeded(seed * 7919 + 13), dead = !k.alive, c = h => { const q = hex(h); if (!dead) return shade(q, 0.8); const l = q[0] * 0.3 + q[1] * 0.55 + q[2] * 0.15; return q.map(v => (v * 0.68 + l * 0.32) * 0.74); }, skin = c(k.skin), top = c(k.top), legs = c(k.legs), hair = c(k.hair), gore = hex(0x3e0f0c);
   const dirty = q => dead ? () => shade(q, 0.86 + R() * 0.16) : () => shade(q, 0.92 + R() * 0.12); // old clothes are patchy
   const blot = (q, much = 0.14) => dead ? () => R() < much * 0.4 ? shade(gore, 0.9 + R() * 0.6) : shade(q, 0.84 + R() * 0.18) : dirty(q);
@@ -126,7 +127,8 @@ function finish(out, z, y, rx, ry, rz, dx, dz, R = REST) {
 }
 
 export function poseZombie(out, z, time) {
-  if (z.kind === DOG) { A.fill(0); const [y, rx, rz, dz] = poseDog(put, mix, z, time); return finish(out, z, y, rx, 0, rz, 0, dz, DOGR); }
+  if (z.kind === GULL) { A.fill(0); const [y, rx, rz, dz] = poseGull(put, z, time); return finish(out, z, y, rx, 0, rz, 0, dz, GULLR); }
+  if (four(z.kind)) { A.fill(0); const [y, rx, rz, dz] = poseDog(put, mix, z, time); return finish(out, z, y, rx, 0, rz, 0, dz, DOGR); }
   const p = z.phase, w = clamp(z.pace, 0, 1), run = clamp(z.pace - 1, 0, 1), S = z.seed, s1 = sin(p), c1 = cos(p), lag = 0.25 + 0.5 * S, side = S > 0.5 ? 1 : -1, br = sin(time * 1.7 + S * 40);
   // the walk: one good leg, one it drags
   const good = 0.5 + run * 0.35, bad = lerp(0.42, 0.16, lag) + run * 0.5, L = side > 0 ? good : bad, Rr = side > 0 ? bad : good;
@@ -219,7 +221,7 @@ export const ONLY = [B.head, B.chest, B.uaL, B.uaR, B.thL, B.thR]; // the bone a
 
 // --- what did the shot hit? Answers { t, bone, part } for the closest bone, or null ---
 export function hitBody(bones, lost, o, d, most, fat = 0.012, kind = 0) {
-  const H = kind === DOG ? DOGH : HULL, bulk = spec(kind).bulk;
+  const H = four(kind) ? DOGH : kind === GULL ? GULLH : HULL, bulk = spec(kind).bulk;
   let best = null, m = most; const cx = bones[3] - o[0], cy = bones[7] - o[1], cz = bones[11] - o[2], al = max(0, cx * d[0] + cy * d[1] + cz * d[2]), ax = cx - d[0] * al, ay = cy - d[1] * al, az = cz - d[2] * al; if (ax * ax + ay * ay + az * az > (bulk > 1 ? 3.6 : 1.9)) return null; // nowhere near
   for (let b = 0; b < BONES; b++) {
     if (lost & LOST[PART_OF[b]]) continue; const q = b * 12, h = H[b], K = PART_OF[b] ? bulk : 1, s2 = bones[q] ** 2 + bones[q + 4] ** 2 + bones[q + 8] ** 2, x = o[0] - bones[q + 3], y = o[1] - bones[q + 7], z = o[2] - bones[q + 11]; let a = 0, e = m, ok = true;

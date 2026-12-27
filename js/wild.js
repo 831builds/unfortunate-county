@@ -1,7 +1,7 @@
 // Zombie wildlife: deer, raccoons and gulls. The first two use the dog's bones, the gull has its own.
 import { Geo, M, hex, shade } from './geo.js';
 import { clamp, lerp, smooth, seeded } from './math.js';
-export const GULL = { high: 6.5, wide: 8, dive: 1.1, miss: 2.3, flee: 6, rest: [6, 11], reach: 1.1, most: 2, gap: 26 }; // meters and seconds. most: how many at once, one fewer alone. gap: until the next one comes
+export const GULL = { high: 6.5, wide: 8, dive: 1.1, miss: 2.3, flee: 6, rest: [6, 11], reach: 1.1, most: 2, gap: 34 }; // meters and seconds. most: how many at once, one fewer alone. gap: until the next one comes
 export const CIRCLE = 9, SWOOP = 10, FLEE = 11; // what a gull does, next to what zombies do in sim.js
 export const heightOf = (st, at) => st === CIRCLE ? lerp(2, GULL.high, smooth(clamp(at / 1.6, 0, 1))) : st === SWOOP ? lerp(GULL.high, 1.35, smooth(clamp(at / GULL.dive, 0, 1))) : lerp(1.35, 11, smooth(clamp(at / 4.5, 0, 1)));
 export const CANS = { most: 4, near: 3, each: 2 }; // garbage cans on the sidewalk: how many a trip, how close you have to come, and how many raccoons were in there
