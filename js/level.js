@@ -10,8 +10,9 @@ import acre from './acre.js';
 import field from './field.js';
 import river from './river.js';
 import fair from './fair.js';
+import timber from './timber.js';
 
-export const LEVELS = { street, grove, acre, field, river, fair, yard }, TOUR = ['street', 'grove', 'acre', 'field', 'river', 'fair']; // TOUR: the order in which the bus goes through them
+export const LEVELS = { street, grove, acre, field, river, fair, timber, yard }, TOUR = ['street', 'grove', 'acre', 'field', 'river', 'fair', 'timber']; // TOUR: the order in which the bus goes through them
 export const onward = id => TOUR[TOUR.indexOf(id) + 1] || (TOUR.includes(id) ? TOUR[0] : null), numberOf = id => TOUR.indexOf(id) + 1; // what comes next. After the last one it starts again, and it gets worse
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
 export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; export let UPS = []; let LINK = null, HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
