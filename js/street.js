@@ -1,6 +1,7 @@
 // Tuttle Street: three blocks of an old neighborhood, closed at every end by whatever people had at hand.
 // Where the buildings stand comes from OpenStreetMap (© OpenStreetMap contributors, openstreetmap.org/copyright). Names, looks and everything inside are made up.
 // x: east, z: south, in meters. The middle of the street is x = 0, the middle crossing is z = 0.
+import { remains } from './remains.js';
 import { lawnMap } from './lawn.js';
 import { strew } from './weird.js';
 import { Geo, M, hex, shade } from './geo.js';
@@ -152,7 +153,7 @@ function build() {
   for (const z of [-90, -30, 60.4, 117, 180]) { const g = W.base(-5, z); g.box(-5.75, 0.005, z - 0.5, -5.25, 0.02, z + 0.5, H(0x2a2b2c), M.metal); } { const o = new Geo(); o.rod('y', 0.01, 0.02, 0, 0, 0.4, H(0x3a3b3d), M.metal, 14); for (const [x, z] of [[1.6, -60], [-1.8, 31], [1.4, 104]]) W.add(o, x, z); }
   { const c = H(0x8a6a48), t = (x, z, q) => { const g = new Geo(); g.box(-1.1, 0.7, -0.4, 1.1, 0.76, 0.4, c, M.floor); for (const s of [-0.8, 0.5]) { g.box(-1.1, 0.4, s, 1.1, 0.45, s + 0.3, c, M.floor); for (const p of [-0.8, 0.7]) g.box(p, 0, s + 0.1, p + 0.1, 0.4, s + 0.2, c); } for (const p of [-0.8, 0.7]) g.box(p, 0, -0.1, p + 0.1, 0.7, 0.1, c); W.add(g, x, z, q); W.slant(x, z, 1.6, 2.2, 0.76, q + Math.PI / 2); }; t(-30, -92.5, 0.2); t(24, 185, 0.1); t(-30, 101 - 11, 1.4); }
   // --- grass, wherever there's lawn and nothing on top of it ---
-  return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, lawn: lawnMap(-40, -133, 40, 212, kind, (x, z) => W.grows(x, z)) };
+  remains(W, -125, 205, 5.4, 11); return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, lawn: lawnMap(-40, -133, 40, 212, kind, (x, z) => W.grows(x, z)) };
 }
 
 let made = null; // built once, then kept

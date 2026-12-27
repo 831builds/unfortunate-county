@@ -1,5 +1,6 @@
 // A stretch of road with everything that makes it a level: ground, curbs, trees, fences, closed ends. grove.js, acre.js and field.js say what stands on it.
 // x: east, z: south, in meters. The middle of the road is x = 0, and the bus goes from the south end to the north end.
+import { remains } from './remains.js';
 import { lawnMap } from './lawn.js';
 import { strew } from './weird.js';
 import { Geo, M, hex, shade } from './geo.js';
@@ -62,7 +63,7 @@ export function stretch(o) {
     poles.forEach((z, k) => { pole(W, -half - 0.7, z, 1.2); if (k) for (const d of [-1.4, 0]) wire(W, [-half - d - 1.4, 6.8, poles[k - 1]], [-half - d - 1.4, 6.8, z], 0.45); }); W.map = null; for (const [x, z, t] of posts) post(W, x, z, t, o.name, { h: 2.7, s: 0.05 }); for (const [x, z, t, w, c = 0x4a4a52, h = 1.2] of o.signs || []) post(W, x, z, t, w, { h, c, s: 0.033 }); for (let k = 0; k < 8; k++) { const s = k % 2 ? 1 : -1, z = -110 + k * 42 + R() * 9; if (!near(z, 8) && !taken(s * (walk0 - 0.6), z, 0.3)) bin(W, s * (walk0 - 0.6), z, R() * 0.4, [0x2a3a5a, 0x2f5a3a][k % 2]); }
     W.map = null; // what always lies outside. The good things are in the houses
     const out = []; for (const [id, what, n] of [['ammo', 'ammo', 6], ['nades', 'crate', 2], ['wood', 'wood', 4]]) for (let k = 0; k < n; k++) for (let t = 0; t < 60; t++) { const s = R0() < 0.5 ? -1 : 1, x = s * (walk1 + 0.8 + R0() * 9), z = -118 + (k + R0()) / n * 316; if (near(z, 7) || [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]].some(([a, b]) => W.covered(x + a, z + b)) || !W.grows(x, z) || Math.abs(x) > (s < 0 ? -west : east) - 3) continue; out.push({ id: id + (k + 1), what, x, y: 0.03, z, turn: k * 0.8 }); break; }
-    return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, out, lawn: lawnMap(west, -133, east, 212, kind, (x, z) => W.grows(x, z)) };
+    remains(W, -125, 205, half, o.seed + 20); return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, out, lawn: lawnMap(west, -133, east, 212, kind, (x, z) => W.grows(x, z)) };
   }
   const level = { id: o.id, EDGE, START, LAMPS, GATES, PICKUPS: [], DOORS: [], RIGS, PARK, ROOMS: [], FAR: 420, HEAL: 40, FIRST: 15, BUS: { from: 195, to: -118 }, AGAIN: { ammo: 150, crate: 240, wood: 60, food: 300, band: 300, armor: 300 }, GRAVES: o.graves || [],
     prepare() { if (made) return; made = build(); level.PICKUPS = made.out; level.ROOMS = made.homes.map(h => h.room); level.HIGH = made.high; level.UPS = made.ups; level.CELLS = made.cells || []; level.DOORS = made.homes.flatMap(h => h.doors); level.LAMPS = [...LAMPS, ...made.homes.flatMap(h => h.lamps)]; }, build: () => made, forget() { made = null; }, lawn: () => made?.lawn, show: o.show || ((t, c) => { c.x = Math.sin(t * 0.03) * 1.6; c.z = 60 - Math.sin(t * 0.02) * 70; c.y = 1.9; c.yaw = Math.sin(t * 0.05) * 0.35; c.pitch = 0.03; }) };

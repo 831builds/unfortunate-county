@@ -376,6 +376,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/nooks.js` | rooms you've been in, and the trash in their doorways |
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
+| `js/remains.js` | what people dropped along the road |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
 | `js/outfits.js` | what the ordinary zombies wear, and in which colors |
 | `js/undead.js` | what happens when nobody gets you up |
@@ -424,6 +425,8 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *The road* is full of what people dropped: open suitcases, a shopping cart with the shopping next to it, bikes, traffic cones, a wagon of canned food, somebody under a sheet, a chair set up to watch. You walk right through all of it.
+- *Your gun and your hands* get dirty when something bursts close to you. It dries and flakes off after a couple of minutes, sooner in the rain.
 - *The horizon*: hills in two rows, and three places that are still burning, with smoke that leans with the wind. At night you see the glow. It's part of the sky, so it costs no shapes.
 - *Rooms* have skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.
 - *Sun through the leaves*: trees let some light through in the shadow map, in a pattern that stays put when the map moves along with you.

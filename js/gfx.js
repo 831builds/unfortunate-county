@@ -8,7 +8,7 @@ import { PAL } from './body.js';
 import { LAMPS, ROOMS, LEVEL } from './level.js';
 import { Lawn, REACH } from './lawn.js';
 
-const BARE = { print: new Float32Array(4), stain: new Float32Array(4) };
+const BARE = { print: new Float32Array(4), stain: new Float32Array(4) }, MINE = { dye: new Float32Array(24), ink: new Float32Array(3), print: new Float32Array(4), stain: new Float32Array([0, 0, 0, 2]) };
 const NEAR = 4; // how many rooms with their own light are known at a time
 
 export const SUN = (() => { const v = [-0.62, 0.42, 0.5], l = Math.hypot(...v); return v.map(q => q / l); })(); // where the light comes from: low, behind your left shoulder
@@ -86,12 +86,15 @@ void main() {
     else if (m == 13.) { shine = .3; gloss = 30.; }
   }
 #ifdef SKIN
-  if (stain.w > .5 && m == 7. && far < 30.) { // skin that's been dead a while: blotches, veins, and a face with everything sunk in. How much of each depends on whose it is
+  if (stain.w > .5 && stain.w < 1.5 && m == 7. && far < 30.) { // skin that's been dead a while: blotches, veins, and a face with everything sunk in. How much of each depends on whose it is
     float id = stain.x, h1 = fract(id * 7.31), h2 = fract(id * 3.77), h3 = fract(id * 11.9); vec2 q = vL.xy + vL.z * vec2(.7, -.5); float rot = texture2D(grain, q * .9 + id).r, vein = texture2D(grain, q * 1.7 - id).g;
     c = mix(c, c * mix(vec3(.62, .5, .72), vec3(.55, .66, .38), h1), smoothstep(.5, .68, rot) * (.4 + .5 * h2)); c = mix(c, c * vec3(.45, .42, .6), smoothstep(.022, .006, abs(vein - .5)) * (.25 + .5 * h3) * smoothstep(12., 5., far));
     if (vL.y > 1.5 && vL.z < 0.02 && abs(vL.x) < .11) { float x = abs(vL.x); vec2 e = vec2(x - .034, (vL.y - 1.643) * 1.15), k = vec2(x - .058, (vL.y - 1.588) * .8), l = vec2(vL.x * .8, vL.y - 1.555); float raw = texture2D(grain, q * 4.3 + id * 2.).b, side = smoothstep(-.005, .02, vL.x * sign(h1 - .5) - .028 + (rot - .5) * .22 + (raw - .5) * .05) * step(.74, h2);
       c *= mix(vec3(1.), vec3(.34, .24, .3), smoothstep(.046, .014, length(e)) * (.6 + .4 * h2)); c *= 1. - .42 * smoothstep(.034, .008, length(k)) * (.4 + .6 * h3); c = mix(c, vec3(.16, .02, .015), smoothstep(.004, -.008, length(l) - .034 + (raw - .5) * .11) * step(.45, h3) * .8); c = mix(c, mix(vec3(.13, .02, .014), vec3(.05, .006, .005), smoothstep(.4, .6, raw)), side * .92); } }
-  if (stain.w > .5 && m != 1. && m != 13.) { // dirt from the ground up, and what's left of somebody else down the front. Different on everybody
+  if (stain.w > 1.5) { // your own hands and what's in them: worn metal, and everything that came flying at you
+    vec2 q = vL.xy + vL.zx * vec2(.9, .7); if (m == 9.) { float scratch = texture2D(grain, vec2(dot(vL, vec3(3., 2., .4)), dot(vL, vec3(.7, 9., 11.)))).b, worn = texture2D(grain, q * 6.).g; c *= .82 + .3 * worn; c += vec3(.16, .155, .15) * smoothstep(.66, .76, scratch) * .5; }
+    float n = texture2D(grain, q * 2.6 + stain.x).r * .6 + texture2D(grain, q * 9. - stain.x).g * .5, b = smoothstep(.0, .05, n - 1.01 + .52 * sqrt(stain.y) * step(.02, stain.y)); c = mix(c, vec3(.1, .006, .005) * (.45 + n * .7), b * .92); shine = mix(shine, .5, b); gloss = mix(gloss, 40., b); }
+  if (stain.w > .5 && stain.w < 1.5 && m != 1. && m != 13.) { // dirt from the ground up, and what's left of somebody else down the front. Different on everybody
     vec2 q = vL.xy + vL.z * vec2(.6, .3); float n = texture2D(grain, q * .8 + stain.x).r * .65 + texture2D(grain, q * 3.1 + stain.x).g * .45, front = exp(-pow((vL.y - 1.34) * 3.2, 2.)) * smoothstep(.12, -.1, vL.z), w = .3 + .7 * front; float b = smoothstep(.0, .09, n - 1.06 + .5 * stain.y * w); c = mix(c, vec3(.085, .007, .005) * (.5 + n * .7), b * .9); shine = mix(shine, .14, b); gloss = mix(gloss, 18., b);
     c = mix(c, vec3(.055, .042, .03), stain.z * .75 * smoothstep(.75, .05, vL.y + (n - .5) * .5)); }
 #endif
@@ -196,7 +199,7 @@ export class Gfx {
     gl.viewport(0, 0, w, h); gl.clearColor(0.1, 0.08, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.still.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.moving.t); gl.activeTexture(gl.TEXTURE0);
     const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform2f(u.frame, 1 / w, 1 / h); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); const n = this.dark || 0; gl.uniform4f(u.night, n, this.wet || 0, this.mist || 0, (o.time || 0) * 0.0035 % 1); gl.uniform3f(u.fogA, 0.2 - 0.178 * n, 0.16 - 0.132 * n, 0.2 - 0.155 * n); gl.uniform3f(u.fogB, 0.8 - 0.77 * n, 0.4 - 0.365 * n, 0.2 - 0.145 * n); gl.uniform4fv(u.lampP, this.lampP); gl.uniform4fv(u.lampC, this.lampC); gl.uniform4fv(u.room, this.room); gl.uniform1fv(u.roof, this.roof); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
     // Your own hands come first, in a thin slice of depth nothing else uses. So nothing can cover them, and they're there even in a picture that isn't finished
-    if (o.hand?.length) { gl.depthRange(0, 0.1); lit(this.skin, true); this.worn = null; for (const [m, pal] of o.hand) this.body(m, pal); } gl.depthRange(0.1, 1);
+    if (o.hand?.length) { gl.depthRange(0, 0.1); lit(this.skin, true); this.worn = null; MINE.stain[0] = (this.smearAt || 0) * 0.37; MINE.stain[1] = o.smear || 0; for (const [m, pal] of o.hand) this.body(m, pal, MINE); } gl.depthRange(0.1, 1);
     lit(this.skin); this.worn = null; for (const [m, pal, x, z, worn] of o.bodies) if ((x - cam.x) * look[0] + (z - cam.z) * look[2] > -2.2) this.body(m, pal, worn);
     const seen = this.seen(cam, aspect); lit(this.solid); for (const p of seen) if (!p.grass) this.put(p.m);
     if (this.grass > 0) { gl.disable(gl.CULL_FACE); const u = lit(this.blades); gl.uniform2f(u.wind, o.time * 1.6, 0); gl.uniform3f(u.near, cam.x, 0, cam.z); for (const p of seen) if (p.grass) this.put(p.m, this.grass); if ((this.lawn ||= new Lawn(gl)).follow(LEVEL.lawn?.(), cam, look)) { gl.uniform3f(u.near, cam.x, REACH, cam.z); this.bound = null; this.put(this.lawn.m, this.grass); } gl.enable(gl.CULL_FACE); }
