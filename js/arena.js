@@ -1,5 +1,6 @@
 // The square ones, for deathmatch. No bus and no road to follow: a block with a fence around it, eight places to come back, and guns lying around.
 // x: east, z: south, in meters. The middle is 0, 0.
+import { strew } from './remains.js';
 import { lawnMap } from './lawn.js';
 import { GROUND } from './stretch.js';
 import { hex, shade, M } from './geo.js';
@@ -21,7 +22,7 @@ function arena(o) {
     const gaps = ways.map(k => [k * H, 1.1]); for (const [ax, at] of [['x', -H], ['x', H], ['z', -H], ['z', H]]) { fence(W, ax, at, -H, H, { h: 2.3, ...o.wall, gaps }); for (const [u] of gaps) ax === 'x' ? W.hole(u - 0.7, at - 0.1, u + 0.7, at + 0.1) : W.hole(at - 0.1, u - 0.7, at + 0.1, u + 0.7); }
     for (let k = 0; k < 40; k++) { const a = R() * PI * 2, r = H * 1.45 + R() * 12, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.max(Math.abs(x), Math.abs(z)) > H + 5 && !GATES.some(q => Math.hypot(q[0] - x, q[1] - z) < 5)) (R() < 0.4 ? pine : tree)(W, x, z, 0.9 + R() * 0.5, [0x4d6a2a, 0x7a6a24, 0x8a4a20][R() * 3 | 0], false); }
     o.make({ W, R, H, hex, shade, M, mass, tree, pine, bush, wreck, barrier, container, bus, mound, dumpster, bin, pole, wire, post });
-    return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, lawn: lawnMap(-H, -H, H, H, o.kind, (x, z) => W.grows(x, z) && !o.bare?.(x, z)) };
+    strew(W, H, 22, o.seed, [...o.cars, ...o.barrels, ...o.spawns]); return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells, lawn: lawnMap(-H, -H, H, H, o.kind, (x, z) => W.grows(x, z) && !o.bare?.(x, z)) };
   }
   const level = { id: o.id, EDGE, START, LAMPS: o.lamps, GATES, PICKUPS: [], DOORS: [], RIGS, PARK: { x: H + 9, z: H + 9, yaw: 0 }, ROOMS: [], FAR: 420, HEAL: 60, FIRST: 6, SKY: o.sky, AGAIN: { ammo: 25, crate: 40, food: 30, band: 30, armor: 45, wood: 60 }, DUEL: { spawns: o.spawns },
     prepare() { if (made) return; made = build(); level.ROOMS = made.homes.map(h => h.room); level.HIGH = made.high; level.UPS = made.ups; level.DOORS = made.homes.flatMap(h => h.doors); level.LAMPS = [...o.lamps, ...made.homes.flatMap(h => h.lamps)]; }, build: () => made, forget() { made = null; }, lawn: () => made?.lawn,

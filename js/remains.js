@@ -33,3 +33,11 @@ export function remains(W, z0, z1, half, salt = 1) {
     const g = new Geo(); KINDS[k](g, R); W.add(g, spot[0], spot[1], k === 'skid' ? (R() - 0.5) * 0.25 : k === 'drag' ? (spot[0] > 0 ? 1 : -1) * (1.1 + R() * 0.5) : R() * TAU);
   }
 }
+// The same things, all over a square. keep: spots to stay away from [x, z]
+export function strew(W, H, n, salt, keep = []) {
+  const R = seeded(salt * 131 + 9); let bag = [];
+  for (let i = 0, k = 0; i < n && k < n * 12; k++) {
+    const x = (R() * 2 - 1) * (H - 2), z = (R() * 2 - 1) * (H - 2); if (keep.some(([a, b]) => Math.hypot(a - x, b - z) < 3.4) || W.solids.some(b => b[1] < 1 && b[0] < x + 1 && b[3] > x - 1 && b[2] < z + 1 && b[5] > z - 1) || W.bare.some(b => b[0] < x + 1 && b[2] > x - 1 && b[1] < z + 1 && b[3] > z - 1)) continue;
+    if (!bag.length) bag = LIST.filter(q => q !== 'skid').map(q => [R(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]); const g = new Geo(); KINDS[bag.pop()](g, R); W.add(g, x, z, R() * TAU); i++;
+  }
+}

@@ -432,7 +432,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *The four of you* get dirtier too, and somebody who's badly hurt looks it from across the road.
 - *Your gun and your hands* get dirty when something bursts close to you. It dries and flakes off after a couple of minutes, sooner in the rain.
 - *The horizon*: hills in two rows, and three places that are still burning, with smoke that leans with the wind. At night you see the glow. It's part of the sky, so it costs no shapes.
-- *Rooms* have skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.
+- *Rooms* have tiles in kitchens, bathrooms and shops, skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.
 - *Sun through the leaves*: trees let some light through in the shadow map, in a pattern that stays put when the map moves along with you.
 - *Cars* are one smooth skin over a row of cross sections, as a sedan or a hatchback, so light runs along them. The yellow cap still marks the tank.
 - *Houses* have gutters, a meter, and curtains or blinds behind closed windows. In some lit ones, somebody is standing there. Leaves lie under the trees, and the road has patches, oil and manholes.

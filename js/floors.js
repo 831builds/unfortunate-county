@@ -37,7 +37,7 @@ function wing(I, S, { rooms, cut }, wall, out, B, blocked, high, trim, pl, pl2, 
 }
 // o: like house() in kit.js. o.plan: { hall: [from, to], side: -1 stairs on the left of the hall or 1 on the right, l, r: the wings downstairs, ul, ur: upstairs, out: where the window over the porch is, back, wall, wall2, floor }
 export function twoFloors(S, o, trim) {
-  const { w, d, plan: p } = o, a = w / 2, b = d / 2, T = THICK, h = T / 2, A = a - T, B = b - T, [h0, h1] = p.hall, g = S.g, W = S.W, pl = papered(p.wall || 0xb9a583, w + d + S.x), pl2 = papered(p.wall2 || p.wall || 0x9fa898, w + d + S.x), sid = [o.paint, o.skin ?? M.siding], wood = hex(p.floor || 0x7b5535), white = hex(0xb8b09c), left = p.side < 0;
+  const { w, d, plan: p } = o, a = w / 2, b = d / 2, T = THICK, h = T / 2, A = a - T, B = b - T, [h0, h1] = p.hall, g = S.g, W = S.W, pl = papered(p.wall || 0xb9a583, p.raw ? null : w + d + S.x), pl2 = papered(p.wall2 || p.wall || 0x9fa898, p.raw ? null : w + d + S.x), sid = [o.paint, o.skin ?? M.siding], wood = hex(p.floor || 0x7b5535), white = hex(0xb8b09c), left = p.side < 0;
   const s0 = left ? h0 + 0.06 : h1 - 0.06 - WIDE, s1 = s0 + WIDE, f0 = B - 1.9, f1 = f0 - RUN, open = left ? s1 : s0, block = [f1, f0]; // the stairs start at f0, near the front door, and end at f1
   const I = new Inside(S, W.R, p.lit !== false); wing(I, S, p.l, h0, -A, B, left ? block : null, TALL - 0.01, trim, pl, pl2, 0, p.back); wing(I, S, p.r, h1, A, B, left ? null : block, TALL - 0.01, trim, pl2, pl, 0, p.back); I.lamp((left ? s1 + h1 : h0 + s0) / 2, 0.6, [0.6, 0.45, 0.28], 5.5);
   // the stairs: solid all the way down, a rail on the open side

@@ -1,7 +1,7 @@
 // Builds shapes out of numbers. Every corner is 13 numbers: place (3), facing (3), color (3), material, two bones and how much the second one pulls.
 // For things that never move, the last number is how much the wind moves that corner.
 export const WIDE = 13;
-export const M = { plain: 0, glow: 1, road: 2, grass: 3, siding: 4, shingle: 5, floor: 6, skin: 7, cloth: 8, metal: 9, plaster: 10, leaf: 11, dirt: 12, gore: 13, water: 14 };
+export const M = { plain: 0, glow: 1, road: 2, grass: 3, siding: 4, shingle: 5, floor: 6, skin: 7, cloth: 8, metal: 9, plaster: 10, leaf: 11, dirt: 12, gore: 13, water: 14, tile: 15 };
 export const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255].map(v => v ** 2.2); // colors are mixed in linear light
 export const shade = (c, k) => c.map(v => v * k);
 
