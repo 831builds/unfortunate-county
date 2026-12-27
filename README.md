@@ -33,6 +33,22 @@ It starts at the south end of the street and drives very slowly to the north end
 
 The numbers are `BUS` at the top of `js/bus.js`, and the size of a crowd is `swarm` in `js/sim.js`.
 
+### Who else is on the street
+
+| Who | What they do | What to do about it |
+|---|---|---|
+| The party | togas and party hats, still holding red cups. They arrive together | nothing special |
+| The brute | a head taller than a door. Walks through a shut or boarded door in one blow, hits hard | shoot the legs first. Until one is off, only a third of a shot gets through to the chest and head |
+| The screamer | sees you from 17 m, breathes in for 1.7 seconds and calls everybody. For 9 seconds they all run, and more come | any hit while she breathes in stops her |
+| The mail carrier | still delivers | drops a package: ammo and one more thing, a copy for everybody |
+| The dogs | fast, low, through a broken window without slowing down | they don't take much. Boards stop them |
+
+At the end of a trip there's a score card: kills, headshots, people saved, and one award each. Every phone counts its own player's habits and works out the same awards. The numbers are in `js/sorts.js` and `js/awards.js`, the lines in `js/words.js`.
+
+### Picked for the street (December 27, 2026)
+
+Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd and the score card (**done**), survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, the gun on the bus roof, porch roofs, the frat house. After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
+
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
 ## Decisions
@@ -196,6 +212,9 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/dog.js` | the shape and the movements of a dog |
+| `js/sorts.js` | the special zombies in numbers, and who comes to which stop |
+| `js/awards.js` | the score card: what gets counted, who gets which award |
 | `js/town.js` | the road, the warehouse and its lot |
 | `js/doors.js` | doors and windows: open, shut, whole, broken, boarded, and how much each takes |
 | `js/bus.js` | the armored bus and the people it picks up: numbers, stops, shape |
@@ -221,7 +240,7 @@ The database is shared with another game by the same maker. This game only uses 
 
 ## Running and testing
 
-Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, `?bot=1` lets the computer play, and `?blind=1` runs everything but the picture, for a test browser with no 3D. `four.html?n=5` adds a fifth player who should be turned away, and `&level=yard` checks that everybody follows the first one. `lines.html` shows whether a browser can open direct lines at all.
+Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, `?bot=1` lets the computer play, and `?blind=1` runs everything but the picture, for a test browser with no 3D. `?over=1` goes straight to the score card. `four.html?n=5` adds a fifth player who should be turned away, and `&level=yard` checks that everybody follows the first one. `lines.html` shows whether a browser can open direct lines at all.
 
 | Test | What it checks |
 |---|---|
@@ -230,6 +249,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/openings.mjs` | doors shut and hold, glass breaks and the bullet goes on, zombies climb in through windows, boards stop them for a while |
 | `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
 | `tests/bus.mjs`, `tests/bus.mjs trip 21` | the road is free, everybody who shouts can be reached, zombies go for the players in the house, the bus and the person can be saved or lost, another phone can take over; a computer player does a whole trip |
+| `tests/sorts.mjs` | what each special zombie does that the others don't, the package, the awards |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
@@ -273,5 +293,5 @@ The street's layout is loosely based on building outlines from OpenStreetMap, ©
 ## What comes next
 
 1. Fix whatever real phones show: turning speed, how wide a tap counts, button places.
-2. Make the place bigger, loaded in pieces: more streets, a gas station, places worth driving to.
+2. The rest of the list above, then the next levels.
 3. Survival: things to find and carry, day and night, progress that stays. Ammo is scarce there, but not so scarce that you're always out. Idea, not decided: the strongest ammo is the rarest, and finds lean a little toward what you're low on.

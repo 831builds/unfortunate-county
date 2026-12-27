@@ -1,20 +1,21 @@
 // The little compass at the top: a black circle. Up is where you look, the middle is you. Zombies close by are red dots, the others in your crew are green triangles on the rim, however far they are.
 import { DEAD } from './sim.js';
 import { LOST_ } from './bus.js';
+import { BRUTE } from './sorts.js';
 import { SEATS } from './net.js';
 export const NEAR = 22, SIZE = 80; // how far the dots reach in meters, and how big it is on the screen
 const R = 29, TAU = Math.PI * 2;
 // Everything on it, as numbers: dots from -1 to 1 (x right, y down), arrows as an angle, clockwise from straight ahead
 export function spots(game) {
   const { me, cam } = game, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), dots = [], arrows = [], turn = (x, z) => { const dx = x - me.x, dz = z - me.z; return [dx * c + dz * s, -(dx * s - dz * c), Math.hypot(dx, dz)]; };
-  for (const v of game.views.values()) { if (v.st === DEAD) continue; const [x, y, d] = turn(v.x, v.z); if (d <= NEAR) dots.push({ x: x / NEAR, y: y / NEAR }); }
+  for (const v of game.views.values()) { if (v.st === DEAD) continue; const [x, y, d] = turn(v.x, v.z); if (d <= NEAR) dots.push({ x: x / NEAR, y: y / NEAR, big: v.kind === BRUTE }); }
   for (const seat of SEATS) { const m = game.crew[seat]; if (!m?.shown) continue; const [x, y, d] = turn(m.x, m.z); arrows.push({ seat, a: d < 0.3 ? 0 : Math.atan2(x, -y) }); }
   const b = game.ferry, who = game.soul, mark = (x0, z0) => { const [x, y, d] = turn(x0, z0), k = Math.min(1, d / NEAR) / (d || 1); return { x: x * k, y: y * k }; }; // the bus and the one you came for: always on it, at the rim when they're far
   return { dots, arrows, bus: b ? mark(0, b.z) : null, soul: who?.shown && who.st !== LOST_ ? { ...mark(who.x, who.z), loud: who.crying > 0 } : null };
 }
 export function draw(x, q, k = 1) { // x: a flat canvas, k: dots per point
   x.setTransform(k, 0, 0, k, SIZE / 2 * k, SIZE / 2 * k); x.clearRect(-SIZE / 2, -SIZE / 2, SIZE, SIZE); const circle = (X, Y, r) => { x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); };
-  x.fillStyle = '#000c'; circle(0, 0, R); x.fillStyle = '#ff3626'; for (const d of q.dots) circle(d.x * (R - 3), d.y * (R - 3), 2.7); x.fillStyle = '#fff'; circle(0, 0, 2.4); // you
+  x.fillStyle = '#000c'; circle(0, 0, R); x.fillStyle = '#ff3626'; for (const d of q.dots) circle(d.x * (R - 3), d.y * (R - 3), d.big ? 4.6 : 2.7); x.fillStyle = '#fff'; circle(0, 0, 2.4); // you
   if (q.bus) { x.fillStyle = '#7fc4ff'; x.fillRect(q.bus.x * (R - 4) - 3, q.bus.y * (R - 4) - 5, 6, 10); } if (q.soul) { x.fillStyle = '#ffd23c'; circle(q.soul.x * (R - 1), q.soul.y * (R - 1), q.soul.loud ? 6.5 : 4.5); x.fillStyle = '#14131c'; x.fillRect(q.soul.x * (R - 1) - 0.8, q.soul.y * (R - 1) - 2.6, 1.6, 3.2); x.fillRect(q.soul.x * (R - 1) - 0.8, q.soul.y * (R - 1) + 1.4, 1.6, 1.4); }
   x.fillStyle = '#4fe06a'; for (const a of q.arrows) { x.save(); x.rotate(a.a); x.beginPath(); x.moveTo(0, -R - 9.5); x.lineTo(6, -R - 1.5); x.lineTo(-6, -R - 1.5); x.closePath(); x.fill(); x.restore(); }
 }

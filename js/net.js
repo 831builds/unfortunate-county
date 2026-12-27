@@ -7,7 +7,7 @@
 // `fb` holds the Firebase functions and `rtc` the browser's direct connections. Both are passed in, so tests run the same code.
 export const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const SEATS = ['a', 'b', 'c', 'd'];
-export const BUILD = 9; // goes up when an old and a new version could no longer play together
+export const BUILD = 10; // goes up when an old and a new version could no longer play together
 const TOP = 'county', KNOCK = 'countyknock';
 const rand = n => { const b = new Uint32Array(n); globalThis.crypto.getRandomValues(b); return [...b].map(q => ABC[q % 32]).join(''); };
 export const newCode = () => rand(6);

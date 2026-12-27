@@ -14,6 +14,8 @@ import { TINT, B } from './body.js';
 import { JEEPS } from './boom.js';
 import { REST, FIGHT, OVER, DEAD } from './sim.js';
 import * as audio from './audio.js';
+import { BRUTE, SCREAM, MAIL, DOG, party } from './sorts.js';
+import { hand, open as habits } from './awards.js';
 import { BUS, CRY, PACK, COME, HURT, STOP, END } from './bus.js';
 import { T as W, WHO, LANG, LANGS, speak, wave } from './words.js';
 import { Bot } from './bot.js';
@@ -43,13 +45,16 @@ const say = (t, s = 3) => { const e = $('say'); e.textContent = t; e.classList.a
 let marked = [0, 0]; const mark = head => { const m = $('mark'); m.className = ''; void m.offsetWidth; m.style.left = marked[0] + 'px'; m.style.top = marked[1] + 'px'; m.className = 'on' + (head ? ' head' : ''); };
 const buzz = n => { try { navigator.vibrate?.(n); } catch { /* no motor */ } }, crowd = () => net?.code && SEATS.some(s => s !== net.seat && net.live(s, 6));
 const ears = p => { const w = place(p), dx = p.x - game.me.x, dz = p.z - game.me.z; return { ...w, far: Math.max(0.4, Math.min(1, w.far * 1.5)), behind: dx * Math.sin(game.me.yaw) - dz * Math.cos(game.me.yaw) < 0 }; }; // a shout carries, and sounds dull from behind
+let barked = 0, metTo = 0, moan = 0; const met = {};
 let cryTo = 0, talk = 0; const chat = (who, t, s = 3.5) => say(`${WHO[who]}: ${t}`, s);
 const on = {
   shot: (g, at, mine) => audio.play(GUNS[g].melee ? 'swing' : g, mine ? { far: 0.75 } : { ...place(at), far: place(at).far * 0.7 }), step: at => audio.play('step', at === game.me ? { far: 0.6 } : place(at)), empty: () => { audio.play('empty'); if (!game.me.spare[game.me.gun]) say(W.DRY, 2); }, reload: () => audio.play('reload'), ready: () => audio.play('ready'), gun: () => audio.play('ready', { far: 0.5 }),
-  hit: part => { mark(part === 'head'); audio.play(part === 'head' ? 'head' : 'thud', { far: 0.7 }); }, off: (v, part, x, z) => { const b = v.bones, o = [B.head, B.chest, B.uaL, B.uaR, B.thL, B.thR][part] * 12; game.fx.blood(b[o + 3], b[o + 7], b[o + 11], x, z, 14, 1.4); scene?.loose(game, v, part, x, z); audio.play(part ? 'rip' : 'burst', place(v)); }, dead: v => { audio.play('thud', place(v)); setTimeout(() => game.fx.stain(v.x + v.hx * 0.6, v.z + v.hz * 0.6, 0.55), 650); }, lunge: v => audio.play('lunge', place(v)),
+  hit: part => { mark(part === 'head'); audio.play(part === 'head' ? 'head' : 'thud', { far: 0.7 }); }, off: (v, part, x, z) => { const b = v.bones, o = [B.head, B.chest, B.uaL, B.uaR, B.thL, B.thR][part] * 12; game.fx.blood(b[o + 3], b[o + 7], b[o + 11], x, z, 14, 1.4); scene?.loose(game, v, part, x, z); audio.play(part ? 'rip' : 'burst', place(v)); }, dead: v => { audio.play(v.kind === DOG ? 'yelp' : party(v.kind) ? 'toot' : 'thud', place(v)); setTimeout(() => game.fx.stain(v.x + v.hx * 0.6, v.z + v.hz * 0.6, 0.55), 650); }, lunge: v => audio.play(v.kind === DOG ? 'bark' : v.kind === BRUTE ? 'roar' : party(v.kind) && Math.random() < 0.6 ? 'toot' : 'lunge', place(v)),
   smash: d => audio.play('smash', place(d)), swing: d => audio.play('hinge', place(d)), nail: d => audio.play('nail', place(d)), thump: d => audio.play('thump', place(d)), crack: d => { audio.play('crack', place(d)); }, pry: d => audio.play('crack', { ...place(d), far: 0.4 }), nowood: () => say(W.CAR.nowood), in: at => { audio.play('ready'); say(at ? W.CAR.ride : W.CAR.drive, 3.5); buttons(); }, wheel: () => say(W.CAR.wheel), out: () => { audio.play('ready'); buttons(); }, crash: (j, v) => { audio.play('crash', { far: Math.min(1, v / 12) }); buzz(60); }, thud: v => audio.play('crash', { ...place(v), far: 0.35 }), hands: () => say(W.CAR.hands, 2),
   ow: () => { audio.play('bite'); buzz(60); }, down: () => { audio.play('down'); buzz([90, 60, 160]); say(crowd() ? W.DOWN.crew : W.DOWN.alone, 6); }, up: () => { audio.play('up'); say(W.DOWN.up); }, toss: () => audio.play('toss'), clink: (n, h) => audio.play('clink', { ...place(n), far: place(n).far * Math.min(1, h / 5) }), bang: n => { audio.play(n.big ? 'boom' : 'bang', place(n)); buzz(n.big ? 90 : 40); }, got: k => { const w = W.GOT[k]; audio.play('got'); say(Array.isArray(w) ? w[Math.random() * w.length | 0] : w); buttons(); }, wrap: () => { audio.play('reload'); say(W.CARE.wrap, 3.5); }, healed: () => { audio.play('up'); say(W.CARE.healed, 2); }, broke: () => { audio.play('crack'); say(W.CARE.broke, 2.5); }, again: kept => { say(kept ? W.BUS.again : W.DOWN.again, 4); buttons(); },
   shout: (at, who, k) => { audio.shout(who, k, ears(at)); text($('cry'), W.SOULS.l[who].cry[k % 2]); $('cry').classList.add('on'); cryTo = now() + 3; buzz(25); },
+  sort: (k, v) => { const w = party(k) ? 'party' : { [BRUTE]: 'brute', [SCREAM]: 'scream', [MAIL]: 'mail', [DOG]: 'dog' }[k]; if (k === BRUTE) audio.play('roar', ears(v)); else if (k === DOG && now() > barked) { barked = now() + 1.5; audio.play('bark', ears(v)); } if (met[w] === game.round || now() < metTo) return; met[w] = game.round; metTo = now() + 5; say(W.SORT[w], 4); },
+  breathe: v => audio.play('breath', ears(v)), yell: v => { audio.play('scream', ears(v)); buzz([60, 40, 120]); say(W.SORT.yell, 3); }, stomp: v => audio.play('stomp', place(v)), burst: d => { audio.play('crash', place(d)); audio.play('crack', place(d)); audio.play('bang', { ...place(d), far: place(d).far * 0.4 }); buzz(80); }, parcel: k => { audio.play('got'); say(W.PARCEL[k], 3.5); },
   hiss: at => audio.play('hiss', ears(at)),
   halt: at => { audio.play('brakes', ears(at)); if (game.soul.st === CRY) say(W.BUS.halt, 3.5); }, roll: at => { setTimeout(() => { if (mode !== 'front') audio.play('horn', ears(at)); }, 1500); talk = setTimeout(() => { if (mode !== 'front' && game.phase === REST) say(W.BUS.on[(game.wave - 1) % 3], 3); }, 4200); }, end: at => { audio.play('brakes', ears(at)); audio.play('siren'); say(W.BUS.last, 5); },
   rouse: () => { if (game.ferry.st === END) return; setTimeout(() => { if (mode === 'front') return; audio.play('horde'); buzz([80, 60, 80]); say(W.BUS.rouse[(game.wave - 1) % 3], 3.5); }, 3400); }, dent: at => audio.play('crash', { ...place(at), far: place(at).far * 0.4 }), weak: () => { audio.play('horn', { far: 0.7 }); say(W.BUS.weak, 4); }, won: n => { clearTimeout(talk); audio.play('clear'); audio.play('horn', { far: 0.8 }); say(W.BUS.won[n === 0 ? 0 : n >= BUS.stops ? 2 : 1], 8); },
@@ -87,13 +92,24 @@ function hud() {
   breath();
   point();
   const m = game.me, g = GUNS[m.gun], t = now(); if (sayTo && t > sayTo) { $('say').classList.remove('on'); sayTo = 0; }
-  if (game.ferry) ride(t); else { const left = game.left + [...game.views.values()].filter(v => v.st !== DEAD).length; text($('wave'), !game.wave ? game.timer > 60 ? W.HUD.idle : W.HUD.first(Math.max(0, Math.ceil(game.timer))) : game.phase === REST ? W.HUD.next(Math.max(0, Math.ceil(game.timer))) : game.phase === OVER ? W.HUD.over(game.wave) : W.HUD.wave(game.wave, left)); }
+  card(); moans(t); if (game.ferry) ride(t); else { const left = game.left + [...game.views.values()].filter(v => v.st !== DEAD).length; text($('wave'), !game.wave ? game.timer > 60 ? W.HUD.idle : W.HUD.first(Math.max(0, Math.ceil(game.timer))) : game.phase === REST ? W.HUD.next(Math.max(0, Math.ceil(game.timer))) : game.phase === OVER ? W.HUD.over(game.wave) : W.HUD.wave(game.wave, left)); }
   const hp = $('hp'); hp.firstChild.style.width = Math.ceil(m.down ? m.up * 100 : m.hp) + '%'; cls(hp, 'bad', m.hp < 35 && !m.down); $('hurt').style.opacity = m.down ? 0.85 : Math.max(0, 1 - m.hp / 70) * 0.8 + (m.calm < 0.25 ? 0.35 : 0);
   { const p = $('plate'), b = $('band'); if (p.hidden !== !m.armor) p.hidden = !m.armor; p.firstChild.style.width = Math.ceil(m.armor) + '%'; if (b.hidden !== !m.bands) b.hidden = !m.bands; text(b.children[1], String(m.bands)); cls(b, 'busy', m.wrap > 0); cls(b, 'want', m.hp < 45); b.lastChild.style.height = (m.wrap > 0 ? (1 - m.wrap / CARE.wrap) * 100 : 0) + '%'; }
   const sp = m.spare[m.gun], s = g.melee ? W.GUN[m.gun] : m.reload > 0 ? W.HUD.reload : `${m.clip[m.gun]} / ${sp}`; text($('ammo'), s); cls($('hud'), 'driving', game.spot === 0); { const w = $('wood'); if (w.hidden !== !m.wood) w.hidden = !m.wood; text(w.lastChild, String(m.wood)); } acts(); cls($('ammo'), 'low', !g.melee && m.clip[m.gun] <= g.clip / 4); text($('nade').querySelector('b'), String(m.nades)); cls($('nade'), 'none', !m.nades); cls($('nade'), 'on', !!game.armed);
   const st = $('stick'), k = input.stick; st.style.display = k ? 'block' : 'none'; if (k) { st.style.left = k.x + 'px'; st.style.top = k.y + 'px'; const l = Math.max(1, Math.hypot(k.dx, k.dy)); st.firstChild.style.transform = `translate(${k.dx / l * 42}px, ${k.dy / l * 42}px)`; }
   const mic = $('mic'); cls(mic, 'alone', !crowd()); cls(mic, 'on', voice?.state === 'on'); cls(mic, 'opening', voice?.state === 'opening'); mic.style.setProperty('--l', Math.min(1, (voice?.level || 0) * 2).toFixed(2)); if (t > hud.crew) { hud.crew = t + 0.25; mates(); if (game.me.gun !== hud.gun) { hud.gun = game.me.gun; buttons(); } }
 } hud.crew = 0;
+// Every now and then one of them says something. The closest ones do most of the talking
+function moans(t) {
+  if (t < moan) return; moan = t + 0.8 + Math.random() * 2.2; const l = [...game.views.values()].filter(v => v.st !== DEAD && Math.hypot(v.x - game.me.x, v.z - game.me.z) < 24); if (!l.length) return; const v = l[Math.random() * l.length | 0]; audio.play(v.kind === DOG ? 'growl' : 'groan', { ...place(v), far: place(v).far * (v.kind === BRUTE ? 1 : 0.7) });
+}
+// The end of a trip: who did what, and what they get for it
+let carded = ''; function card() {
+  const box = $('card'), on = !!game.ferry && game.phase === OVER && game.over > 1.8 && !!game.tally; if (box.hidden === on) box.hidden = !on; if (!on) { carded = ''; return; }
+  const list = SEATS.map((s, i) => ({ seat: s, i, own: s === (net?.code ? net.seat : 'a') })).filter(p => p.own || net?.code && net.mates[p.seat]), people = list.map(p => ({ seat: p.seat, kills: game.tally[p.i][0], ...habits(game.cards[p.seat] || []) })), got = hand(people), b = game.ferry;
+  const key = JSON.stringify([game.tally, got, W.CARD.title]); text($('cardnext'), W.CARD.next(Math.max(0, Math.ceil(game.timer)))); if (key === carded) return; carded = key; text($('cardname'), W.CARD.title); text($('cardsum'), W.CARD[b.won ? 'sum' : 'lost'](b.saved, BUS.stops)); const rows = $('cardrows'); rows.textContent = '';
+  for (const p of list) { const [k, h, s] = game.tally[p.i], [n, ...v] = got[p.seat], d = document.createElement('div'), a = W.AWARDS[n]; d.innerHTML = '<p><i></i><b></b><s></s></p><h3></h3><q></q>'; d.querySelector('i').style.background = TINT[p.i]; d.querySelector('b').textContent = p.own ? W.MATE.you : net.mates[p.seat]?.name || W.MATE.somebody; d.querySelector('s').textContent = W.CARD.line(k, h, s); d.querySelector('h3').textContent = a[0]; d.querySelector('q').textContent = typeof a[1] === 'function' ? a[1](...v) : a[1]; rows.append(d); }
+}
 // The bus: what to do now, how it's holding up, and who you're bringing
 function ride(t) {
   const b = game.ferry, c = game.soul, up = n => Math.max(0, Math.ceil(n)), n = WHO[c.who], B = W.BUS, on = c.shown; text($('wave'), game.phase === OVER ? b.won ? B.made(b.saved, BUS.stops) : b.hp <= 0 ? B.gone : W.DOWN.short : b.st === END ? B.end(up(b.t)) : on && c.st === CRY ? B.cry : on && c.st === PACK ? c.idle > 0.6 ? B.stay : B.pack(up(c.t)) : on && c.st === COME ? B.come(n) : on && c.st === HURT ? B.hurt(n, up(c.t)) : game.timer > 60 ? W.HUD.idle : !b.v && !game.wave ? B.leaves(up(game.timer)) : B.roll); cls($('wave'), 'hot', b.st === END || on && (c.st === HURT || c.st === PACK));
@@ -127,7 +143,7 @@ $('lang').onclick = () => { if (entering) return; speak(LANG === 'en' ? 'es' : '
 function travel(id) { // everything that belongs to a place is made again: the ground, the picture and the game in it
   if (!LEVELS[id] || level.id === id) return; const old = game; level = buildLevel(id); scene?.change(level); game = new Game(level, net, { on }); game.time = old.time; places();
 }
-function places() { $('ride').hidden = $('soul').hidden = true; for (const b of $('where').children) { const on2 = b.value === level.id; cls(b, 'on', on2); b.setAttribute('aria-pressed', on2); } }
+function places() { $('card').hidden = true; $('ride').hidden = $('soul').hidden = true; for (const b of $('where').children) { const on2 = b.value === level.id; cls(b, 'on', on2); b.setAttribute('aria-pressed', on2); } }
 for (const id in LEVELS) { const b = document.createElement('button'); b.type = 'button'; b.value = id; b.dataset.place = id; b.onclick = () => { if (mode !== 'front' || entering) return; keep.set('level', id); travel(id); }; $('where').append(b); } places();
 async function follow() { // you came into somebody's game: go where they are
   let id = ''; for (let i = 0; i < 25 && !(id = Object.values(net.mates).map(m => m.level).find(l => LEVELS[l])); i++) await new Promise(r => setTimeout(r, 100)); if (!net.code) throw new Error('gone'); travel(id || level.id); net.info.level = level.id; net.rename(myName());
@@ -181,5 +197,6 @@ function frame(t) {
 try { if (graphics()) requestAnimationFrame(frame); } catch (e) { console.error(e); broken(W.NOTE.broken); }
 if (Q.get('go')) { const c = cleanCode(Q.get('go')); setTimeout(async () => { if (c) { await enter(c, who === '1'); for (let i = 0; i < 8 && !net?.code; i++) { await new Promise(r => setTimeout(r, 1500)); await enter(c, false); } } else play(); }, who ? +who * 700 : 100); } // for tests
 dress();
+if (Q.has('over')) setTimeout(() => { const s = game.sim; if (s.bus) { s.tally[0] = [41, 12, 2]; s.bus.hp = 1; s.dent(5); } }, 9000); // for tests: straight to the score card
 if (Q.has('stats')) globalThis.peek = () => game; // for tests
 newest.look(); comeBack();

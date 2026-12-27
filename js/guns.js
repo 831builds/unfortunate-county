@@ -72,6 +72,8 @@ export function gunMesh(kind, who) {
     g.box(-0.13, 0, -0.09, 0.13, 0.11, 0.09, hex(0xe4e2dc), M.plaster, 0.03); g.box(-0.06, 0.11, -0.017, 0.06, 0.114, 0.017, hex(0xc02a20), M.plain); g.box(-0.017, 0.11, -0.06, 0.017, 0.114, 0.06, hex(0xc02a20), M.plain); g.box(-0.04, 0.11, 0.075, 0.04, 0.135, 0.09, dark, M.metal);
   } else if (kind === 'armor') { // a vest, lying on its back
     const c = hex(0x3a4436); g.box(-0.23, 0, -0.28, 0.23, 0.09, 0.24, c, M.cloth, 0.12); for (const x of [-0.19, 0.09]) g.box(x, 0.03, -0.4, x + 0.1, 0.08, -0.26, c, M.cloth, 0.1); for (const x of [-0.17, -0.05, 0.07]) g.box(x, 0.085, 0.02, x + 0.1, 0.13, 0.17, shade(c, 1.3), M.cloth, 0.12); g.box(-0.1, 0.088, -0.18, 0.1, 0.1, -0.1, hex(0xb8b49c), M.plain);
+  } else if (kind === 'parcel') { // brown paper, tape, a label nobody can read
+    const p = hex(0xa87c4c), t = hex(0xd8c89a); g.box(-0.17, 0, -0.12, 0.17, 0.2, 0.12, p, M.cloth); g.box(-0.172, -0.001, -0.022, 0.172, 0.202, 0.022, t, M.cloth); g.box(-0.13, 0.2, 0.035, -0.01, 0.203, 0.1, hex(0xe8e4d8), M.cloth); for (let k = 0; k < 3; k++) g.box(-0.12, 0.203, 0.045 + k * 0.017, -0.03, 0.204, 0.052 + k * 0.017, dark); g.box(0.09, 0.2, -0.1, 0.14, 0.203, -0.045, hex(0xb03a30), M.cloth);
   } else if (kind === 'crate') {
     const c = hex(0x6d5a38); g.box(-0.2, 0, -0.13, 0.2, 0.13, 0.13, c, M.floor); g.box(-0.21, 0, -0.14, -0.17, 0.15, 0.14, hex(0x4e4026), M.floor); g.box(0.17, 0, -0.14, 0.21, 0.15, 0.14, hex(0x4e4026), M.floor);
     const n = gunMesh('nade'); for (const [x, z] of [[-0.1, -0.05], [0, 0.04], [0.1, -0.04]]) g.add(n, x, 0.16, z, x * 9);
