@@ -233,13 +233,15 @@ In the practice yard the shotgun is on the kitchen table, the rifle is in the sh
 
 ### What they wear
 
-The ordinary zombies come in 50 outfits: eighteen you meet anywhere (a chef, a biker, somebody straight out of the shower), four or five that belong to each level (a marching band by the stadium, brides and a judge in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
+The ordinary zombies come in 50 outfits: eighteen you meet anywhere (a chef, a biker, somebody straight out of the shower), four or five that belong to each level (a marching band by the stadium, brides and a judge in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The brutes and the party crowd have wardrobes of their own: a bouncer, a butcher, a wrestler, a linebacker, a mover, and a man who went to bed in striped pajamas and woke up the size of a door. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
 
 They also come in builds: heavy, thin and everything between, tall and short. And everybody died in their own way, so some walk with a broken neck, some hunched over, some twitching, some half asleep and some sideways. Aiming follows the shape: a heavy one is easier to hit in the belly.
 
 Up close, no two faces match either: sunken eyes, blotches, veins, a mouth that has been busy, and now and then half a face with the skin gone. The dogs have coats of their own, plain, patched or spotted, and still wear their collars.
 
 About every third one also has something on it from before or from the end: a cleaver, three arrows, an umbrella that went all the way through, a road sign, a traffic cone, a bear trap, a bag of groceries, a coffee, a phone that's still ringing out. They're in `js/extras.js`, one shape each, and any outfit can have any of them that fits.
+
+And they have hair. A bob, pigtails, dreads, a mullet, a beehive, curlers that were in for the weekend, braids or a ponytail coming out from under a cap, a moustache, a chin beard: sixteen in all, in whatever color theirs is, on about four in ten of them (`js/hair.js`).
 
 Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
@@ -379,6 +381,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/extras.js` | what zombies have stuck in them or never put down |
+| `js/hair.js` | sixteen hairstyles, and who had time for one |
 | `js/remains.js` | what people dropped along the road |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
 | `js/outfits.js` | what the ordinary zombies wear, and in which colors |
