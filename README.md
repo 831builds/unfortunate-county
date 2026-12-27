@@ -26,7 +26,7 @@ The street is being built in three steps:
 When the bus reaches the end of a level, it goes on to the next one, and everybody in the room comes along. You keep your guns, ammo, wood, bandages, armor and the score. If it doesn't make it, you start that level again. After the last one it starts over at the first, with bigger crowds. Every level can also be picked on the front page.
 
 1. **Tuttle Street:** three blocks of old houses.
-2. **Dogwood Street:** quieter blocks, with a corner market and a small church you can walk into.
+2. **Dogwood Street:** quieter blocks, with a corner market, a laundromat, a small church you can walk into, and a playground where the swings don't need anybody.
 3. **Graves Avenue:** a wide avenue with a graveyard along the left side. You can walk in. There are about 200 stones, a family vault somebody may be hiding in, and nine open graves that they climb out of.
 4. **Stadium Way:** playing fields with a row of flags, a locker room, a stadium in the background, and a place to eat.
 5. **Toll Road:** two motels, a gas station, a diner, a laundry, a garage and a car lot, and then a bridge over a high river. 
