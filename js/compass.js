@@ -6,12 +6,13 @@ import { PUP } from './pup.js';
 import { SEATS } from './net.js';
 export const NEAR = 22, SIZE = 80; // how far the dots reach in meters, and how big it is on the screen
 const R = 29, TAU = Math.PI * 2;
+// In a deathmatch it doesn't show the others: that's what the footprints are for
 // Everything on it, as numbers: dots from -1 to 1 (x right, y down), arrows as an angle, clockwise from straight ahead
 export function spots(game) {
   const { me, cam } = game, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), dots = [], arrows = [], turn = (x, z) => { const dx = x - me.x, dz = z - me.z; return [dx * c + dz * s, -(dx * s - dz * c), Math.hypot(dx, dz)]; };
   const NOSE = game.nose > game.time ? PUP.reach : NEAR; let left = 0; for (const v of game.views.values()) if (v.st !== DEAD && v.kind !== GULL) left++; const few = game.phase === FIGHT && !game.left && left <= FEW; // the last ones are always on it, at the rim when they're far
   for (const v of game.views.values()) { if (v.st === DEAD) continue; const [x, y, d] = turn(v.x, v.z), k = Math.max(NOSE, d); if (d <= NOSE || few) dots.push({ x: x / k, y: y / k, big: huge(v.kind) || few && v.kind !== GULL }); }
-  for (const seat of SEATS) { const m = game.crew[seat]; if (!m?.shown) continue; const [x, y, d] = turn(m.x, m.z); if (m.turned && d <= NEAR) dots.push({ x: x / NEAR, y: y / NEAR, big: false }); arrows.push({ seat, a: d < 0.3 ? 0 : Math.atan2(x, -y) }); }
+  if (!game.world?.DUEL) for (const seat of SEATS) { const m = game.crew[seat]; if (!m?.shown) continue; const [x, y, d] = turn(m.x, m.z); if (m.turned && d <= NEAR) dots.push({ x: x / NEAR, y: y / NEAR, big: false }); arrows.push({ seat, a: d < 0.3 ? 0 : Math.atan2(x, -y) }); }
   const b = game.ferry, who = game.soul, mark = (x0, z0) => { const [x, y, d] = turn(x0, z0), k = Math.min(1, d / NEAR) / (d || 1); return { x: x * k, y: y * k }; }; // the bus and the one you came for: always on it, at the rim when they're far
   const guns = Math.sin(game.time * 6) > 0 ? game.things.filter(p => p.arm && Math.hypot(p.x - me.x, p.z - me.z) < NEAR).map(p => { const [x, y] = turn(p.x, p.z); return { x: x / NEAR, y: y / NEAR }; }) : [];
   return { pup: game.pup?.shown && (game.pup.v || game.pup.known) && (!game.pup.v || game.pup.st > 1) ? mark(game.pup.x, game.pup.z) : null, guns, dots, arrows, bus: b ? mark(0, b.z) : null, soul: who?.shown && who.st !== LOST_ ? { ...mark(who.x, who.z), loud: who.crying > 0 } : null, jam: game.held && game.heaps?.some(h => !h.gone) ? mark(...(h => [h.x, h.z])(game.jam)) : null, job: game.job?.known && game.job.by !== 9 && (game.job.by < 0 || game.job.by === SEATS.indexOf(game.seat)) ? mark(...(game.job.by < 0 ? [game.job.x, game.job.z] : [game.job.to.x, game.job.to.z])) : null, want: game.want && game.want.by < 0 ? mark(game.want.x, game.want.z) : null };

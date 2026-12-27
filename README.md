@@ -175,6 +175,28 @@ Picked while building, easy to change:
 - **Name:** Unfortunate County is a placeholder.
 - **Tone:** dry and deadpan.
 
+## Deathmatch
+
+Two square maps, picked on the start screen next to the practice yard:
+
+| Map | What it is |
+|---|---|
+| Last Court | a dead end street with four homes and a garage around it, inside one big fence, at dusk |
+| Stash and Go | a self storage place at night in the rain: rows of containers and a two-story office in the middle |
+
+- Everybody against everybody, with zombies in between. They go for whoever is closest.
+- The first to 20 kills wins, or whoever is ahead after 8 minutes. Then a new match starts by itself.
+- You're down for 4 seconds and come back where the others aren't, with a pistol and a hammer. Every other gun lies around once, somewhere else every match.
+- The others leave bloody footprints: up to 20 yards long, gone after 10 seconds. The compass doesn't show the others here.
+- Seats that nobody takes can go to bots: none, easy, medium or hard. When a friend joins, a bot gets up.
+- A gun does less to a person than to a zombie, so nobody drops from one shot, except from a shotgun up close, an ax, or a big gun to the head.
+
+It's in `js/arena.js` (the maps) and `js/duel.js` (the rules and the bots). Whoever hits somebody tells that phone, and the one who gets hit works out the rest. The host counts.
+
+## How hard
+
+The regular levels come in medium, which is the normal game, and hard: 30% more zombies, 12% faster, 20% tougher, and they hit 40% harder. Whoever starts the game picks, for everybody.
+
 ## How to play
 
 Each time you open the game and get into a level, a small picture shows where to tap: a finger on a zombie's head. Alone, the game waits until you press OK. "Don't show this again" keeps it away on that phone.
@@ -346,6 +368,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
 | `js/jump.js` | jumping, landing on things, windows |
+| `js/arena.js`, `js/duel.js` | the two deathmatch maps, and the rules, footprints and bots |
 | `js/nooks.js` | rooms you've been in, and the trash in their doorways |
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
@@ -430,6 +453,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/crew.mjs doors`, `car`, `arms`, `waves` | boards, the car, damage table, weapon trades, and that waves can be won with only the pistol and the hammer, alone and with four |
 | `tests/four.mjs main`, `drop`, `relay`, `bus` | four players, dropping out and coming back, no direct lines, a rescue together |
 | `tests/rules.mjs` | 50 attempts on the database rules |
+| `tests/duel.mjs`, `tests/duels.mjs` | deathmatch: whole matches with bots, two phones, and the page around it |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
 | `tests/sprint.mjs` | sprinting and running out of breath |
 | `tests/compass.mjs` | the compass points the right way |

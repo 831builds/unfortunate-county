@@ -12,9 +12,10 @@ import river from './river.js';
 import fair from './fair.js';
 import timber from './timber.js';
 import harbor from './harbor.js';
+import { court, stash } from './arena.js';
 
-export const LEVELS = { street, grove, acre, field, river, fair, timber, harbor, yard }, TOUR = ['street', 'grove', 'acre', 'field', 'river', 'fair', 'timber', 'harbor']; // TOUR: the order in which the bus goes through them
-export const onward = id => TOUR[TOUR.indexOf(id) + 1] || (TOUR.includes(id) ? TOUR[0] : null), numberOf = id => TOUR.indexOf(id) + 1; // what comes next. After the last one it starts again, and it gets worse
+export const LEVELS = { street, grove, acre, field, river, fair, timber, harbor, yard, court, stash }, DUELS = ['court', 'stash'], TOUR = ['street', 'grove', 'acre', 'field', 'river', 'fair', 'timber', 'harbor']; // TOUR: the order in which the bus goes through them
+export const onward = id => TOUR[TOUR.indexOf(id) + 1] || (TOUR.includes(id) ? TOUR[0] : null), numberOf = id => TOUR.indexOf(id) + 1, codeOf = id => numberOf(id) || (DUELS.includes(id) ? 21 + DUELS.indexOf(id) : 0), placeOf = n => TOUR[n - 1] || DUELS[n - 21]; // what comes next. After the last one it starts again, and it gets worse
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
 export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; export let UPS = []; let LINK = null, HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
 export function forget() { for (const k in LEVELS) if (LEVELS[k] !== LEVEL) LEVELS[k].forget?.(); } // a phone only has to remember the place it's in

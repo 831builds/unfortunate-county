@@ -11,7 +11,7 @@ export const well = c => !!c?.shown && !c.isDown && !c.turned; // on their feet,
 export const ZSKIN = 0x7f9068;
 const score = g => g.ferry ? (g.ferry.saved || 0) + (g.ferry.lost || 0) : g.wave;
 export function turning(g, dt) {
-  const m = g.me; m.lunge = Math.max(0, (m.lunge || 0) - dt / 0.8); m.flop = Math.max(0, (m.flop || 0) - dt); if (!m.down) { m.low = 0; m.turned = false; return; } if (g.phase === OVER) return;
+  const m = g.me; m.lunge = Math.max(0, (m.lunge || 0) - dt / 0.8); m.flop = Math.max(0, (m.flop || 0) - dt); if (!m.down) { m.low = 0; m.turned = false; return; } if (g.phase === OVER || g.world?.DUEL) return;
   const last = g.ferry?.st === END; /* the last stand: everybody is needed */ if (m.turned) { if (score(g) > m.since || last) return back(g); if (m.y > 1.5 && !m.hop) { const d = DOORS.find(q => q.roof && Math.abs(m.y - q.y) < 1.5 && Math.hypot(q.x - m.x, q.z - m.z) < 6 && g.outside(q)); if (d) g.drop(d); } /* nobody stays up on a porch roof */ return; } if (last) return;
   if (!SEATS.some(s => s !== g.seat && well(g.crew[s]))) return; if (!(m.up > 0)) m.low = (m.low || 0) + dt; if (m.low < TURN.after) return;
   m.turned = true; m.since = score(g); m.up = 0; m.hp = 0; m.cool = 0.6; m.flop = 0; if (g.spot >= 0) g.ask(['ot']); g.say('turned');
