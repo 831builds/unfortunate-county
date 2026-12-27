@@ -1,11 +1,12 @@
 // Every sound is made here from noise and a few waves. Nothing is downloaded.
-let c = null, out, sfx, noise, low = 1, vol = 0.8;
+let c = null, out, sfx, noise, low = 1, vol = 0.8, hid = false;
 export const ctx = () => c;
 export function wake() { // browsers only allow sound after a touch
   try { if (!c) { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; c = new A({ latencyHint: 'interactive' }); out = c.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.connect(c.destination); sfx = c.createGain(); sfx.gain.value = vol; sfx.connect(out); const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noise = b; night(); } if (c.state !== 'running') c.resume().catch(() => {}); } catch { c = null; }
 }
-export function volume(v) { vol = v; if (sfx) sfx.gain.setTargetAtTime(vol * low, c.currentTime, 0.05); }
-export function duck(on) { low = on ? 0.35 : 1; if (sfx) sfx.gain.setTargetAtTime(vol * low, c.currentTime, 0.08); } // quieter while somebody talks
+export function volume(v) { vol = v; if (sfx && !hid) sfx.gain.setTargetAtTime(vol * low, c.currentTime, 0.05); }
+export function hush(on) { hid = on; if (sfx) { sfx.gain.cancelScheduledValues(c.currentTime); sfx.gain.setValueAtTime(on ? 0 : vol * low, c.currentTime); } } // another app is in front: no wind and no engine from a pocket, but your friends still come through
+export function duck(on) { low = on ? 0.35 : 1; if (sfx && !hid) sfx.gain.setTargetAtTime(vol * low, c.currentTime, 0.08); } // quieter while somebody talks
 const env = (g, t, a, peak, d, end = 0.0001) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); };
 const to = (pan, far) => { const g = c.createGain(); g.gain.value = far; if (c.createStereoPanner && pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-0.9, Math.min(0.9, pan)); g.connect(p); p.connect(sfx); } else g.connect(sfx); return g; };
 const hiss = (dest, t, type, f0, f1, q, a, peak, d) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + a + d); env(g, t, a, peak, d); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + a + d + 0.05); };

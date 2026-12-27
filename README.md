@@ -302,6 +302,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
+| `tests/odd.mjs`, `tests/next.mjs` | moments that broke something once, and four phones going to the next level while somebody quits |
 | `tests/monkey.mjs` | four players who press anything they can: no crash, nobody in a wall, four phones that agree |
 | `tests/look.mjs`, `tests/play.mjs` | pictures of the game to look at |
 
