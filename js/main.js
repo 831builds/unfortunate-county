@@ -17,6 +17,7 @@ import * as audio from './audio.js';
 import * as W from './words.js';
 import { Bot } from './bot.js';
 import { Fresh, clean } from './fresh.js';
+import * as compass from './compass.js';
 
 const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search), who = Q.get('who'), now = () => performance.now() / 1000;
 const keep = { get(k, d) { try { const v = localStorage.getItem('county.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('county.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
@@ -67,7 +68,11 @@ const pool = [], eye = new Float32Array(16); function acts() {
 function press(id, f) { const e = typeof id === 'string' ? $(id) : id; e.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); audio.wake(); f(ev); }); e.addEventListener('click', ev => { if (ev.detail === 0) f(ev); }); } // answers the finger going down, and the keyboard
 press('menu', () => pause()); press('ammo', () => game.reload()); press('nade', () => { const m = game.me; if (m.nades > 0 && !m.down) { game.armed = !game.armed; audio.play('tick'); if (game.armed) say('Tap where it should go.', 2); } });
 { const m = $('mic'); let held = null; m.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio.wake(); held = e.pointerId; try { m.setPointerCapture(held); } catch { /* gone */ } voice ? voice.press() : say(W.VOICE.alone); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) m.addEventListener(k, e => { if (e.pointerId === held) { held = null; voice?.release(); } }); }
+const needle = $('compass').getContext('2d'); function point() { // the compass, sharp on any screen
+  if (!needle) return; const c = needle.canvas, k = Math.min(3, devicePixelRatio || 1), n = Math.round(compass.SIZE * k); if (c.width !== n) c.width = c.height = n; compass.draw(needle, compass.spots(game), k); cls(c, 'crowd', !!crowd());
+}
 function hud() {
+  point();
   const m = game.me, g = GUNS[m.gun], t = now(); if (sayTo && t > sayTo) { $('say').classList.remove('on'); sayTo = 0; }
   text($('wave'), !game.wave ? game.timer > 60 ? 'Nothing comes until the host starts' : `They arrive in ${Math.max(0, Math.ceil(game.timer))}` : game.phase === REST ? `Next wave in ${Math.max(0, Math.ceil(game.timer))}` : game.phase === OVER ? `You made it to wave ${game.wave}` : `Wave ${game.wave} · ${game.left + [...game.views.values()].filter(v => v.st !== DEAD).length} left`);
   const hp = $('hp'); hp.firstChild.style.width = Math.ceil(m.down ? m.up * 100 : m.hp) + '%'; cls(hp, 'bad', m.hp < 35 && !m.down); $('hurt').style.opacity = m.down ? 0.85 : Math.max(0, 1 - m.hp / 70) * 0.8 + (m.calm < 0.25 ? 0.35 : 0);

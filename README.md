@@ -140,6 +140,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/doors.js` | which doors can be boarded, and how much boards take |
 | `js/jeep.js` | the car: driving, seats, shape |
 | `js/icons.js` | drawings on the buttons |
+| `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance |
 | `js/fresh.js` | notices a newer version and loads it |
 | `js/look.js`, `look.html` | the picture test for a phone |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
@@ -163,6 +164,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
+| `tests/compass.mjs` | the compass points the right way |
 | `tests/fresh.mjs` | two real builds: moving from the old one to the new one |
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/look.mjs`, `tests/play.mjs` | pictures of the game to look at |
@@ -174,7 +176,7 @@ The network tests need the Firebase database and sign-in emulators on ports 9000
 - *Shadows.* Hard-edged tree shadows slid over the hands in blocks. Hands now use one soft value for sun or shade.
 - *Size.* When a slow moment made the picture smaller, that happened right after drawing, so one empty picture was shown. Now it happens before.
 
-Two more things were changed on suspicion only: the canvas doesn't ask for `desynchronized` any more, because that lets a browser show a picture before it's finished, and the hands are drawn first instead of last. `tests/steady.mjs` keeps watch over lamps and shadows, `tests/page.mjs` over the size. If a phone still shows it, `look.html` draws the same turn four ways and asks which ones look wrong. `js/gfx-old.js` is the old renderer, kept only for that page.
+Two more things were changed on suspicion only: the canvas doesn't ask for `desynchronized` any more, because that lets a browser show a picture before it's finished, and the hands are drawn first instead of last. `tests/steady.mjs` keeps watch over lamps and shadows, `tests/page.mjs` over the size. Version 11 was confirmed fixed on that phone the same evening. If a phone ever shows it again, `look.html` draws the same turn four ways and asks which ones look wrong. `js/gfx-old.js` is the old renderer, kept only for that page.
 
 ## How updates go out
 
