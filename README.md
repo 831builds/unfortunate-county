@@ -25,7 +25,7 @@ Made by the owner:
 | Players | Up to 4, co-op, by share link or code |
 | View | First person, on an upright phone, full screen |
 | Walking | Hold the lower part of the screen; a joystick pops up under the thumb |
-| Turning | Drag the thumb that isn't walking |
+| Turning | Drag the thumb that isn't walking. A quick swipe turns much further than a slow drag (asked for after the first try, December 26, 2026) |
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
 | Voice | Push to talk |
 | Looks | Good graphics and animation from code alone, still easy on a last generation iPhone or a Galaxy from a few generations ago |
@@ -37,6 +37,7 @@ Picked while building, easy to change:
 
 - **Grenades:** tap the grenade button, then tap where it should land. No friendly fire.
 - **Switching guns:** the guns you own are buttons on the right edge. Everybody finds their own copy of each gun.
+- **Turning numbers:** a slow drag across the whole screen turns about 140 degrees, and a quick swipe over half of it turns you around. Up and down gets less of that boost. The menu has a turning speed slider, and the numbers are at the top of `js/input.js`.
 - **Rifle:** hold a finger still to keep firing, then slide to follow somebody.
 - **Reloading:** by itself when empty, or tap the ammo counter.
 - **Going down:** a friend who stands next to you for about three seconds gets you up. When everybody is down, the round starts again.
