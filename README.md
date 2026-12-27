@@ -428,6 +428,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Lawns* have dandelions and a few other flowers between the blades, in patches.
 - *Front doors* have word on them from whoever came by first: a cross in a ring, a notice, two hands that didn't get in.
 - *The road* is full of what people dropped: open suitcases, a shopping cart with the shopping next to it, bikes, traffic cones, a wagon of canned food, somebody under a sheet, a chair set up to watch. You walk right through all of it.
 - *The four of you* get dirtier too, and somebody who's badly hurt looks it from across the road.
@@ -478,6 +479,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/fresh.mjs` | two real builds: moving from the old one to the new one |
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
+| `tests/reach.mjs` | you can walk to every spot where a survivor might hide, in every level |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
 | `tests/outfits.mjs` | the outfits: whole, varied, the same on every phone |

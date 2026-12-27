@@ -15,7 +15,7 @@ let sets = null; // a few patterns of blades that repeat, turned around, so fill
 function patterns() {
   const R = seeded(77); return Array.from({ length: SETS }, () => Array.from({ length: BLADES }, (_, k) => { const a = R() * Math.PI, w = 0.022 + R() * 0.026, clump = k % 4, h = 0.08 + R() * 0.14; return { x: R() * CELL, z: R() * CELL, c: Math.cos(a) * w, s: Math.sin(a) * w, h, dx: (R() - 0.5) * 0.14, dz: (R() - 0.5) * 0.14, tone: 0.75 + R() * 0.65, clump }; }));
 }
-const GREEN = [null, hex(0x556b34), hex(0x8a7f4e)];
+const GREEN = [null, hex(0x556b34), hex(0x8a7f4e)], BLOOM = [[0.85, 0.6, 0.03], [0.8, 0.78, 0.7], [0.5, 0.24, 0.66], [0.85, 0.6, 0.03]]; // dandelions mostly. Nobody has sprayed anything in a while
 
 export class Lawn {
   constructor(gl) {
@@ -40,6 +40,7 @@ export class Lawn {
     for (const b of P) {
       const x = i * CELL + (fx ? CELL - b.x : b.x), z = j * CELL + (fz ? CELL - b.z : b.z), k = map.at(x, z), thick = Math.sin(x * 0.9 + z * 0.35) + Math.sin(z * 0.7 - x * 0.5 + 2), tall = k && (b.clump || thick > -0.2) ? b.h * (0.85 + 0.25 * thick) * (k === 2 ? 1.4 : 1) : 0; if (tall <= 0.02) { d.fill(0, o, o + 3 * W); for (let q = 0; q < 3; q++) d[o + q * W + 1] = -5; o += 3 * W; continue; } n++;
       const c = GREEN[k], put = (X, Y, Z, s, w) => { d[o] = X; d[o + 1] = Y; d[o + 2] = Z; d[o + 3] = 0; d[o + 4] = 1; d[o + 5] = 0; d[o + 6] = c[0] * s; d[o + 7] = c[1] * s; d[o + 8] = c[2] * s; d[o + 9] = M.grass; d[o + 10] = d[o + 11] = 0; d[o + 12] = w; o += W; };
+      if (k === 1 && b.tone > 1.2 && Math.sin(x * 0.61 + z * 0.23) + Math.sin(z * 0.83 - x * 0.37) > 0.5) { const f = BLOOM[(h >> 7) & 3], y = tall * 0.8 + 0.03, r = 0.017 + b.h * 0.035, t = b.dx * 40, a = Math.cos(t) * r, e = Math.sin(t) * r, set = (X, Z, s) => { put(X, y, Z, 1, y); d[o - W + 6] = f[0] * s; d[o - W + 7] = f[1] * s; d[o - W + 8] = f[2] * s; }; set(x + a, z + e, 1.4); set(x - a * 0.5 + e * 0.87, z - e * 0.5 - a * 0.87, 1.15); set(x - a * 0.5 - e * 0.87, z - e * 0.5 + a * 0.87, 0.9); continue; }
       put(x - b.c, 0, z - b.s, 0.8, 0); put(x + b.c, 0, z + b.s, 0.8, 0); put(x + b.dx, tall, z + b.dz, b.tone * 1.55, tall);
     }
     return n;
