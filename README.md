@@ -77,7 +77,7 @@ Every level ends with the bus waiting while everybody left on the street comes t
 
 Each has three moves out of four, and every one has a windup you can see. A **slam** hurts within 4.8 meters: step out of the red circle, or be in the air. A **throw** lands inside the circle on the ground. A **charge** goes in a straight line until something solid stops it, and then it stands there dazed and takes 70% more. A **call** brings more of the others. Doors don't stop any of them. The more of you there are, the more it takes. It ignores the bus, and while it's there the bus takes less damage from the rest. The bus leaves once it's down, or after 45 extra seconds, when the driver has had enough. It leaves two packages. The numbers are in `js/bosses.js`.
 
-You can tell who it is from the other end of the street: the block captain carries the rules on a board overhead, the crossing guard has cones on the shoulders and two flags, the groundskeeper comes with a wreath, a lantern and a crow, the toll collector still wears the booth, roof and all, and the captain never got out of the net.
+You can tell who it is from the other end of the street: the block captain carries the rules on a board overhead, the crossing guard has cones on the shoulders and two flags, the groundskeeper comes with a wreath, a lantern and a crow, the toll collector still wears the booth, roof and all, the pie champion balances the runners-up, the foreman has the saw in the back, and the captain never got out of the net.
 
 ### Who you are
 
