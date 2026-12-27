@@ -63,6 +63,7 @@ void main() {
     else if (m == 11.) { c *= .35 + 1.1 * texture2D(grain, uv * .7).g; soft = .35; }
     else if (m == 13.) { shine = .3; gloss = 30.; }
   }
+  if (m == 14.) { float a = texture2D(grain, vP.xz * vec2(.05, .11) + vec2(night.w * 9., night.w * 4.)).r, b = texture2D(grain, vP.xz * vec2(.21, .33) + vec2(night.w * 21., -night.w * 7.)).g; float up = pow(1. - clamp(V.y, 0., 1.), 3.); N = normalize(N + vec3(a - .5, 0., b - .5) * .5); c = mix(vec3(.012, .05, .058) * (.4 + 1.3 * a) * (1. - .8 * max(0., night.x)), fogA * 1.1 + vec3(.02, .05, .08) * (1. - max(0., night.x)), .08 + .8 * up * (.55 + .9 * b)); c += .05 * smoothstep(.5, .8, a * .55 + b * .45) * (1. - .8 * max(0., night.x)); shine = 1.4; gloss = 60.; }
   if (m == 9.) { shine = .55; gloss = 30.; c *= .8 + .35 * texture2D(grain, uv * .5).r; }
   vec3 at = held.x > .5 ? eye : vP; float in_ = 0.; for (int i = 0; i < ${NEAR}; i++) { vec4 r = room[i]; in_ = mix(in_, float(i + 1), step(r.x, at.x) * step(at.x, r.z) * step(r.y, at.z) * step(at.z, r.w) * step(at.y, roof[i])); } if (m == 5.) in_ = 0.; float inside = min(1., in_); // shingles are always outside
  
@@ -72,12 +73,12 @@ void main() {
   else if (d > 0.) { vec4 q = stillVP * vec4(vP + N * .05, 1.); d *= sees(still, q.xyz * .5 + .5, ${(1 / 2048).toFixed(8)}, .0012); if (opt.y > 0. && d > 0.) { q = movingVP * vec4(vP + N * .03, 1.); d *= sees(moving, q.xyz * .5 + .5, ${(1 / 512).toFixed(8)}, .004); } }
   vec3 sunC = mix(vec3(2.1, 1.22, .62), vec3(.1, .15, .27), night.x); light += sunC * d; vec3 mid = V + sun; vec3 spec = sunC * d * pow(clamp(dot(N, mid / max(length(mid), .05)), 0., 1.), gloss) * (held.x > .5 ? .3 : 1.);
   for (int i = 0; i < 5; i++) { float own = lampC[i].w > .5 ? 1. - min(1., abs(lampC[i].w - in_)) : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) { vec3 D = L / sqrt(q + .001); light += lampC[i].rgb * f * f * own * (.35 + .65 * max(0., dot(N, D))) * (1.5 + night.x); if (m == 2. && night.y > 0.) spec += lampC[i].rgb * f * pow(max(0., dot(N, normalize(D + V))), 90.) * night.y * 5.; } }
-  { float a = dot(-V, look), f = mix(smoothstep(.8, .97, a), smoothstep(.86, .955, a) * 3.6 * min(1., .3 + far * .13) + .16 * smoothstep(.6, .9, a), night.x) * opt.x / (1. + far * far * mix(.012, .006, night.x)); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(clamp(dot(N, V), 0., 1.), gloss); }
+  { float a = dot(-V, look), n0 = max(0., night.x), f = mix(smoothstep(.8, .97, a), smoothstep(.86, .955, a) * 3.6 * min(1., .3 + far * .13) + .16 * smoothstep(.6, .9, a), n0) * opt.x / (1. + far * far * mix(.012, .006, n0)); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(clamp(dot(N, V), 0., 1.), gloss); }
   if (flash.w > 0.) { vec3 L = flash.xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (flash.w * flash.w)); light += flashC * f * f * (.4 + .6 * max(0., dot(N, L / sqrt(q + .001)))); }
   if (m == 7. || m == 8. || m == 13.) light += vec3(.4, .3, .32) * mix(1., .25, night.x) * pow(1. - clamp(dot(N, V), 0., 1.), 3.) * (1. - inside * .7);
-  vec3 o = m == 1. ? c : c * light + spec * shine;
+  vec3 o = m == 1. ? c : m == 14. ? c * (.55 + .45 * min(1., light.r)) + spec * shine : c * light + spec * shine;
   float haze = 1. - exp(-max(0., far - 6.) * .013); float s = max(0., dot(-V, sun)); o = mix(o, mix(fogA, fogB, s * s), haze * (1. - inside));
-  if (night.z > 0. && held.x < .5) { float g = texture2D(grain, vP.xz * .021 + night.w).g * .6 + texture2D(grain, vP.xz * .057 - night.w * 2.).r * .4; o = mix(o, fogA * 2. + light * .07, night.z * (1. - inside) * exp(-max(0., vP.y) * 1.5) * (1. - exp(-far * .11)) * smoothstep(.3, .62, g)); }
+  if (night.z > 0. && held.x < .5 && m != 14.) { float g = texture2D(grain, vP.xz * .021 + night.w).g * .6 + texture2D(grain, vP.xz * .057 - night.w * 2.).r * .4; o = mix(o, fogA * 2. + light * .07, night.z * (1. - inside) * exp(-max(0., vP.y) * 1.5) * (1. - exp(-far * .11)) * smoothstep(.3, .62, g)); }
   o = clamp(o * opt.w, 0., 50.); o = o * (2.51 * o + .03) / (o * (2.43 * o + .59) + .14); gl_FragColor = vec4(pow(clamp(o, .0001, 1.), vec3(.4545)), 1.);
 }`;
 const SHADE = `precision highp float; varying vec3 vP, vN, vC, vL; varying float vM; void main() { float z = gl_FragCoord.z; vec3 e = fract(z * vec3(1., 255., 65025.)); e -= e.yzz * vec3(1. / 255., 1. / 255., 0.); gl_FragColor = vec4(e, 1.); }`;
