@@ -177,6 +177,8 @@ Picked while building, easy to change:
 
 ## How to play
 
+Each time you open the game and get into a level, a small picture shows where to tap: a finger on a zombie's head. Alone, the game waits until you press OK. "Don't show this again" keeps it away on that phone.
+
 | | Phone | Computer |
 |---|---|---|
 | Walk | hold in the lower third | WASD |
