@@ -115,7 +115,14 @@ export function dress(kind, id, level, kinds) {
   const pool = poolOf(level), look = kind < 5 ? r() < 0.03 ? at('mall santa')  : pick(pool) : OTHERS[kind] ? pick(OTHERS[kind]) : kind, k = kinds[look] || {}, W = k.dye ? k : BASE[k.name] || {}, D = W.dye || {}, got = {}, dye = new Float32Array((SLOTS + 1) * 3); // the first three stay empty
   for (const n of ['skin', ...NAMES]) { if (got[n] !== undefined) continue; const l = D[n] ?? STOCK[n]; got[n] = Array.isArray(l) ? pick(l) : null; } for (const n of NAMES) if (got[n] === null) got[n] = got[D[n]];
   NAMES.forEach((n, i) => { const q = paint(got[n]), b = n === 'skin' ? 0.9 + r() * 0.2 : 0.82 + r() * 0.34; for (let j = 0; j < 3; j++) dye[(i + 1) * 3 + j] = q[j] * b; }); // no two washed the same
-  const p = W.print ? pick(W.print) : null; return { look, dye, print: p ? new Float32Array([p[0], p[1] * (0.85 + r() * 0.3), W.both ? 1 : 0, r() * 9]) : PLAIN, ink: p ? new Float32Array(paint(p[2])) : NOINK, stain: new Float32Array([r() * 40, 0.45 + r() * 0.65, W.mud ? 1 : 0.25 + r() * 0.6, 1]) };
+  const p = W.print ? pick(W.print) : null, stain = new Float32Array([r() * 40, 0.45 + r() * 0.65, W.mud ? 1 : 0.25 + r() * 0.6, 1]), ink = p ? new Float32Array(paint(p[2])) : NOINK; if (kind < 10) fate(level, r(), r(), dye, stain, ink); return { look, dye, print: p ? new Float32Array([p[0], p[1] * (0.85 + r() * 0.3), W.both ? 1 : 0, r() * 9]) : PLAIN, ink, stain };
+}
+// How it went. Most just died. Some drowned, some were in the fire and came out as ash, some were under the ground for a while, and it shows on the skin and on everything they wear.
+// skin: what color it turned. all: what that did to the clothes. blood and dirt: how much is left on them
+const FATES = { drowned: { skin: 0x6c98a4, all: [0.5, 0.66, 0.68], blood: 0.25, dirt: 0.5 }, burnt: { skin: 0x74706e, all: [0.3, 0.27, 0.26], blood: 1, dirt: 1.5 }, buried: { skin: 0xb8ae98, all: [0.72, 0.6, 0.45], blood: 0.3, dirt: 2 }, mossy: { skin: 0x5f7c3a, all: [0.62, 0.78, 0.5], blood: 0.5, dirt: 1.3 }, bruised: { skin: 0x7d6a92, all: [1, 1, 1], blood: 1, dirt: 1 }, yellow: { skin: 0xb9a855, all: [1, 1, 1], blood: 1, dirt: 1 } };
+const ANY = [['burnt', 0.05], ['bruised', 0.07], ['yellow', 0.05]], ODDS = { harbor: [['drowned', 0.34], ...ANY], river: [['drowned', 0.2], ...ANY], acre: [['buried', 0.36], ...ANY], timber: [['mossy', 0.26], ...ANY], court: ANY }; // which ones, and how many of them
+function fate(level, a, b, dye, stain, ink) {
+  for (const [n, k] of ODDS[level] || ANY) { if ((a -= k) >= 0) continue; const f = FATES[n], q = paint(f.skin); for (let i = 1; i <= SLOTS; i++) for (let j = 0; j < 3; j++) dye[i * 3 + j] = i === -SKIN ? q[j] * (0.85 + b * 0.3) : dye[i * 3 + j] * f.all[j]; if (ink !== NOINK) for (let j = 0; j < 3; j++) ink[j] *= f.all[j]; stain[1] *= f.blood; stain[2] = Math.min(1.4, stain[2] * f.dirt); return n; }
 }
 const PLAIN = new Float32Array(4), NOINK = new Float32Array(3);
 
