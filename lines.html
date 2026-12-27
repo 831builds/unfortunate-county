@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Can this browser open a direct line? (test page)</title><style>body{background:#14131c;color:#f1e9d2;font:15px ui-monospace,monospace;padding:16px}</style><pre id="o"></pre>
+<script type="module">
+// Two ends in one page, no game code. Tells a browser that has no direct lines apart from a fault in the game.
+const say = t => { document.getElementById('o').textContent += t + '\n'; };
+if (!globalThis.RTCPeerConnection) say('no direct lines in this browser'); else try {
+  const o = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }, a = new RTCPeerConnection(o), b = new RTCPeerConnection(o), kinds = [];
+  for (const [x, y] of [[a, b], [b, a]]) x.onicecandidate = e => { if (e.candidate?.candidate) { const c = e.candidate; kinds.push(`${c.type} ${c.protocol}`); y.addIceCandidate(c).catch(() => {}); } };
+  const d = a.createDataChannel('x'), t = performance.now(); d.onopen = () => say(`open after ${Math.round(performance.now() - t)} ms`); a.oniceconnectionstatechange = () => say('state: ' + a.iceConnectionState);
+  await a.setLocalDescription(await a.createOffer()); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(await b.createAnswer()); await a.setRemoteDescription(b.localDescription);
+  setTimeout(() => say(`ways found: ${kinds.join(', ') || 'none'}\ndone: ${d.readyState}`), 8000);
+} catch (e) { say('stopped: ' + e.name + ' ' + e.message); }
+</script></html>
