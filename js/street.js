@@ -150,11 +150,11 @@ function build() {
   { const c = H(0x8a6a48), t = (x, z, q) => { const g = new Geo(); g.box(-1.1, 0.7, -0.4, 1.1, 0.76, 0.4, c, M.floor); for (const s of [-0.8, 0.5]) { g.box(-1.1, 0.4, s, 1.1, 0.45, s + 0.3, c, M.floor); for (const p of [-0.8, 0.7]) g.box(p, 0, s + 0.1, p + 0.1, 0.4, s + 0.2, c); } for (const p of [-0.8, 0.7]) g.box(p, 0, -0.1, p + 0.1, 0.7, 0.1, c); W.add(g, x, z, q); W.slant(x, z, 1.6, 2.2, 0.76, q + Math.PI / 2); }; t(-30, -92.5, 0.2); t(24, 185, 0.1); t(-30, 101 - 11, 1.4); }
   // --- grass, wherever there's lawn and nothing on top of it ---
   { const n = 15000; for (let k = 0; k < n; k++) { const x = (R() - 0.5) * 76 + (R() < 0.5 ? 0 : 2), z = -131 + R() * 342; if (kind(x, z) !== 'lawn' || !W.grows(x, z)) continue; const g = W.grass(x, z), wild = Math.abs(x) > 26 ? 1.7 : 1, h = (0.12 + R() * 0.17) * wild, a = R() * 3.14, w = 0.05 + R() * 0.06, c = Math.cos(a) * w, s = Math.sin(a) * w, col = shade(hex(0x6d8240), 0.7 + R() * 0.7), q = g.n, up = [0, 1, 0]; g.put([x - c, 0, z - s], up, shade(col, 0.45), M.leaf); g.put([x + c, 0, z + s], up, shade(col, 0.45), M.leaf); g.put([x + (R() - 0.5) * 0.16, h, z + (R() - 0.5) * 0.16], up, col, M.leaf, 0, 0, h); g.i.push(q, q + 1, q + 2); } }
-  return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups };
+  return { parts: W.parts(), solids: W.solids, only: W.only, homes: W.homes, high: W.high, ups: W.ups, cells: W.cells };
 }
 
 let made = null; // built once, then kept
 const street = { id: 'street', EDGE, START, LAMPS, GATES, PICKUPS: OUTSIDE, DOORS: [], RIGS, PARK, ROOMS: [], FAR: 420, HEAL: 40, FIRST: 15, BUS: { from: 195, to: -118 }, AGAIN: { ammo: 150, crate: 240, wood: 60, food: 300, band: 300, armor: 300 },
-  prepare() { if (made) return; made = build(); street.ROOMS = made.homes.map(h => h.room); street.HIGH = made.high; street.UPS = made.ups; street.DOORS = made.homes.flatMap(h => h.doors); street.LAMPS = [...LAMPS, ...made.homes.flatMap(h => h.lamps)]; }, build: () => made, forget() { made = null; }, scatter: seed => scatter(seed, made.homes),
+  prepare() { if (made) return; made = build(); street.ROOMS = made.homes.map(h => h.room); street.HIGH = made.high; street.UPS = made.ups; street.CELLS = made.cells || []; street.DOORS = made.homes.flatMap(h => h.doors); street.LAMPS = [...LAMPS, ...made.homes.flatMap(h => h.lamps)]; }, build: () => made, forget() { made = null; }, scatter: seed => scatter(seed, made.homes),
   show: (t, c) => { c.x = Math.sin(t * 0.03) * 1.6; c.z = 60 - Math.sin(t * 0.02) * 70; c.y = 1.9; c.yaw = Math.sin(t * 0.05) * 0.35; c.pitch = 0.03; } };
 export default street;

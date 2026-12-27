@@ -7,7 +7,7 @@ import { Geo, M, hex, shade } from './geo.js';
 export const GUNS = {
   pistol: { clip: 12, spare: 60, box: 36, gap: 0.17, reload: 1.15, head: 6, body: 4, limb: 3, good: 22, weak: 0.7, rays: 1, spread: 0, far: 60, kick: 0.6, kickup: 0.5, settle: 0.5, loose: 0.09, run: 0.025 },
   shotgun: { clip: 6, spare: 18, box: 12, gap: 0.62, reload: 1.9, head: 3, body: 3, limb: 2, good: 5, weak: 0.35, rays: 7, spread: 0.045, far: 22, kick: 1.5, kickup: 0, settle: 0.5, loose: 0, run: 0.02, long: true },
-  rifle: { clip: 24, spare: 48, box: 48, gap: 0.105, reload: 1.6, head: 12, body: 7, limb: 5, good: 60, weak: 1, rays: 1, spread: 0, far: 80, kick: 0.45, kickup: 0.3, settle: 0.5, loose: 0.06, run: 0.015, auto: true, long: true },
+  rifle: { clip: 24, spare: 48, box: 24, gap: 0.105, reload: 1.6, head: 12, body: 7, limb: 5, good: 60, weak: 1, rays: 1, spread: 0, far: 80, kick: 0.45, kickup: 0.3, settle: 0.5, loose: 0.06, run: 0.015, auto: true, long: true },
   magnum: { clip: 6, spare: 18, box: 12, gap: 0.62, reload: 2.3, head: 30, body: 22, limb: 20, good: 70, weak: 1, rays: 1, spread: 0, far: 70, kick: 2.3, kickup: 1, settle: 1.1, loose: 0.2, run: 0.03, big: true },
   fifty: { clip: 7, spare: 21, box: 14, gap: 0.42, reload: 1.5, head: 16, body: 10, limb: 9, good: 40, weak: 0.8, rays: 1, spread: 0, far: 70, kick: 1.9, kickup: 1, settle: 0.8, loose: 0.17, run: 0.03, big: true },
   smg: { clip: 30, spare: 90, box: 60, gap: 0.075, reload: 1.4, head: 4, body: 2.5, limb: 2, good: 12, weak: 0.5, rays: 1, spread: 0, far: 40, kick: 0.28, kickup: 0.3, settle: 0.5, loose: 0.17, run: 0.04, auto: true },

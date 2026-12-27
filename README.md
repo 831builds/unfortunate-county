@@ -40,7 +40,7 @@ Levels 2 to 8 have 14 to 20 open buildings each, and at least six of those have 
 
 It starts at the south end of the street and drives very slowly to the north end. A trip takes about nine minutes.
 
-1. Somebody shouts for help from a house. You hear which side it comes from, a speech bubble points there, and a yellow dot shows on the compass. The bus stops at that house.
+1. Somebody shouts for help from a house, about every 17 seconds. You hear which side it comes from. A yellow bubble with their name and how far it is points there the whole time, and a yellow dot shows on the compass. The bus stops at that house.
 2. Go in and find them. They need 30 seconds to pack, and only while somebody is in the house with them.
 3. That's when the horde comes. It goes for the players in the house, not for the bus. Shut the door, board what you can, shoot through the gaps.
 4. Walk them to the side door of the bus. It opens on the side that faces the house and shuts behind them. They follow whoever is closest, and run the last stretch on their own.
@@ -167,6 +167,7 @@ Picked while building, easy to change:
 | Grenade | button, then tap the spot | G, then click |
 | Reload | tap the ammo counter | R |
 | Weapons | hold the weapon button, slide, let go. Tap for the last one | 1 to 4, Q |
+| Drop a gun | while the wheel is open, the red button on the left | X |
 | Board up, get in, trade | tap the icon | E |
 | Drive | the walking thumb: push where you want to go | WASD |
 | Talk | hold the microphone | hold T |
@@ -185,6 +186,22 @@ No legs means it crawls, no arms means it can only bite.
 Without any of that you only recover to 40 health on the street. In the yard you recover all the way.
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
+
+### Guns on the ground
+
+Hold the weapon button and a red Drop button shows on the left side of the screen. Tap it with the other thumb, or slide onto it and let go: the gun you have marked, or the one in your hand, goes on the ground. It keeps the ammo that was in it, it blinks so you can find it, and it's the same gun for everybody. You can drop your last gun, because you always keep something to swing. You don't pick it up again until you've walked a few steps away. Somebody you came to save takes one that lies next to them. When they get on the bus, they leave it on the ground beside the door with one more clip than it had. If they die, it lies where they fell. Twelve can lie around at once; after that the oldest one goes.
+
+### Rooms that are shut
+
+A third of the empty rooms in the houses with a hall are nailed shut, other ones each time a level starts. Only rooms with one way in and nothing in them: no loot, nobody shouting, nothing somebody asks for, no stairs. Everybody in a game sees the same ones, because they come from the same number as the loot (`js/seals.js`). The boards say NOTHING IN HERE. That is true.
+
+### The last ones
+
+When four or fewer are left and no more are coming, all of them show on the compass, at the rim if they're far. In the practice yard, where the next wave waits for them, they also run to you.
+
+### Alone
+
+If you play alone and the app goes into the background, everything waits. You come back to the pause screen.
 
 ### Sprinting
 
@@ -240,6 +257,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
+| `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
 | `js/dog.js` | the shape and the movements of a dog |
 | `js/sorts.js` | the special zombies in numbers, and who comes to which stop |
@@ -270,6 +289,10 @@ The database is shared with another game by the same maker. This game only uses 
 **Measured on a real phone so far:** 60 frames a second on one recent Android phone (December 26, 2026). Older phones and iPhones haven't been measured.
 
 **Speed:** the street is cut into parts of 40 meters. Only the parts in front of you are drawn, small things like railings only up close, and shots, feet and zombies only look at the boxes near them. The shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 75 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
+
+### Voices
+
+All of it is made while you play, in `js/voices.js`: a buzz, some noise, and two or three narrow bands, like a throat and a mouth. Zombies have 18 kinds of noise, picked by what they are, how far away they are and what they're doing, and each one keeps its own pitch. The people you save have 19 lines each in both languages, in `SOULS` in `js/words.js`. Every line has a key, like `en/marge.cry.0`. The made-up voice follows the letters of the line. A recording put in `RECORDED` under that key would play instead.
 
 ## Running and testing
 
@@ -302,6 +325,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
+| `tests/asks.mjs` | what people asked for after playing: the last zombies, rooms that are shut |
 | `tests/odd.mjs`, `tests/next.mjs` | moments that broke something once, and four phones going to the next level while somebody quits |
 | `tests/monkey.mjs` | four players who press anything they can: no crash, nobody in a wall, four phones that agree |
 | `tests/look.mjs`, `tests/play.mjs` | pictures of the game to look at |
