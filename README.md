@@ -14,6 +14,8 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 Version 1 is a small test yard: one house you can walk through, one shed, three guns, grenades, and zombies that arrive in waves. It exists to find out whether the controls, aiming, joining and voice feel right on real phones. It is not the open world yet.
 
+The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
+
 ## Decisions
 
 Made by the owner:
@@ -39,6 +41,7 @@ Picked while building, easy to change:
 - **Reloading:** by itself when empty, or tap the ammo counter.
 - **Going down:** a friend who stands next to you for about three seconds gets you up. When everybody is down, the round starts again.
 - **A finger is wider than an arm,** so a tap that just misses still counts as the nearest part.
+- **Waiting for friends:** nothing attacks until the person who opened the room leaves the invite menu.
 - **Name:** Unfortunate County is a placeholder.
 - **Tone:** dry and deadpan.
 
@@ -96,7 +99,7 @@ The database is shared with another game by the same maker. This game only uses 
 
 ## Running and testing
 
-Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, and `?bot=1` lets the computer play.
+Any static web server works, for example `python3 -m http.server`. Adding `?stats=1` shows connection details, `?bot=1` lets the computer play, and `?blind=1` runs everything but the picture, for a test browser with no 3D. `four.html?n=5` adds a fifth player who should be turned away. `lines.html` shows whether a browser can open direct lines at all.
 
 | Test | What it checks |
 |---|---|
@@ -111,6 +114,7 @@ The network tests need the Firebase database and sign-in emulators on ports 9000
 
 ## Not tested yet
 
+- The picture in a real browser on a real graphics chip. It has only been drawn by the picture tests.
 - Real phones: how the thumbs feel, heat, battery, frame rate, sound by ear.
 - Voice between real microphones.
 - Direct connections between different mobile networks.
