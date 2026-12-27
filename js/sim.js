@@ -22,7 +22,7 @@ export const REST = 0, FIGHT = 1, OVER = 2;       // what the round is doing
 export const WALK = 0, BITE = 1, DEAD = 2, CALL = 3;        // what a zombie is doing
 export const SEATS = ['a', 'b', 'c', 'd'], LOSTAT = 62; // left this far behind, a zombie takes a shortcut: it turns up at a gap closer to you
 export const LEGS = LOST[4] | LOST[5], ARMS = LOST[2] | LOST[3];
-export const traits = (id, kind = 0) => { const s = Math.sin(id * 127.1) * 43758.5453, seed = s - Math.floor(s); return { seed, size: (0.95 + (seed * 7 % 1) * 0.13) * spec(kind).size }; }; // the same on every phone, so it never has to be sent
+export const traits = (id, kind = 0) => { const s = Math.sin(id * 127.1) * 43758.5453, seed = s - Math.floor(s); const own = kind < PLAIN || party(kind), b = seed * 23.3 % 1; return { seed, size: (own ? 0.92 + (seed * 7 % 1) * 0.18 : 0.95 + (seed * 7 % 1) * 0.13) * spec(kind).size, build: own ? b < 0.2 ? 0.7 + b * 3 : b < 0.45 ? -0.55 : (b - 0.45) * 0.5 - 0.1 : undefined }; }; // the same on every phone, so it never has to be sent
 
 // What a hit does. Used by the host for real, and by the one who fired to show it right away. `hurt` comes from the table in guns.js.
 // The head and each arm and leg take their own damage (z.d). The visible marks are bits in z.hurt, and BIG means the last blow was a big one.

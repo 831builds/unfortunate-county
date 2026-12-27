@@ -133,6 +133,9 @@ function finish(out, z, y, rx, ry, rz, dx, dz, R = REST) {
   return out;
 }
 
+// Heavy ones and thin ones: every part gets wider around its own bone, the belly most of all. build: 0 is the usual, up to 1.3 for heavy, below 0 for thin
+const WIDER = [[B.hips, 0.24, 0.42], [B.chest, 0.17, 0.36], [B.head, 0.05, 0.05], [B.uaL, 0.16, 0.16], [B.uaR, 0.16, 0.16], [B.faL, 0.1, 0.1], [B.faR, 0.1, 0.1], [B.thL, 0.2, 0.2], [B.thR, 0.2, 0.2], [B.shL, 0.12, 0.12], [B.shR, 0.12, 0.12]];
+function widen(out, k) { for (const [b, x, z] of WIDER) { const o = b * 12, a = 1 + x * k, c = 1 + z * k; for (let r = 0; r < 12; r += 4) { out[o + r] *= a; out[o + r + 2] *= c; } } }
 export function poseZombie(out, z, time) {
   if (z.kind === GULL) { A.fill(0); const [y, rx, rz, dz] = poseGull(put, z, time); return finish(out, z, y, rx, 0, rz, 0, dz, GULLR); }
   if (four(z.kind)) { A.fill(0); const [y, rx, rz, dz] = poseDog(put, mix, z, time); return finish(out, z, y, rx, 0, rz, 0, dz, DOGR); }
@@ -147,7 +150,10 @@ export function poseZombie(out, z, time) {
   const style = (S * 7.3) % 1, reach = 0.35 + w * 0.65, up = 1.32 + 0.1 * br, both = style < 0.55, one = !both && style < 0.85;
   put(B.uaL, (both || one && side < 0 ? up * reach + 0.1 * sin(p + 1) : -0.3 * s1 * w + 0.12), 0, -0.06 - 0.05 * br); put(B.faL, both || one && side < 0 ? 0.3 + 0.18 * sin(time * 2.1 + S * 9) : 0.25 + 0.15 * w);
   put(B.uaR, (both || one && side > 0 ? (up - 0.14) * reach + 0.1 * sin(p + 2.4) : 0.3 * s1 * w + 0.1), 0, 0.06 + 0.05 * br); put(B.faR, both || one && side > 0 ? 0.36 + 0.18 * sin(time * 1.8 + S * 5) : 0.22 + 0.15 * w);
-  let y = 0.945 - 0.03 * w - 0.05 * run + 0.022 * abs(c1) * w - 0.012 * (1 - w) * (br + 1), rx = lean * 0.5, ry = -0.1 * s1 * w, rz = 0.06 * s1 * w * side, dx = 0.035 * s1 * w, dz = 0;
+  let bent = 0; if (z.build !== undefined) { // everybody died in their own way
+    const q = (S * 13.7) % 1, tw = max(0, sin(time * 0.7 + S * 50) - 0.55) * 2; if (q < 0.13) add(B.head, 0.12, 0, side * 0.62); /* the neck didn't make it */ else if (q < 0.27) { add(B.chest, -0.3); add(B.head, 0.38); bent = 0.04; } else if (q < 0.4) { add(B.head, sin(time * 31) * 0.1 * tw, sin(time * 23) * 0.22 * tw, 0); add(B.chest, 0, sin(time * 27) * 0.06 * tw); } else if (q < 0.5) { mix(B.uaL, 0.8, 0.1, 0, -0.1); mix(B.uaR, 0.8, 0.1, 0, 0.1); add(B.head, -0.35); add(B.chest, 0.08); } /* half asleep */ else if (q < 0.6) { add(B.chest, 0, 0.35 * side); add(B.head, 0, -0.3 * side); } /* sideways */
+  }
+  let y = 0.945 - bent - 0.03 * w - 0.05 * run + 0.022 * abs(c1) * w - 0.012 * (1 - w) * (br + 1), rx = lean * 0.5, ry = -0.1 * s1 * w, rz = 0.06 * s1 * w * side, dx = 0.035 * s1 * w, dz = 0;
   if (z.at >= 0) { // the lunge: arms up and back, then down with everything behind them
     const t = z.at, wind = smooth(t / 0.28) * (1 - smooth((t - 0.28) / 0.14)), hit = smooth((t - 0.26) / 0.14) * (1 - smooth((t - 0.55) / 0.4)), k = clamp(wind + hit, 0, 1);
     mix(B.uaL, k, wind * 2.5 + hit * 1.15, 0, 0.12 * hit); mix(B.uaR, k, wind * 2.35 + hit * 1.05, 0, -0.12 * hit); mix(B.faL, k, 0.75 * wind + 0.28 * hit); mix(B.faR, k, 0.8 * wind + 0.3 * hit);
@@ -169,7 +175,7 @@ export function poseZombie(out, z, time) {
     else if (way === 2 || (way === 1 && f)) { y = lerp(y, 0.13, k) + bounce; rx = lerp(rx, -1.5, k); dz = lerp(dz, -0.35, k); mix(B.chest, limp, 0.05, 0.1, 0.05); mix(B.head, limp, 0.1, 0.9 * side, 0.1); mix(B.uaL, limp, 1.9 + S, 0, -0.5); mix(B.uaR, limp, 0.4, 0, 0.6); mix(B.faL, limp, 0.7); mix(B.faR, limp, 0.3); add(B.thL, 0.9 * buckle); add(B.shL, -1.4 * buckle); add(B.thR, 0.7 * buckle); add(B.shR, -1.3 * buckle); mix(B.thL, k, 0.05, 0, -0.18); mix(B.thR, k, 0.25, 0, 0.12); mix(B.shR, k, -0.5); mix(B.shL, k, -0.05); }
     else { y = lerp(y, 0.13, k) + bounce; rx = lerp(rx, 1.5, k); dz = lerp(dz, 0.45, k); mix(B.chest, limp, 0.06, 0, 0.06 * side); mix(B.head, limp, k > 0.95 ? 0.02 : -0.5, 0.7 * side, 0.1); mix(B.uaL, limp, 0.5 + 0.9 * buckle, 0, -1.15 - 0.2 * S); mix(B.uaR, limp, 0.2 + 1.1 * buckle, 0, 1.0); mix(B.faL, limp, 0.5); mix(B.faR, limp, 0.8); add(B.thL, 0.7 * buckle); add(B.shL, -0.9 * buckle); mix(B.thL, k, 0.35, 0, -0.2); mix(B.shL, k, -0.75); mix(B.thR, k, 0.02, 0, 0.25); mix(B.shR, k, -0.06); }
   }
-  finish(out, z, y, rx, ry, rz, dx, dz); return out;
+  finish(out, z, y, rx, ry, rz, dx, dz); if (z.build) widen(out, z.build); return out;
 }
 
 // Players. pitch: where they look · aim: 0 to 1 while they shoot · down: 0 to 1 · long: a gun for two hands
@@ -231,8 +237,8 @@ export function hitBody(bones, lost, o, d, most, fat = 0.012, kind = 0) {
   if (kind === GULL) fat = 0.34; /* a small thing in the air, and a thumb */ const H = four(kind) ? DOGH : kind === GULL ? GULLH : HULL, bulk = spec(kind).bulk;
   let best = null, m = most; const cx = bones[3] - o[0], cy = bones[7] - o[1], cz = bones[11] - o[2], al = max(0, cx * d[0] + cy * d[1] + cz * d[2]), ax = cx - d[0] * al, ay = cy - d[1] * al, az = cz - d[2] * al; if (ax * ax + ay * ay + az * az > (bulk > 1 ? 3.6 : 1.9)) return null; // nowhere near
   for (let b = 0; b < BONES; b++) {
-    if (lost & LOST[PART_OF[b]]) continue; const q = b * 12, h = H[b], K = PART_OF[b] ? bulk : 1, s2 = bones[q] ** 2 + bones[q + 4] ** 2 + bones[q + 8] ** 2, x = o[0] - bones[q + 3], y = o[1] - bones[q + 7], z = o[2] - bones[q + 11]; let a = 0, e = m, ok = true;
-    for (let i = 0; i < 3 && ok; i++) { const R0 = bones[q + i], R1 = bones[q + 4 + i], R2 = bones[q + 8 + i], p = (x * R0 + y * R1 + z * R2) / s2, v = (d[0] * R0 + d[1] * R1 + d[2] * R2) / s2, inv = 1 / (v || 1e-12); const g = i === 1 ? 1 : K; let t0 = (h[i] * g - fat - p) * inv, t1 = (h[i + 3] * g + fat - p) * inv; if (t0 > t1) { const t = t0; t0 = t1; t1 = t; } if (t0 > a) a = t0; if (t1 < e) e = t1; if (a > e) ok = false; }
+    if (lost & LOST[PART_OF[b]]) continue; const q = b * 12, h = H[b], K = PART_OF[b] ? bulk : 1, x = o[0] - bones[q + 3], y = o[1] - bones[q + 7], z = o[2] - bones[q + 11]; let a = 0, e = m, ok = true;
+    for (let i = 0; i < 3 && ok; i++) { const R0 = bones[q + i], R1 = bones[q + 4 + i], R2 = bones[q + 8 + i], s2 = R0 * R0 + R1 * R1 + R2 * R2, p = (x * R0 + y * R1 + z * R2) / s2, v = (d[0] * R0 + d[1] * R1 + d[2] * R2) / s2, inv = 1 / (v || 1e-12); const g = i === 1 ? 1 : K; let t0 = (h[i] * g - fat - p) * inv, t1 = (h[i + 3] * g + fat - p) * inv; if (t0 > t1) { const t = t0; t0 = t1; t1 = t; } if (t0 > a) a = t0; if (t1 < e) e = t1; if (a > e) ok = false; }
     if (ok && a < m) { m = a; best = { t: a, bone: b, part: PART_OF[b] }; }
   }
   return best;

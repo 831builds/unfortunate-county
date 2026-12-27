@@ -235,6 +235,8 @@ In the practice yard the shotgun is on the kitchen table, the rifle is in the sh
 
 The ordinary zombies come in 38 outfits: thirteen you meet anywhere, three that belong to each level (a marching band by the stadium, brides in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
 
+They also come in builds: heavy, thin and everything between, tall and short. And everybody died in their own way, so some walk with a broken neck, some hunched over, some twitching, some half asleep and some sideways. Aiming follows the shape: a heavy one is easier to hit in the belly.
+
 Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
 To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
@@ -420,6 +422,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Rooms* have skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.
 - *Sun through the leaves*: trees let some light through in the shadow map, in a pattern that stays put when the map moves along with you.
 - *Cars* are one smooth skin over a row of cross sections, as a sedan or a hatchback, so light runs along them. The yellow cap still marks the tank.
 - *Houses* have gutters, a meter, and curtains or blinds behind closed windows. In some lit ones, somebody is standing there. Leaves lie under the trees, and the road has patches, oil and manholes.

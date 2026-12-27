@@ -87,7 +87,7 @@ export function house(W, x, z, q, o) {
   if (o.door && !o.plan) doorOn(S, w, d, o.door[0], o.door[1], o.doorPaint, trim);
   if (o.porch) porch(S, D2, o.porch, trim, roof, paint, !!o.plan); if (o.plan?.up && o.porch) { const { u = 0, w: pw = 4, deep = 2 } = o.porch; porchRoof(S, u - pw / 2 - 0.25, u + pw / 2 + 0.25, D2, D2 + deep + 0.25, 2.8, 2.42); }
   trimmings(S, w, d, H, o); if (o.sign) S.sign(...o.sign.slice(0, 3), D2 + 0.03, ...o.sign.slice(3)); if (o.after) o.after(S, D2);
-  if (o.chimney) { const [cx, cz] = o.chimney, top = H + (o.rise ?? 2) + 0.7; S.block(cx - 0.4, H - 0.3, cz - 0.3, cx + 0.4, top, cz + 0.3, hex(0x8a4636), M.plaster); S.g.box(cx - 0.47, top, cz - 0.37, cx + 0.47, top + 0.12, cz + 0.37, hex(0x5a332a)); }
+  if (o.chimney) { const [cx, cz] = o.chimney, top = H + (o.rise ?? 2) + 0.7; S.block(cx - 0.4, H - 0.08, cz - 0.3, cx + 0.4, top, cz + 0.3, hex(0x8a4636), M.plaster); S.g.box(cx - 0.47, top, cz - 0.37, cx + 0.47, top + 0.12, cz + 0.37, hex(0x5a332a)); }
   return S;
 }
 // A ground floor with rooms in it, and whatever is above that stays closed

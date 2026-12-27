@@ -1,7 +1,7 @@
 // A house with two real floors: a hall with a flight of stairs, rooms on both sides of it, the same again upstairs, and a window you can climb out of onto the porch roof.
 // Measures are the house's own: x to the right when you face it, z towards the street.
 import { Geo, M, hex, shade } from './geo.js';
-import { holed, gap, pane, Inside, TALL, THICK, nook } from './rooms.js';
+import { holed, gap, pane, Inside, TALL, THICK, nook, papered } from './rooms.js';
 
 export const UP = 2.85, ROOM = 2.65, TOP = 2.46, WIDE = 1.3, RUN = 3.5; // where the floor upstairs is, how high the walls on it are, where the ceiling hangs (just under the roof), how wide and long the stairs are
 // The same building, one floor up. Boxes above a floor find out by themselves that they only matter upstairs (buildLevel in level.js)
@@ -37,7 +37,7 @@ function wing(I, S, { rooms, cut }, wall, out, B, blocked, high, trim, pl, pl2, 
 }
 // o: like house() in kit.js. o.plan: { hall: [from, to], side: -1 stairs on the left of the hall or 1 on the right, l, r: the wings downstairs, ul, ur: upstairs, out: where the window over the porch is, back, wall, wall2, floor }
 export function twoFloors(S, o, trim) {
-  const { w, d, plan: p } = o, a = w / 2, b = d / 2, T = THICK, h = T / 2, A = a - T, B = b - T, [h0, h1] = p.hall, g = S.g, W = S.W, pl = [hex(p.wall || 0xb9a583), M.plaster], pl2 = [hex(p.wall2 || p.wall || 0x9fa898), M.plaster], sid = [o.paint, o.skin ?? M.siding], wood = hex(p.floor || 0x7b5535), white = hex(0xb8b09c), left = p.side < 0;
+  const { w, d, plan: p } = o, a = w / 2, b = d / 2, T = THICK, h = T / 2, A = a - T, B = b - T, [h0, h1] = p.hall, g = S.g, W = S.W, pl = papered(p.wall || 0xb9a583, w + d + S.x), pl2 = papered(p.wall2 || p.wall || 0x9fa898, w + d + S.x), sid = [o.paint, o.skin ?? M.siding], wood = hex(p.floor || 0x7b5535), white = hex(0xb8b09c), left = p.side < 0;
   const s0 = left ? h0 + 0.06 : h1 - 0.06 - WIDE, s1 = s0 + WIDE, f0 = B - 1.9, f1 = f0 - RUN, open = left ? s1 : s0, block = [f1, f0]; // the stairs start at f0, near the front door, and end at f1
   const I = new Inside(S, W.R, p.lit !== false); wing(I, S, p.l, h0, -A, B, left ? block : null, TALL - 0.01, trim, pl, pl2, 0, p.back); wing(I, S, p.r, h1, A, B, left ? null : block, TALL - 0.01, trim, pl2, pl, 0, p.back); I.lamp((left ? s1 + h1 : h0 + s0) / 2, 0.6, [0.6, 0.45, 0.28], 5.5);
   // the stairs: solid all the way down, a rail on the open side
