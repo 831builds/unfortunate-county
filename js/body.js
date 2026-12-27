@@ -2,6 +2,7 @@
 // The same bones are used to draw a zombie and to decide what a tap hit, so what you touch is what you hit.
 import { Geo, M, WIDE, hex, shade } from './geo.js';
 import { dogMesh, poseDog, JOINT as DOGJ, HULL as DOGH } from './dog.js';
+import { OUTFITS, wear, mark, dull, TOP, LEGS, HAIR, ACC, SKIN as SKINC, SHOE, TWO } from './outfits.js';
 import { spec, DOG, BRUTE, GULL, four } from './sorts.js';
 import { deerMesh, coonMesh, gullMesh, poseGull, JOINT as GULLJ, HULL as GULLH } from './wild.js';
 import { LOOK, isBoss, poseBoss } from './bosses.js';
@@ -20,18 +21,18 @@ export const HULL = [[-0.18, -0.14, -0.13, 0.18, 0.2, 0.13], [-0.2, 0.02, -0.13,
 
 // --- what they wear ---
 export const KINDS = [
-  { name: 'bathrobe', skin: 0x8f9a78, top: 0x8fa8b8, legs: 0x8f9a78, shoe: 0x9a7a8a, hair: 0x4a4038, robe: 1 },
-  { name: 'road crew', skin: 0x93a07c, top: 0xd8762a, legs: 0x3a4456, shoe: 0x4a3526, hair: 0x2c2622, vest: 1, hat: 0xe0b83a },
-  { name: 'office', skin: 0xa0a58a, top: 0xc8ccc8, legs: 0x34363c, shoe: 0x1c1a1a, hair: 0x6a5a40, tie: 0x8a2a30 },
-  { name: 'jogger', skin: 0x8a9a80, top: 0xa8406a, legs: 0x8a9a80, shoe: 0xd0d4d8, hair: 0x8a6a3a, shorts: 0x2a2c3a, band: 0xd8d070, bare: 1 },
-  { name: 'fry cook', skin: 0x9aa384, top: 0xb03a30, legs: 0x4a4640, shoe: 0x201e1e, hair: 0x3a2a20, apron: 0xd0c8b4, visor: 0xb03a30 },
+  { name: 'bathrobe', skin: SKINC, top: TOP, legs: SKINC, shoe: SHOE, hair: HAIR, robe: 1 },
+  { name: 'road crew', skin: SKINC, top: TOP, legs: LEGS, shoe: SHOE, hair: HAIR, vest: 1, hat: ACC },
+  { name: 'office', skin: SKINC, top: TOP, legs: LEGS, shoe: SHOE, hair: HAIR, tie: ACC },
+  { name: 'jogger', skin: SKINC, top: TOP, legs: SKINC, shoe: SHOE, hair: HAIR, shorts: LEGS, band: ACC, bare: 1 },
+  { name: 'fry cook', skin: SKINC, top: TOP, legs: LEGS, shoe: SHOE, hair: HAIR, apron: TWO, visor: ACC },
   // the special ones, in the order of sorts.js
-  { name: 'toga', skin: 0x98a884, top: 0xe4dccb, legs: 0x98a884, shoe: 0x7a5a3a, hair: 0x5a4028, robe: 1, toga: 0xc8a23a, bare: 1, cone: [0x3a9ad0, 0xe8d04a], cup: 1 },
-  { name: 'party hat', skin: 0xa39c88, top: 0xe8e0d4, legs: 0xa39c88, shoe: 0x6a4a34, hair: 0x2c241e, robe: 1, toga: 0x8a3ab0, bare: 1, cone: [0xe0508a, 0x50d090], cup: 1 },
-  { name: 'brute', skin: 0x8c9878, top: 0x6a6258, legs: 0x36404e, shoe: 0x2a2420, hair: 0x2c2824, bare: 1, bulk: 1 },
-  { name: 'screamer', skin: 0xb6bcaa, top: 0xc6c4d4, legs: 0xb6bcaa, shoe: 0xb6bcaa, hair: 0x15131a, robe: 1, gown: 1, long: 1, gape: 1 },
-  { name: 'mail carrier', skin: 0x97a283, top: 0x6f8fb4, legs: 0x97a283, shoe: 0x1c1a1a, hair: 0x4a4038, shorts: 0x2a3650, bare: 1, cap: 0x2a3650, bag: 0x2e4468 },
-  { name: 'dog' }, ...LOOK, { name: 'deer' }, { name: 'raccoon' }, { name: 'gull' },
+  { name: 'toga', skin: SKINC, top: TOP, legs: SKINC, shoe: SHOE, hair: HAIR, robe: 1, toga: ACC, bare: 1, cone: [TWO, 0xe8d04a], cup: 1 },
+  { name: 'party hat', skin: SKINC, top: TOP, legs: SKINC, shoe: SHOE, hair: HAIR, robe: 1, toga: ACC, bare: 1, cone: [TWO, 0x50d090], cup: 1 },
+  { name: 'brute', skin: SKINC, top: TOP, legs: LEGS, shoe: SHOE, hair: HAIR, bare: 1, bulk: 1 },
+  { name: 'screamer', skin: SKINC, top: TOP, legs: SKINC, shoe: SHOE, hair: HAIR, robe: 1, gown: 1, long: 1, gape: 1 },
+  { name: 'mail carrier', skin: SKINC, top: TOP, legs: SKINC, shoe: 0x1c1a1a, hair: HAIR, shorts: LEGS, bare: 1, cap: LEGS, bag: 0x2e4468 },
+  { name: 'dog' }, ...LOOK, { name: 'deer' }, { name: 'raccoon' }, { name: 'gull' }, ...OUTFITS, // from here on: what the ordinary ones wear. See outfits.js
 ];
 export const CREW = [ // the living
   { name: 'amber', skin: 0xc58c68, top: 0xc98a2c, legs: 0x3a4250, shoe: 0x4a3526, hair: 0x3a281c, pack: 0x5a4a30, alive: 1 },
@@ -41,9 +42,14 @@ export const CREW = [ // the living
 ];
 export const TINT = ['#f0b040', '#46c8bc', '#f07a6a', '#a88af0'];
 
+// What got them: a rib or three on show, or a bandage that didn't help. Not on everybody
+function scars(g, k, wrap, gore, R) {
+  const r = R(), bone = hex(0xb8ac8c), s = R() < 0.5 ? 0.6 : 0.84; if (r < 0.4) { wrap(1.1, 1.27, s, s + 0.085, () => shade(gore, 0.6 + R() * 0.7), { grow: 0.02, m: M.gore }); for (let i = 0; i < 3; i++) wrap(1.125 + i * 0.045, 1.143 + i * 0.045, s + 0.01, s + 0.078, bone, { grow: 0.026, m: M.metal }); }
+  else if (r < 0.62) { const w = hex(0x8a8474); for (let i = 0; i < 3; i++) g.loft([{ y: 1.0 + i * 0.045, x: -(0.205 + (0.41 - i * 0.045) * 0.1), rx: 0.05, c: w, a: 4 }, { y: 1.04 + i * 0.045, x: -(0.205 + (0.37 - i * 0.045) * 0.1), rx: 0.052, c: shade(w, 0.8), a: 4 }], 8, M.cloth); }
+}
 export function bodyMesh(k, seed = 1) {
   if (k.name === 'dog') return dogMesh(); if (k.name === 'deer') return deerMesh(); if (k.name === 'raccoon') return coonMesh(); if (k.name === 'gull') return gullMesh();
-  const g = new Geo(); g.caps = true; const R = seeded(seed * 7919 + 13), dead = !k.alive, c = h => { const q = hex(h); if (!dead) return shade(q, 0.8); const l = q[0] * 0.3 + q[1] * 0.55 + q[2] * 0.15; return q.map(v => (v * 0.68 + l * 0.32) * 0.74); }, skin = c(k.skin), top = c(k.top), legs = c(k.legs), hair = c(k.hair), gore = hex(0x3e0f0c);
+  const g = new Geo(); g.caps = true; const R = seeded(seed * 7919 + 13), dead = !k.alive, c = h => h < 0 ? mark(-h) : dead ? dull(hex(h)) : shade(hex(h), 0.8), skin = c(k.skin), top = c(k.top), legs = c(k.legs), hair = c(k.hair), gore = hex(0x3e0f0c);
   const dirty = q => dead ? () => shade(q, 0.86 + R() * 0.16) : () => shade(q, 0.92 + R() * 0.12); // old clothes are patchy
   const blot = (q, much = 0.14) => dead ? () => R() < much * 0.4 ? shade(gore, 0.9 + R() * 0.6) : shade(q, 0.84 + R() * 0.18) : dirty(q);
   const hs = () => dead ? shade(skin, 0.86 + R() * 0.18) : skin;
@@ -74,7 +80,7 @@ export function bodyMesh(k, seed = 1) {
   for (const s of [-1, 1]) { if (dead) g.ball(s * 0.033, 1.645, -0.078, 0.023, 0.02, 0.016, hex(0x2c2420), M.skin, 7, 4); g.ball(s * 0.033, 1.645, -0.086, 0.0135, 0.012, 0.012, eye, dead ? M.glow : 0, 7, 4); g.ball(s * 0.033, 1.644, -0.097, 0.0055, 0.0065, 0.004, dead ? hex(0x8a2a1a) : hex(0x2a1c14), 0, 6, 4); g.box(s * 0.033 - 0.022, 1.664, -0.099, s * 0.033 + 0.022, 1.674, -0.08, dead ? shade(skin, 0.5) : hair, M.skin); g.ball(s * 0.081, 1.635, 0.005, 0.012, 0.026, 0.018, shade(skin, 0.85), M.skin, 6, 4); }
   g.loft([hr(1.605, 0.018, 0.016, -0.09), hr(1.615, 0.017, 0.022, -0.092), hr(1.65, 0.009, 0.012, -0.09), hr(1.668, 0.002, 0.002, -0.088)], 7, M.skin); // nose
   if (k.gape) g.ball(0, 1.548, -0.078, 0.036, 0.05, 0.03, hex(0x140404), M.cloth, 9, 6); if (dead) { g.ball(0.002, 1.562, -0.086, 0.032, 0.021, 0.018, hex(0x240808), M.cloth, 9, 5); for (const x of [-0.018, -0.006, 0.007, 0.018]) { g.box(x - 0.0045, 1.569, -0.106, x + 0.0045, 1.58, -0.092, hex(0xa89c68), 0); if (x !== -0.006) g.box(x - 0.004, 1.547, -0.103, x + 0.004, 1.555, -0.091, hex(0x8c8258), 0); } g.ball(0.048, 1.7, -0.072, 0.022, 0.018, 0.012, shade(gore, 1.4), M.cloth, 7, 4); } else g.box(-0.02, 1.566, -0.1, 0.02, 1.572, -0.09, shade(skin, 0.55), M.skin);
-  const hh = () => shade(hair, 0.7 + R() * 0.5); const under = [hr(1.6, 0.076, 0.05, 0.05, hh), hr(1.64, 0.084, 0.064, 0.045, hh), hr(1.69, 0.087, 0.088, 0.02, hh)]; if (k.cap || k.visor || k.hat) g.loft([...under.slice(0, 2), hr(1.7, 0.08, 0.08, 0.016, hh)], 14, M.leaf); else g.loft([...under, hr(1.735, 0.085, 0.099, 0.009, hh), hr(1.775, 0.062, 0.078, 0.01, hh), hr(1.8, 0.03, 0.04, 0.01, hh), hr(1.806, 0.002, 0.002, 0.01, hh)], 14, M.leaf);
+  const hh = () => shade(hair, 0.7 + R() * 0.5); const under = [hr(1.6, 0.076, 0.05, 0.05, hh), hr(1.64, 0.084, 0.064, 0.045, hh), hr(1.69, 0.087, 0.088, 0.02, hh)]; const lid = k.sunhat || k.tall || k.shako || k.beanie || k.nightcap || k.santa || k.sailor || k.wester || k.helmet || k.hoodie || k.mohawk || k.afro; if (k.bald || k.mohawk || k.afro) g.loft([hr(1.6, 0.074, 0.05, 0.05, hh), hr(1.63, 0.081, 0.06, 0.047, hh), hr(1.66, 0.078, 0.056, 0.046, hh)], 14, M.leaf); else if (k.cap || k.visor || k.hat || lid) g.loft([...under.slice(0, 2), hr(1.7, 0.08, 0.08, 0.016, hh)], 14, M.leaf); else g.loft([...under, hr(1.735, 0.085, 0.099, 0.009, hh), hr(1.775, 0.062, 0.078, 0.01, hh), hr(1.8, 0.03, 0.04, 0.01, hh), hr(1.806, 0.002, 0.002, 0.01, hh)], 14, M.leaf);
   if (k.long) { const f = (y, x, z, rx, rz, w = 0) => ({ y, x, z, rx, rz, c: hh, a: B.head, b: B.chest, w }); g.loft([f(1.16, 0, 0.15, 0.09, 0.02, 1), f(1.3, 0, 0.15, 0.12, 0.035, 0.9), f(1.45, 0, 0.12, 0.115, 0.045, 0.5), f(1.6, 0, 0.075, 0.1, 0.05), f(1.72, 0, 0.05, 0.092, 0.06)], 10, M.leaf); for (const s of [-1, 1]) g.loft([f(1.22, s * 0.1, -0.1, 0.018, 0.022, 0.9), f(1.4, s * 0.1, -0.075, 0.026, 0.034, 0.5), f(1.6, s * 0.082, -0.045, 0.026, 0.05), f(1.74, s * 0.05, -0.045, 0.03, 0.05)], 7, M.leaf); }
   if (k.cone) { const [p, q] = k.cone.map(c), n = 6, up = i => { const t = i / n, d = 0.075 * (1 - t) + 0.004; return { y: 1.785 + t * 0.24, x: 0.02 + t * 0.05, z: 0.01 + t * 0.01, rx: d, rz: d, a: B.head }; }; for (let i = 0; i < n; i++) g.loft([{ ...up(i), c: i % 2 ? q : p }, { ...up(i + 1), c: i % 2 ? q : p }], 12, M.cloth); g.ball(0.072, 2.03, 0.02, 0.022, 0.022, 0.022, q, M.cloth, 7, 5); }
   if (k.hat) { const q = c(k.hat); g.loft([hr(1.695, 0.12, 0.14, -0.012, q), hr(1.705, 0.122, 0.142, -0.012, q), hr(1.712, 0.094, 0.112, 0.004, q), hr(1.76, 0.088, 0.106, 0.004, q), hr(1.805, 0.06, 0.075, 0.004, q), hr(1.82, 0.003, 0.003, 0.004, q)], 12, M.metal); g.box(-0.012, 1.74, -0.1, 0.012, 1.822, 0.1, shade(q, 0.85), M.metal, 0.4); }
@@ -82,7 +88,7 @@ export function bodyMesh(k, seed = 1) {
   const peak = k.cap || k.visor; if (peak) { const q = c(peak); g.loft([hr(1.688, 0.094, 0.115, 0.01, q), hr(1.72, 0.095, 0.115, 0.01, q), hr(1.77, 0.08, 0.097, 0.01, q), hr(1.805, 0.045, 0.055, 0.01, q), hr(1.816, 0.004, 0.004, 0.01, q)], 14, M.cloth); g.loft([{ y: 1.7, rx: 0.07, rz: 0.065, z: -0.12, c: q, a: B.head }, { y: 1.712, rx: 0.068, rz: 0.062, z: -0.118, c: q, a: B.head }], 9, M.cloth); }
   // arms and legs, one piece each, soft at the elbow and knee
   for (const s of [-1, 1]) {
-    const U = s < 0 ? B.uaL : B.uaR, F = U + 1, x = y => s * (0.205 + (1.41 - y) * 0.1), short = k.bare || k.apron, sl = blot(top, 0.1), sk = dead ? blot(skin, 0.1) : hs, cut = dead && R() < 0.5 ? 1.02 : 0.9, r = (y, q, w, col) => ({ y, x: x(y), rx: q, rz: q * 1.08, c: col, a: U, b: F, w });
+    const U = s < 0 ? B.uaL : B.uaR, F = U + 1, x = y => s * (0.205 + (1.41 - y) * 0.1), short = k.tank || (k.bare ?? !!k.apron), sk = dead ? blot(skin, 0.1) : hs, sl = k.tank ? sk : blot(top, 0.1), cut = dead && R() < 0.5 ? 1.02 : 0.9, r = (y, q, w, col) => ({ y, x: x(y), rx: q, rz: q * 1.08, c: col, a: U, b: F, w });
     const sleeve = short ? 1.24 : cut, top3 = (y, X, q, rz, tilt, w) => ({ y, x: s * X, rx: q, rz, tilt: s * tilt, c: sl, a: B.chest, b: U, w }), rr = [top3(1.385, 0.12, 0.052, 0.07, 1.5, 0), top3(1.396, 0.17, 0.06, 0.071, 1.15, 0.35), top3(1.382, 0.207, 0.062, 0.069, 0.6, 0.85), r(1.33, 0.057, 0, sl)]; rr[3].tilt = s * 0.12; if (short) rr.push(r(sleeve, 0.06, 0, sl), r(sleeve - 0.002, 0.044, 0, sk), r(1.17, 0.042, 0.2, sk), r(1.12, 0.042, 0.5, sk), r(1.07, 0.041, 0.85, sk)); else rr.push(r(1.24, 0.052, 0, sl), r(1.17, 0.05, 0.2, sl), r(1.12, 0.049, 0.5, sl), r(1.07, 0.048, 0.85, sl), r(sleeve, 0.044, 1, sl), r(sleeve - 0.002, 0.036, 1, sk)); rr.push(r(0.86, 0.029, 1, sk), r(0.83, 0.028, 1, sk), r(0.82, 0.004, 1, sk)); g.loft(rr, 9, M.cloth);
     g.bone = F; const hx = x(0.78); if (!dead) { g.ball(hx - s * 0.004, 0.775, -0.008, 0.032, 0.046, 0.042, sk, M.skin, 9, 6); g.ball(hx - s * 0.02, 0.775, -0.044, 0.014, 0.03, 0.014, sk, M.skin, 6, 4); } else { g.ball(hx, 0.79, -0.004, 0.024, 0.048, 0.038, sk, M.skin, 8, 5); for (let q = 0; q < 4; q++) { const z = -0.032 + q * 0.019, bend = dead ? -0.012 * (q % 2) : 0; g.loft([{ y: 0.695 + (q % 3) * 0.008, x: hx - s * 0.012 + bend, z: z * 0.9, rx: 0.004, c: dead ? hex(0x3a3424) : sk, a: F }, { y: 0.72, x: hx - s * 0.006, z, rx: 0.0085, c: sk, a: F }, { y: 0.765, x: hx, z, rx: 0.01, c: sk, a: F }], 5, M.skin); } g.loft([{ y: 0.735, x: hx - s * 0.018, z: -0.05, rx: 0.007, c: sk, a: F }, { y: 0.79, x: hx - s * 0.006, z: -0.034, rx: 0.012, c: sk, a: F }], 5, M.skin); }
     if (k.cup && s > 0) { const red = hex(0xb81e1a), X = hx - 0.045; g.loft([{ y: 0.69, x: X, z: -0.055, rx: 0.026, c: red, a: F }, { y: 0.79, x: X, z: -0.055, rx: 0.038, c: red, a: F }, { y: 0.8, x: X, z: -0.055, rx: 0.04, c: hex(0xd8d4cc), a: F }], 10, M.metal); g.ball(X, 0.797, -0.055, 0.034, 0.004, 0.034, hex(0x8a5a1a), M.cloth, 8, 3); }
@@ -91,6 +97,7 @@ export function bodyMesh(k, seed = 1) {
     g.bone = Sh; const sh = c(k.shoe), X = lx(0); g.loft([{ y: 0, x: X, z: -0.05, rx: 0.044, rz: 0.12, c: shade(sh, 0.4), a: Sh }, { y: 0.022, x: X, z: -0.05, rx: 0.046, rz: 0.124, c: shade(sh, 0.5), a: Sh }, { y: 0.024, x: X, z: -0.05, rx: 0.042, rz: 0.118, c: sh, a: Sh }, { y: 0.06, x: X, z: -0.03, rx: 0.041, rz: 0.09, c: sh, a: Sh }, { y: 0.1, x: X, z: 0.004, rx: 0.042, rz: 0.05, c: sh, a: Sh }, { y: 0.12, x: X, z: 0.006, rx: 0.036, rz: 0.044, c: sh, a: Sh }], 10, M.cloth);
   }
   if (k.bulk) { const v = g.v, arm = y => 0.205 + (1.41 - y) * 0.1; for (let i = 0; i < v.length; i += WIDE) { const a = v[i + 10], b = v[i + 11], w = v[i + 12], S = Math.sign(v[i]), y = v[i + 1]; if (a === B.head || b === B.head) { if (y > 1.5) { v[i] *= 0.95; v[i + 2] = v[i + 2] * 0.95 - 0.05; } else { v[i] *= 1.7; v[i + 2] *= 1.5; } } else if (a > 10) { v[i] *= 1.3; } else if (a >= B.uaL && a <= B.faR || b >= B.uaL && b <= B.faR && b !== a) { const c0 = arm(y), k1 = a === B.chest ? 1.35 + 0.3 * w : 1.75; v[i] = S * (c0 + 0.055 + (Math.abs(v[i]) - c0) * k1); v[i + 2] *= k1; } else if (a >= B.thL) { const c0 = 0.098 + (0.93 - y) * 0.012, k1 = y > 0.13 ? 1.5 : 1.25; v[i] = S * (c0 + 0.045 + (Math.abs(v[i]) - c0) * k1); v[i + 2] *= k1; } else { const belly = Math.exp(-(((y - 1.08) / 0.12) ** 2)); v[i] *= 1.5 + 0.08 * belly; v[i + 2] = v[i + 2] * (1.55 + 0.25 * belly) - 0.03 * belly; } } } // twice the width of anybody else
+  if (k.top < 0) wear(k, g, { wrap, c, blot, hr, hh, R }); if (dead && !k.bulk && k.top < 0) scars(g, k, wrap, gore, R); if (k.belly) { const v = g.v; for (let i = 0; i < v.length; i += WIDE) { const a = v[i + 10], y = v[i + 1]; if (a !== B.hips && a !== B.chest || y > 1.42 || y < 0.75 || Math.abs(v[i]) > 0.24 && a === B.chest) continue; const f = k.belly * Math.exp(-(((y - 1.06) / 0.15) ** 2)); v[i] *= 1 + 0.2 * f; v[i + 2] = v[i + 2] * (1 + 0.42 * f) - 0.035 * f; } }
   if (k.gear) k.gear(g);
   return g;
 }

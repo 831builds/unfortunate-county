@@ -20,7 +20,7 @@ export class Fx {
     this.marks.push({ p: s.p.map((v, i) => v + s.n[i] * (0.006 + this.marks.length % 5 * 0.0006)), u, w, r: red ? red * (0.7 + R() * 0.6) : r * big * (1.05 + R() * 0.35), c: red ? [0.13, 0.012, 0.01] : c, s: R(), k: red ? STAIN : HOLE, rig: s.rig }); if (s.own) { const n = s.own.n, U = side(n, Math.abs(n[1]) > 0.8 ? [1, 0, 0] : [0, 1, 0]); this.marks[this.marks.length - 1].own = { p: s.own.p.map((v, i) => v + n[i] * 0.007), u: U, w: side(n, U) }; } return s;
   }
   hurt(view, [tri, u, v]) { // a wound, on the skin of a zombie. It moves with the limb, also when that comes off
-    const g = bodyOf(view.kind), k = g.i[tri * 3]; if (k === undefined) return; const b = g.v[k * WIDE + 10], bone = b < 11 ? b : [B.chest, B.chest, B.chest, B.hips, B.hips][b - 11], part = PART_OF[bone]; while (this.wounds.length >= this.most * 0.8) this.wounds.shift(); this.wounds.push({ own: view, pal: view.pal, kind: view.kind, tri, u, v, part, r: [0.024, 0.036, 0.021, 0.021, 0.028, 0.028][part] * (0.85 + R() * 0.35), s: R() });
+    const g = bodyOf(view.look), k = g.i[tri * 3]; if (k === undefined) return; const b = g.v[k * WIDE + 10], bone = b < 11 ? b : [B.chest, B.chest, B.chest, B.hips, B.hips][b - 11], part = PART_OF[bone]; while (this.wounds.length >= this.most * 0.8) this.wounds.shift(); this.wounds.push({ own: view, pal: view.pal, kind: view.look, tri, u, v, part, r: [0.024, 0.036, 0.021, 0.021, 0.028, 0.028][part] * (0.85 + R() * 0.35), s: R() });
   }
   glass(d) { // a window goes
     const wide = d.b - d.a, x = d.ax === 'x'; for (let i = 0; i < 26 * this.busy; i++) { const u = (R() - 0.5) * wide, s = (R() - 0.5) * 3.4; this.spark(x ? d.x + u : d.x, d.y + d.lo + R() * (d.hi - d.lo), x ? d.z : d.z + u, { vx: x ? (R() - 0.5) * 1.4 : s, vz: x ? s : (R() - 0.5) * 1.4, vy: R() * 1.6 - 0.4, g: 9, life: 0.5 + R() * 0.7, r: 0.008 + R() * 0.02, c: R() < 0.3 ? [0.95, 1.0, 1.05] : [0.42, 0.52, 0.56] }); }
@@ -52,7 +52,7 @@ export class Fx {
   // an arm, a leg, a head: comes loose and lands somewhere
   part(mesh, view, part, dx, dz, hard = 1) {
     if (this.loose.length > 14) this.loose.shift(); const o = ONLY[part] * 12, b = view.bones, base = new Float32Array(132); for (let k = 0; k < 11; k++) for (let i = 0; i < 12; i++) base[k * 12 + i] = b[k * 12 + i];
-    this.loose.push({ mesh, part, base, at: [b[o + 3], b[o + 7], b[o + 11]], x: b[o + 3], y: b[o + 7], z: b[o + 11], vx: dx * (1.4 + R()) * hard + (R() - 0.5), vy: (2 + R() * 1.6) * Math.sqrt(hard), vz: dz * (1.4 + R()) * hard + (R() - 0.5), ax: (R() - 0.5) * 14, az: (R() - 0.5) * 14, rx: 0, rz: 0, t: 0, pal: new Float32Array(PAL * 12), low: part === 0 ? 0.12 : 0.06 }); const l = this.loose[this.loose.length - 1]; for (const w of this.wounds) if (w.own === view && w.part === part) { w.own = l; w.pal = l.pal; }
+    this.loose.push({ mesh, worn: view.worn, part, base, at: [b[o + 3], b[o + 7], b[o + 11]], x: b[o + 3], y: b[o + 7], z: b[o + 11], vx: dx * (1.4 + R()) * hard + (R() - 0.5), vy: (2 + R() * 1.6) * Math.sqrt(hard), vz: dz * (1.4 + R()) * hard + (R() - 0.5), ax: (R() - 0.5) * 14, az: (R() - 0.5) * 14, rx: 0, rz: 0, t: 0, pal: new Float32Array(PAL * 12), low: part === 0 ? 0.12 : 0.06 }); const l = this.loose[this.loose.length - 1]; for (const w of this.wounds) if (w.own === view && w.part === part) { w.own = l; w.pal = l.pal; }
   }
   step(dt) { this.clock = (this.clock || 0) + dt;
     this.shake = Math.max(0, this.shake - dt * 2.4); this.muzzle = Math.max(0, this.muzzle - dt);

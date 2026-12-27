@@ -207,9 +207,15 @@ Without any of that you only recover to 40 health on the street. In the yard you
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
+### What they wear
+
+The ordinary zombies come in 37 outfits: twelve you meet anywhere, three that belong to each level (a marching band by the stadium, brides in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
+
+To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
+
 ### Coming back as a zombie
 
-Only with friends. When you go down and nobody gets you up within 20 seconds, you turn. You keep playing: you walk, a tap swings at whatever is in front of you, and doors you hit give way in the end. A swing costs a friend 6 health and shoves them, but it can't finish anybody off. The other zombies leave you alone. Friends can't walk through you, and one shot from them knocks you over for four seconds. The next time somebody gets a survivor on the bus, you're a person again, next to the bus door, with everything you were carrying. When everybody left is down or turned, the trip starts over, the same as before. Alone, going down still ends the trip.
+Only with friends. When you go down and nobody gets you up within 20 seconds, you turn. You keep playing: you walk, a tap swings at whatever is in front of you, and doors you hit give way in the end. A swing costs a friend 6 health and shoves them, but it can't finish anybody off. The other zombies leave you alone. Friends can't walk through you, and one shot from them knocks you over for four seconds. The next time somebody gets a survivor on the bus, you're a person again, next to the bus door, with everything you were carrying. Nobody turns during the last stand, and whoever already had is a person again when it starts. When everybody left is down or turned, the trip starts over, the same as before. Alone, going down still ends the trip.
 
 Numbers are in `js/undead.js`.
 
@@ -333,6 +339,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
+| `js/outfits.js` | what the ordinary zombies wear, and in which colors |
 | `js/undead.js` | what happens when nobody gets you up |
 | `js/pup.js` | the good dog |
 | `js/wild.js` | deer, raccoons, garbage cans, gulls |
@@ -407,6 +414,8 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
+| `tests/outfits.mjs` | the outfits: whole, varied, the same on every phone |
+| `tests/edge.mjs` | things that broke once: a phone call for the last one standing, lent guns, zombies on roofs |
 | `tests/undead.mjs` | turning, getting in the way, coming back, on three phones |
 | `tests/pup.mjs` | the dog: finding it, following, barking, fetching, the next level |
 | `tests/wild.mjs` | the animals: where they show up, what they do |
