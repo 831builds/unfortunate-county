@@ -1,6 +1,7 @@
 // Small drawings for the buttons.
 const s = (box, d) => `<svg viewBox="0 0 ${box}" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`, gun = d => s('48 20', d);
 export const ICON = {
+  run: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="3.800" r="2.300"/><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--amber)" d="M13.500 8.200L9 9.400 7.200 13M13.500 8.200L11 14l4 3-1 5M11 14l-2 4H4M13.500 8.200l2.500 3h4"/></svg>', ammo: s('24 24', 'M4 9l2-4 2 4v11H4zm6 0l2-4 2 4v11h-4zm6 0l2-4 2 4v11h-4z'),
   door: s('24 24', 'M4 21V2h12v2l4 1.5v15.5h2v1.5H2V21zm3-16.5V21h7V4.5zM11 12h2v2h-2zM16 6v15h2.5V6.9z'),
   bus: s('24 24', 'M3 5l2-2h14l2 2v13h-2v2h-3v-2H8v2H5v-2H3zm2 1v6h6V6zm8 0v6h6V6zM6 14v2h3v-2zm9 0v2h3v-2z'),
   band: s('24 24', 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'),

@@ -71,6 +71,25 @@ At the end of a trip there's a score card: kills, headshots, people saved, and o
 
 The numbers are in `js/road.js` and at the top of `js/bus.js`.
 
+### The big one at the end
+
+Every level ends with the bus waiting while everybody left on the street comes to say goodbye. Seven seconds in, somebody big shows up who doesn't want it to leave: the Block Captain, the Crossing Guard, the Groundskeeper, the Mascot, the Toll Collector, the Pie Champion, the Foreman and the Captain, one per level. All invented.
+
+Each has three moves out of four, and every one has a windup you can see. A **slam** hurts within 4.8 meters: step out of the red circle, or be in the air. A **throw** lands inside the circle on the ground. A **charge** goes in a straight line until something solid stops it, and then it stands there dazed and takes 70% more. A **call** brings more of the others. Doors don't stop any of them. The more of you there are, the more it takes. It ignores the bus, and while it's there the bus takes less damage from the rest. The bus leaves once it's down, or after 45 extra seconds, when the driver has had enough. It leaves two packages. The numbers are in `js/bosses.js`.
+
+### Who you are
+
+Four people, and each does one thing better. Two of the same is fine. Pick next to your name on the start screen, or in the menu during a game.
+
+| Who | Better at |
+|---|---|
+| Dot | runs 10% faster and 70% longer, and gets their breath back sooner |
+| Hank | boards, road blocks and bus repairs go twice as fast, starts with 6 wood and can carry 20 |
+| Pilar | bandages in half the time, and it gives everybody within 4.5 meters 45 health. Gets people up twice as fast. Starts with 2 bandages and can carry 5 |
+| Lou | a fourth gun, 50% more out of every ammo box, starts with 4 grenades and can carry 8 |
+
+Your shirt keeps the color of your seat, so you can still tell two of the same apart. The numbers are in `js/who.js`.
+
 ### Picked for the street (December 27, 2026)
 
 Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs, the frat house, survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, and the gun on the bus roof (**all done**). After that, one new level for each next stretch of road, with a graveyard to walk into and houses with a real upstairs (**done**, see The levels).
@@ -101,7 +120,7 @@ Made by the owner:
 | Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
 | Doors and windows | Every house you can enter has its door standing open. From inside it can be shut, then boarded. Glass breaks when you shoot it, for everybody, and stays broken. A shut door without boards holds one zombie about eight seconds, glass holds it for one blow, and it climbs in through big ground floor windows |
 | Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
-| Weapons carried | Three guns at most, plus one melee weapon, all in one pop-out wheel instead of a row of buttons |
+| Weapons carried | Three guns at most (four for Lou), plus one melee weapon, all in one pop-out wheel instead of a row of buttons |
 | Damage and aim | True to the kind of gun. Weak guns don't kill in one hit |
 | Ammo | It runs out, the pistol's too. In the main game it is scarce, but nobody should be running out all the time |
 | Sound | No crickets: they sounded like a phone ringing |
@@ -266,6 +285,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
+| `js/bosses.js` | the big one at the end of every level: looks, moves, numbers |
+| `js/who.js` | the four people you can be |
 | `js/dog.js` | the shape and the movements of a dog |
 | `js/sorts.js` | the special zombies in numbers, and who comes to which stop |
 | `js/awards.js` | the score card: what gets counted, who gets which award |
@@ -331,6 +352,8 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
+| `tests/boss.mjs` | the end of every level against the big one, with a computer player |
+| `tests/who.mjs` | the four people: each really does one thing better |
 | `tests/jump.mjs` | jumping: nobody gets out of a level, nobody gets stuck, no spot out of the zombies' reach |
 | `tests/asks.mjs` | what people asked for after playing: the last zombies, rooms that are shut |
 | `tests/odd.mjs`, `tests/next.mjs` | moments that broke something once, and four phones going to the next level while somebody quits |

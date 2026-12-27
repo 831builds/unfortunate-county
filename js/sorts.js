@@ -10,6 +10,8 @@ const SPEC = {
   [DOG]: { size: 1, hp: 7, top: 5, limb: 8, hurt: 6, bulk: 1.25, bus: 0, reach: -0.1, sp: [3.9, 4.5], whole: true },
   [TOGA]: { ...NORMAL, hp: 17, top: 11, sp: [1.1, 1.6] }, [HATS]: { ...NORMAL, hp: 17, top: 11, sp: [1.1, 1.6] },
 };
+for (const [i, o] of [[0, {}], [1, { sp: [1.7, 1.8] }], [2, {}], [3, { bulk: 1.9, size: 1.45, sp: [1.7, 1.8] }], [4, { bulk: 1.5 }], [5, { bulk: 1.5, size: 1.45 }], [6, { bulk: 1.5, size: 1.5 }], [7, { size: 1.6 }]]) SPEC[11 + i] = { size: 1.55, hp: 170, top: 130, limb: 99, hurt: 22, bulk: 1.2, bus: 4, reach: 0.65, sp: [1.45, 1.55], whole: true, boss: true, ...o }; // the one at the end of each level, see bosses.js
+export const huge = kind => kind === BRUTE || kind > DOG; // doors are only a suggestion
 export const spec = kind => SPEC[kind] || NORMAL;
 export const party = kind => kind === TOGA || kind === HATS;
 export const YELL = { far: 17, wind: 1.7, last: 9, again: 13, more: 5, fast: 1.45 }; // she sees you from this far, takes this long to get it out, and for this many seconds everything on the street comes running

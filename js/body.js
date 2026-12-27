@@ -3,6 +3,7 @@
 import { Geo, M, WIDE, hex, shade } from './geo.js';
 import { dogMesh, poseDog, JOINT as DOGJ, HULL as DOGH } from './dog.js';
 import { spec, DOG, BRUTE } from './sorts.js';
+import { LOOK, isBoss, poseBoss } from './bosses.js';
 import { joint, clamp, lerp, smooth, seeded } from './math.js';
 
 export const BONES = 11, PAL = 16; // the drawing gets five extra: the stumps, which stay folded away until they're needed
@@ -29,7 +30,7 @@ export const KINDS = [
   { name: 'brute', skin: 0x8c9878, top: 0x6a6258, legs: 0x36404e, shoe: 0x2a2420, hair: 0x2c2824, bare: 1, bulk: 1 },
   { name: 'screamer', skin: 0xb6bcaa, top: 0xc6c4d4, legs: 0xb6bcaa, shoe: 0xb6bcaa, hair: 0x15131a, robe: 1, gown: 1, long: 1, gape: 1 },
   { name: 'mail carrier', skin: 0x97a283, top: 0x6f8fb4, legs: 0x97a283, shoe: 0x1c1a1a, hair: 0x4a4038, shorts: 0x2a3650, bare: 1, cap: 0x2a3650, bag: 0x2e4468 },
-  { name: 'dog' },
+  { name: 'dog' }, ...LOOK,
 ];
 export const CREW = [ // the living
   { name: 'amber', skin: 0xc58c68, top: 0xc98a2c, legs: 0x3a4250, shoe: 0x4a3526, hair: 0x3a281c, pack: 0x5a4a30, alive: 1 },
@@ -89,6 +90,7 @@ export function bodyMesh(k, seed = 1) {
     g.bone = Sh; const sh = c(k.shoe), X = lx(0); g.loft([{ y: 0, x: X, z: -0.05, rx: 0.044, rz: 0.12, c: shade(sh, 0.4), a: Sh }, { y: 0.022, x: X, z: -0.05, rx: 0.046, rz: 0.124, c: shade(sh, 0.5), a: Sh }, { y: 0.024, x: X, z: -0.05, rx: 0.042, rz: 0.118, c: sh, a: Sh }, { y: 0.06, x: X, z: -0.03, rx: 0.041, rz: 0.09, c: sh, a: Sh }, { y: 0.1, x: X, z: 0.004, rx: 0.042, rz: 0.05, c: sh, a: Sh }, { y: 0.12, x: X, z: 0.006, rx: 0.036, rz: 0.044, c: sh, a: Sh }], 10, M.cloth);
   }
   if (k.bulk) { const v = g.v, arm = y => 0.205 + (1.41 - y) * 0.1; for (let i = 0; i < v.length; i += WIDE) { const a = v[i + 10], b = v[i + 11], w = v[i + 12], S = Math.sign(v[i]), y = v[i + 1]; if (a === B.head || b === B.head) { if (y > 1.5) { v[i] *= 0.95; v[i + 2] = v[i + 2] * 0.95 - 0.05; } else { v[i] *= 1.7; v[i + 2] *= 1.5; } } else if (a > 10) { v[i] *= 1.3; } else if (a >= B.uaL && a <= B.faR || b >= B.uaL && b <= B.faR && b !== a) { const c0 = arm(y), k1 = a === B.chest ? 1.35 + 0.3 * w : 1.75; v[i] = S * (c0 + 0.055 + (Math.abs(v[i]) - c0) * k1); v[i + 2] *= k1; } else if (a >= B.thL) { const c0 = 0.098 + (0.93 - y) * 0.012, k1 = y > 0.13 ? 1.5 : 1.25; v[i] = S * (c0 + 0.045 + (Math.abs(v[i]) - c0) * k1); v[i + 2] *= k1; } else { const belly = Math.exp(-(((y - 1.08) / 0.12) ** 2)); v[i] *= 1.5 + 0.08 * belly; v[i + 2] = v[i + 2] * (1.55 + 0.25 * belly) - 0.03 * belly; } } } // twice the width of anybody else
+  if (k.gear) k.gear(g);
   return g;
 }
 
@@ -143,6 +145,7 @@ export function poseZombie(out, z, time) {
     add(B.chest, 0.28 * wind - 0.42 * hit); add(B.head, 0.12 * wind + 0.4 * hit); rx += 0.1 * wind - 0.2 * hit; dz -= 0.16 * hit; y -= 0.04 * hit; add(B.thL, 0.45 * hit); add(B.shL, -0.35 * hit); add(B.thR, -0.25 * hit);
   }
   if (z.kind === BRUTE) { add(B.uaL, 0.1, 0, -0.32); add(B.uaR, 0.1, 0, 0.32); add(B.chest, -0.12); add(B.head, 0.1); if (z.duck > 0) { rx -= 0.35 * z.duck; add(B.chest, -0.3 * z.duck); add(B.head, 0.5 * z.duck); y -= 0.12 * z.duck; } }
+  if (isBoss(z.kind)) { add(B.uaL, 0, 0, -0.12); add(B.uaR, 0, 0, 0.12); if (z.duck > 0) { rx -= 0.4 * z.duck; add(B.head, 0.5 * z.duck); y -= 0.14 * z.duck; } if (z.move) { const q = poseBoss(z, mix, add, S); y += q[0]; rx += q[1]; dz += q[2]; } }
   if (z.yell > 0) { const k = z.yell, t = sin(time * 34) * 0.05 * k; mix(B.uaL, k, -0.5 + t, 0, -0.75); mix(B.uaR, k, -0.5 - t, 0, 0.75); mix(B.faL, k, 0.35); mix(B.faR, k, 0.35); mix(B.chest, k, 0.32 + t); mix(B.head, k, 0.55 + t, 0, t); rx = lerp(rx, 0.05, k); }
   if (z.kind === BRUTE - 1 || z.kind === BRUTE - 2) { rz += 0.09 * sin(time * 1.9 + S * 20); mix(B.uaR, 0.8 * (z.at >= 0 ? 0 : 1), 1.05 + 0.08 * br, 0.2, 0.1); mix(B.faR, 0.8 * (z.at >= 0 ? 0 : 1), 0.62); } // swaying, and the cup stays level
   if (z.crawl > 0) { // on the ground, pulling itself along

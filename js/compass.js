@@ -1,7 +1,7 @@
 // The little compass at the top: a black circle. Up is where you look, the middle is you. Zombies close by are red dots, the others in your crew are green triangles on the rim, however far they are.
 import { DEAD, FIGHT, FEW } from './sim.js';
 import { LOST_ } from './bus.js';
-import { BRUTE } from './sorts.js';
+import { huge } from './sorts.js';
 import { SEATS } from './net.js';
 export const NEAR = 22, SIZE = 80; // how far the dots reach in meters, and how big it is on the screen
 const R = 29, TAU = Math.PI * 2;
@@ -9,7 +9,7 @@ const R = 29, TAU = Math.PI * 2;
 export function spots(game) {
   const { me, cam } = game, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), dots = [], arrows = [], turn = (x, z) => { const dx = x - me.x, dz = z - me.z; return [dx * c + dz * s, -(dx * s - dz * c), Math.hypot(dx, dz)]; };
   let left = 0; for (const v of game.views.values()) if (v.st !== DEAD) left++; const few = game.phase === FIGHT && !game.left && left <= FEW; // the last ones are always on it, at the rim when they're far
-  for (const v of game.views.values()) { if (v.st === DEAD) continue; const [x, y, d] = turn(v.x, v.z), k = Math.max(NEAR, d); if (d <= NEAR || few) dots.push({ x: x / k, y: y / k, big: v.kind === BRUTE || few }); }
+  for (const v of game.views.values()) { if (v.st === DEAD) continue; const [x, y, d] = turn(v.x, v.z), k = Math.max(NEAR, d); if (d <= NEAR || few) dots.push({ x: x / k, y: y / k, big: huge(v.kind) || few }); }
   for (const seat of SEATS) { const m = game.crew[seat]; if (!m?.shown) continue; const [x, y, d] = turn(m.x, m.z); arrows.push({ seat, a: d < 0.3 ? 0 : Math.atan2(x, -y) }); }
   const b = game.ferry, who = game.soul, mark = (x0, z0) => { const [x, y, d] = turn(x0, z0), k = Math.min(1, d / NEAR) / (d || 1); return { x: x * k, y: y * k }; }; // the bus and the one you came for: always on it, at the rim when they're far
   const guns = Math.sin(game.time * 6) > 0 ? game.things.filter(p => p.arm && Math.hypot(p.x - me.x, p.z - me.z) < NEAR).map(p => { const [x, y] = turn(p.x, p.z); return { x: x / NEAR, y: y / NEAR }; }) : [];
