@@ -40,7 +40,7 @@ Levels 2 to 8 have 14 to 20 open buildings each, and at least six of those have 
 
 It starts at the south end of the street and drives very slowly to the north end. A trip takes about nine minutes.
 
-1. Somebody shouts for help from a house, about every 17 seconds. You hear which side it comes from. A yellow bubble with their name and how far it is points there the whole time, and a yellow dot shows on the compass. The bus stops at that house.
+1. Somebody shouts for help from a house, about every 17 seconds. You hear which side it comes from. Their words show under the compass, and a yellow tag on the edge of the screen says which side they are on: their name, sideways, while they shout, and a small ! in between. A yellow dot shows on the compass the whole time. The bus stops at that house.
 2. Go in and find them. They need 30 seconds to pack, and only while somebody is in the house with them.
 3. That's when the horde comes. It goes for the players in the house, not for the bus. Shut the door, board what you can, shoot through the gaps.
 4. Walk them to the side door of the bus. It opens on the side that faces the house and shuts behind them. They follow whoever is closest, and run the last stretch on their own.
@@ -110,6 +110,7 @@ Made by the owner:
 | Turning | Drag the thumb that isn't walking. A quick swipe turns much further than a slow drag (asked for after the first try, December 26, 2026) |
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
 | Voice | Push to talk. When the game opens, a pop-up asks for the microphone and shows a thumb that stays on the button while it talks. Holding a button for two seconds closes it, or it can be told not to come back |
+| Leaving | The pause menu says Resume and Leave. Leave asks once more and says what it costs you |
 | Looks | Good graphics and animation from code alone, still easy on a last generation iPhone or a Galaxy from a few generations ago |
 | Marks | Shooting leaves a mark on whatever you hit |
 | Who is here | A list of the players with how many zombies each one got |
@@ -303,7 +304,7 @@ About 1.2 meters up, enough for a car, a table or a fence. You land on whatever 
 
 ### Guns on the ground
 
-Hold the weapon button and a red Drop button shows on the left side of the screen. Tap it with the other thumb, or slide onto it and let go: the gun you have marked, or the one in your hand, goes on the ground. It keeps the ammo that was in it, it blinks so you can find it, and it's the same gun for everybody. You can drop your last gun, because you always keep something to swing. You don't pick it up again until you've walked a few steps away. Somebody you came to save takes one that lies next to them. When they get on the bus, they leave it on the ground beside the door with one more clip than it had. If they die, it lies where they fell. Twelve can lie around at once; after that the oldest one goes.
+Hold the weapon button and slide your thumb onto a gun. A red Drop button shows on the left side of the screen for that one. Tap it with the other thumb, or slide on over to it and let go, and the gun goes on the ground. It keeps the ammo that was in it, it blinks so you can find it, and it's the same gun for everybody. You can drop your last gun, because you always keep something to swing. You don't pick it up again until you've walked a few steps away. Somebody you came to save takes one that lies next to them. When they get on the bus, they leave it on the ground beside the door with one more clip than it had. If they die, it lies where they fell. Twelve can lie around at once; after that the oldest one goes.
 
 ### Rooms that are shut
 
@@ -311,7 +312,7 @@ A third of the empty rooms in the houses with a hall are nailed shut, other ones
 
 ### Rooms you've been in
 
-When one of you has walked into a room and there's nothing left in it, a little trash lies in its doorway: a bag, a pizza box, cans. You walk right through it. When every room of a house is like that, there's trash at the front door too. If something comes back (ammo does, after a while), the trash is gone again.
+When one of you has been in a room, a little trash lies in its doorway as soon as you leave: a small bag, a pizza box, cans, a drink, one of seven looks, always with something red standing in it. You walk right through it. When something is still in there, because you didn't need it, had no room for it or missed it, or because it came back, a yellow note stands on the trash. When every room of a house has been searched, there's trash at its doors to the outside too. (Until version 76 a room with anything left in it got no trash at all, which was more than half the rooms on the first street.)
 
 The host keeps track of who has been where, so it's the same for all four and for somebody who joins later. What's left to take is different for everybody, because everybody gets their own copy, so each phone checks that for itself (`js/nooks.js`). The first time you find something in a room on level 1, a small card explains it, once per phone.
 
@@ -515,7 +516,7 @@ Two more things were changed on suspicion only: the canvas doesn't ask for `desy
 
 ## How updates go out
 
-The start screen shows the version number. `version.json` says which one is newest, and the page reads it past every cache when it opens, when you come back to it, and once a minute. On the start screen a newer version loads by itself. During a game a button offers it, and after that you're back in the same room and seat. All files of a build carry the same number (`tests/ship.sh`).
+The start screen shows the version number. `version.json` says which one is newest, and the page reads it past every cache when it opens, when you come back to it, and once a minute. On the start screen a newer version loads by itself. During a game a button offers it for five seconds, and then it waits in the pause menu as Reload. After that you're back in the same room and seat. All files of a build carry the same number (`tests/ship.sh`).
 
 Updates are built and tested first. Anything bigger than a small fix goes out as soon as it's finished and tested. Small fixes ride along with the next one, or go out when the owner says push. Unfinished work stays out of this folder, and changes to the shared database rules always wait for the owner's yes.
 
