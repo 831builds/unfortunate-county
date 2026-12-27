@@ -12,7 +12,7 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Seven levels in a row, and a practice yard. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies. In the yard they arrive in waves. On the street an armored bus sets the pace. Whoever starts a game picks the place, and everybody who joins goes there.
+Eight levels in a row, and a practice yard. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies. In the yard they arrive in waves. On the street an armored bus sets the pace. Whoever starts a game picks the place, and everybody who joins goes there.
 
 The street is being built in three steps:
 
@@ -32,8 +32,9 @@ When the bus reaches the end of a level, it goes on to the next one, and everybo
 5. **Toll Road:** two motels, a gas station, a diner, a laundry, a garage and a car lot, and then a bridge over a high river. 
 6. **Fairground Road:** houses on one side, and on the other a county fair that nobody switched off: a Ferris wheel and a carousel that really turn, stalls, a big top, two barns and a fun house. The way out of the county is at the end.
 7. **Timber Road:** the next county. Cabins in the woods, a sawmill whose saw is still running, a bunkhouse, a campground and a timber bridge over a creek.
+8. **Harbor Street:** a small harbor town with three piers, two canneries, a boathouse, a lighthouse that turns, and a ferry with its door open. Some of the zombies climb up out of the water. After this one it starts over at level 1, with bigger crowds.
 
-Levels 2 to 7 have 14 to 18 open buildings each, and at least six of those have a real second floor. The layout loosely follows a real neighborhood. Every name, sign and room is made up.
+Levels 2 to 8 have 14 to 20 open buildings each, and at least six of those have a real second floor. The layout loosely follows a real neighborhood. Every name, sign and room is made up.
 
 ### The armored bus
 
@@ -66,7 +67,7 @@ At the end of a trip there's a score card: kills, headshots, people saved, and o
 - **Lend them a gun:** with a gun to spare, stand next to them and hand it over. They shoot what comes close, not very well, and it counts for you. You get it back at the bus with a few more rounds.
 - **Generators:** two a trip, beside a house. Start one and it runs for 60 seconds, with lights and one song that is made by code. Everybody who isn't right next to you goes there, until it's empty or they've broken it. Each one works once.
 - **The gun on the roof:** climb the ladder at the back of the bus. 120 shots, and 40 more for everybody you save. One person at a time. Nothing can reach you up there, so whoever is after you hits the bus instead.
-- **Night and rain:** the trip starts in the evening sun. The further the bus gets, the darker it is, and from a third of the way on it rains. Everybody has a flashlight that points where they look. The bus tells the time, so it's the same on all four phones. The seven levels are one long night and the day after: dusk and rain in the first, a storm in the second, fog along the ground in the third, in the fourth the sun comes up, the fifth is in the morning, in the sixth it gets dark again, and the seventh is a foggy night in the woods.
+- **Night and rain:** the trip starts in the evening sun. The further the bus gets, the darker it is, and from a third of the way on it rains. Everybody has a flashlight that points where they look. The bus tells the time, so it's the same on all four phones. The eight levels are one long night and the day after: dusk and rain in the first, a storm in the second, fog along the ground in the third, in the fourth the sun comes up, the fifth is in the morning, in the sixth it gets dark again, the seventh is a foggy night in the woods, and the last one ends in the morning.
 
 The numbers are in `js/road.js` and at the top of `js/bus.js`.
 
@@ -257,7 +258,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/rooms.js` | going inside: walls with real holes, furniture, and the spots where loot can lie |
 | `js/stretch.js` | what every level after the first is built with: ground, curbs, trees, fences, closed ends, loot |
 | `js/homes.js` | floor plans that are used more than once, the market, the church, the vault, the diner, the locker room |
-| `js/grove.js`, `js/acre.js`, `js/field.js`, `js/river.js`, `js/fair.js`, `js/timber.js` | levels 2 to 7 |
+| `js/grove.js`, `js/acre.js`, `js/field.js`, `js/river.js`, `js/fair.js`, `js/timber.js`, `js/harbor.js` | levels 2 to 8 |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
 | `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
 | `js/yard.js` | the practice yard |

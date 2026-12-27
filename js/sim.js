@@ -98,7 +98,7 @@ export class Sim {
     else if (s.st === COME) this.follow(dt, players, room);
     else if (s.st === HURT) { const p = up.some(q => Math.hypot(q.x - s.x, q.z - s.z) < 1.8 && this.clear(q, s)); s.help = Math.max(0, (s.help || 0) + (p ? dt : -dt * 0.5)); if (!p) s.t -= dt; if (s.help > 2.6) { s.st = COME; s.hp = 45; s.help = 0; } else if (s.t <= 0) { s.st = LOST_; b.lost++; this.done(2); } }
   }
-  plan() { if (this.road?.seed !== this.seed) { this.road = roadOf(this.seed, this.base ||= this.blocked.slice()); this.road.seed = this.seed; this.stops = this.road.stops; } return this.road; } // what's on the street this time
+  plan() { if (this.road?.seed !== this.seed) { this.road = roadOf(this.seed, this.base ||= this.blocked.slice()); this.road.seed = this.seed; this.stops = this.road.stops; this.ways = -1; } if (this.ways !== this.cleared) { this.ways = this.cleared; this.blocked.set(this.base); this.boxes(b => cells(b, 0.27, k => { this.blocked[k] = 1; })); } /* they walk around what's in the way, not into it */ return this.road; } // what's on the street this time
   boxes(f) { this.road?.heaps.forEach((h, i) => { if (!(this.cleared >> i & 1)) f(heapBox(h)); }); this.road?.gens.forEach(q => f(genBox(q))); }
   roadside(dt, players, up) { // heaps get moved by whoever stands next to them, generators run dry
     this.road.heaps.forEach((h, i) => { if (this.cleared >> i & 1) return; const b = heapBox(h); let n = 0; for (const p of up) if ((p.y || 0) < 1 && Math.hypot(p.x - clamp(p.x, b[0], b[3]), p.z - clamp(p.z, b[2], b[5])) < HEAP.near) n += p.pry ? 1.7 : 1; if (n) { this.work[i] += dt / HEAP.work * 100 * Math.pow(n, 0.85); if (this.work[i] >= 100) this.clearHeap(i); } });
