@@ -383,6 +383,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/extras.js` | what zombies have stuck in them or never put down |
+| `js/parade.js` | the ones who wander past behind the menu |
 | `js/hair.js` | sixteen hairstyles, and who had time for one |
 | `js/remains.js` | what people dropped along the road |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
@@ -485,6 +486,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/fresh.mjs` | two real builds: moving from the old one to the new one |
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
+| `tests/parade.mjs` | the ones behind the menu: never in a wall or in your face, and gone when you play |
 | `tests/reach.mjs` | you can walk to every spot where a survivor might hide, in every level |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
