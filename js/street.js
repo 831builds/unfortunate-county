@@ -1,6 +1,7 @@
 // Tuttle Street: three blocks of an old neighborhood, closed at every end by whatever people had at hand.
 // Where the buildings stand comes from OpenStreetMap (© OpenStreetMap contributors, openstreetmap.org/copyright). Names, looks and everything inside are made up.
 // x: east, z: south, in meters. The middle of the street is x = 0, the middle crossing is z = 0.
+import { strew } from './weird.js';
 import { Geo, M, hex, shade } from './geo.js';
 import { seeded } from './math.js';
 import { car, barrel } from './boom.js';
@@ -22,7 +23,7 @@ export function scatter(seed, homes) {
   const dist = h => Math.hypot((h.room.x0 + h.room.x1) / 2 - START.x, (h.room.z0 + h.room.z1) / 2 - START.z), R = seeded(seed * 7919 + 13), out = OUTSIDE.slice(), used = new Map(homes.map(h => [h, new Set()])), mix = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }, near = homes.slice().sort((a, b) => dist(a) - dist(b)), frat = homes.find(h => h.room.frat);
   const lay = (home, kinds, id, what) => { const taken = used.get(home), free = mix(home.spots.filter(s => kinds.includes(s.kind) && ![...taken].some(t => Math.hypot(t.x - s.x, t.z - s.z) < 0.5)))[0]; if (!free) return false; taken.add(free); out.push({ id, what, x: free.x, y: free.y, z: free.z, turn: free.turn + (what === 'wood' ? 0 : R() - 0.5) }); return true; };
   const first = near[R() * START_HOMES | 0], rest = mix(homes.filter(h => h !== first)); lay(first, ['gun'], 'shotgun', 'gun'); ['rifle', 'magnum', 'smg', 'fifty'].forEach((g, i) => lay(rest[i], ['gun'], g, 'gun')); mix(homes).slice(0, 3).forEach((h, i) => lay(h, ['gun', 'big', 'floor'], ['bat', 'axe', 'crowbar'][i], 'gun'));
-  for (const [id, what, n, kinds] of LOOT) { let k = 0; for (let round = 0; round < 4 && k < n; round++) for (const h of mix(homes)) if (k < n && lay(h, kinds, `${id}_${k + 1}`, what)) k++; } if (frat) [['ammo', ['small', 'floor', 'big']], ['ammo', ['small', 'floor', 'big']], ['crate', ['big', 'floor', 'small', 'gun']], ['armor', ['big', 'gun', 'floor']], ['band', ['small', 'gun']], ['food', ['small']], ['food', ['small']], ['wood', ['floor', 'big']]].forEach(([what, kinds], i) => lay(frat, kinds, `party_${i + 1}`, what)); /* nobody there is using any of it */ return out;
+  for (const [id, what, n, kinds] of LOOT) { let k = 0; for (let round = 0; round < 4 && k < n; round++) for (const h of mix(homes)) if (k < n && lay(h, kinds, `${id}_${k + 1}`, what)) k++; } if (frat) [['ammo', ['small', 'floor', 'big']], ['ammo', ['small', 'floor', 'big']], ['crate', ['big', 'floor', 'small', 'gun']], ['armor', ['big', 'gun', 'floor']], ['band', ['small', 'gun']], ['food', ['small']], ['food', ['small']], ['wood', ['floor', 'big']]].forEach(([what, kinds], i) => lay(frat, kinds, `party_${i + 1}`, what)); /* nobody there is using any of it */ strew(seed, homes, lay); return out;
 }
 
 // --- what the ground is made of at a spot ---

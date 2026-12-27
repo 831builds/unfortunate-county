@@ -1,7 +1,7 @@
 // Things that blow up: cars (only in the gas tank or the engine) and red barrels. Where they stand, what they look like,
 // and what a shot hits. Who gets hurt is decided by the phone that runs the zombies, in sim.js.
 import { Geo, M, WIDE, hex, shade } from './geo.js';
-import { jeepMesh, JEEP } from './jeep.js';
+import { rideMesh, JEEP } from './jeep.js';
 import { hitBox } from './math.js';
 import { DOORS } from './doors.js';
 
@@ -24,12 +24,12 @@ export class Rigs {
   at(o, d, t0, far = 0, only = false) {
     let best = null; for (const w of RIGS) {
       const jeep = w.kind === 'jeep'; if (only && !jeep || jeep && this.inside) continue; const r = jeep ? { ...w, x: this.car.x, z: this.car.z, turn: -this.car.yaw } : w; const gone = this.gone >> r.id & 1; if (gone && r.kind === 'barrel') continue; const X = o[0] + d[0] * t0 - r.x, Z = o[2] + d[2] * t0 - r.z; if (!only && X * X + Z * Z > 9) continue; const c = Math.cos(r.turn), s = Math.sin(r.turn), into = (x, z) => [x * c - z * s, x * s + z * c], [ox, oz] = into(o[0] - r.x, o[2] - r.z), [dx, dz] = into(d[0], d[2]), q = trace(rigMesh(r, gone), [ox, o[1], oz], [dx, d[1], dz], only ? 0 : Math.max(0, t0 - 0.4), only ? far : Math.min(t0 + 1.2, best ? best.t : 1e9)); if (!q) continue;
-      const [lx, ly, lz] = q.at, n = q.n; best = { t: q.t, p: [o[0] + d[0] * q.t, o[1] + d[1] * q.t, o[2] + d[2] * q.t], n: [n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c], m: q.m, c: q.c, rig: r.id, live: !gone && (r.kind === 'barrel' || inEngine(ly, lz) || inTank(ly, lz)), own: jeep ? { p: q.at, n } : null };
+      const [lx, ly, lz] = q.at, n = q.n; best = { t: q.t, p: [o[0] + d[0] * q.t, o[1] + d[1] * q.t, o[2] + d[2] * q.t], n: [n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c], m: q.m, c: q.c, rig: r.id, live: !gone && (r.kind === 'barrel' || (jeep ? within(JEEP.engine, ly, lz) || within(JEEP.tank, ly, lz) : inEngine(ly, lz) || inTank(ly, lz))), own: jeep ? { p: q.at, n } : null };
     } if (!only && this.doors) for (const l of this.doors.wood) for (const b of l) { if (b[0] > 800) continue; const t = hitBox(b, o, d, t0 + 1.2); if (t >= t0 + 1.2 || t < t0 - 0.4 || best && best.t <= t) continue; const x = DOORS[b.door].ax === 'x'; best = { t, p: o.map((v, i) => v + d[i] * t), n: x ? [0, 0, -Math.sign(d[2])] : [-Math.sign(d[0]), 0, 0], m: M.floor, c: hex(0xb08a54), rig: 'd' + b.door, live: false }; } return best;
   }
 }
 // On a car, measured from its middle: the engine is everything under the hood, the tank sits low behind the back seat, on both sides
-const inEngine = (y, z) => z < -1.0 && y > 0.24 && y < 1, inTank = (y, z) => z > 0.7 && z < 1.95 && y > 0.24 && y < 0.88;
+const within = ([z0, z1, y0, y1], y, z) => z > z0 && z < z1 && y > y0 && y < y1, inEngine = (y, z) => z < -1.0 && y > 0.24 && y < 1, inTank = (y, z) => z > 0.7 && z < 1.95 && y > 0.24 && y < 0.88;
 export function trace(g, o, d, lo, hi) {
   const v = g.v; let t = hi, b = -1, N = null; for (let k = 0; k < g.i.length; k += 3) {
     const [A, B, C] = [g.i[k] * WIDE, g.i[k + 1] * WIDE, g.i[k + 2] * WIDE], ux = v[B] - v[A], uy = v[B + 1] - v[A + 1], uz = v[B + 2] - v[A + 2], wx = v[C] - v[A], wy = v[C + 1] - v[A + 1], wz = v[C + 2] - v[A + 2], px = d[1] * wz - d[2] * wy, py = d[2] * wx - d[0] * wz, pz = d[0] * wy - d[1] * wx, det = ux * px + uy * py + uz * pz; if (det < 1e-9) continue;
@@ -37,7 +37,7 @@ export function trace(g, o, d, lo, hi) {
   } if (b < 0) return null; const l = Math.hypot(...N); return { t, at: [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t], n: N.map(e => e / l), m: v[b + 9], c: [v[b + 6], v[b + 7], v[b + 8]] };
 }
 
-const made = new Map(); export function rigMesh(r, burnt) { const k = r.kind + (burnt ? 1 : 0) + (burnt ? '' : r.paint || ''); if (!made.has(k)) made.set(k, r.kind === 'car' ? carMesh(r.paint, burnt) : r.kind === 'jeep' ? burnt ? burn(jeepMesh()) : jeepMesh() : barrelMesh()); return made.get(k); }
+const made = new Map(); export function rigMesh(r, burnt) { const k = r.kind + (r.kind === 'jeep' ? JEEP.kind : '') + (burnt ? 1 : 0) + (burnt ? '' : r.paint || ''); if (!made.has(k)) made.set(k, r.kind === 'car' ? carMesh(r.paint, burnt) : r.kind === 'jeep' ? burnt ? burn(rideMesh()) : rideMesh() : barrelMesh()); return made.get(k); }
 function carMesh(paint, burnt) {
   const k = new Geo(), ash = hex(0x2a2624), c = burnt ? ash : hex(paint), gl = burnt ? hex(0x0c0b0b) : hex(0x232c34), t = hex(burnt ? 0x100f0f : 0x16171a), m = burnt ? M.dirt : M.metal, dent = burnt ? 0.16 : 0;
   const hull = [[-2.15, 0.3, 0.55, 0.76], [-2.1, 0.28, 0.78, 0.84], [-1.2, 0.26, 0.88 - dent * 0.6, 0.88], [1.1, 0.26, 0.9, 0.88], [1.95, 0.28, 0.86 - dent * 0.5, 0.85], [2.1, 0.34, 0.7, 0.78]]; for (let i = 0; i < hull.length - 1; i++) { const [z0, a0, b0, w0] = hull[i], [z1, a1, b1, w1] = hull[i + 1]; k.quad([w0, a0, z0], [w0, b0, z0], [w1, b1, z1], [w1, a1, z1], c, m); k.quad([-w0, b0, z0], [-w0, a0, z0], [-w1, a1, z1], [-w1, b1, z1], c, m); k.quad([-w1, b1, z1], [w1, b1, z1], [w0, b0, z0], [-w0, b0, z0], shade(c, burnt ? 0.7 : 1), m); }

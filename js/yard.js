@@ -15,6 +15,7 @@ const PICKUPS = [ // what lies where
   { id: 'shotgun', what: 'gun', x: 4.6, y: 0.8, z: -6.4, turn: 0.5 }, { id: 'rifle', what: 'gun', x: 16.6, y: 0.93, z: -11.4, turn: 1.3 },
   { id: 'nades1', what: 'crate', x: -2.6, y: 0.33, z: -2.9, turn: 0.2 }, { id: 'nades2', what: 'crate', x: 14.4, y: 0.02, z: -11.6, turn: 0.9 },
   { id: 'magnum', what: 'gun', x: -5.0, y: 0.52, z: -11.7, turn: 0.4 }, { id: 'fifty', what: 'gun', x: -14.0, y: 0.78, z: 6.6, turn: 0.7 }, { id: 'smg', what: 'gun', x: 8.5, y: 1.02, z: -1, turn: 0.9 },
+  ...['chainsaw', 'nailer', 'blower', 'tees'].map((id, i) => ({ id, what: 'gun', x: -4.6 + i * 0.95, y: 0.08, z: 9.6, turn: 0.3 + i })),
   { id: 'bat', what: 'gun', x: 2.5, y: 0.2, z: -2.8, turn: 0.4 }, { id: 'axe', what: 'gun', x: -10.3, y: 0.1, z: -7.7, turn: 1.2 }, { id: 'crowbar', what: 'gun', x: 56.4, y: 0.98, z: -19.2, turn: 0.5 },
   ...[[-9.2, -7], [18.9, -10.2], [-11, 9.5], [48.4, -7.6], [59, -10.2], [31.6, 5.6]].map(([x, z], i) => ({ id: 'wood' + (i + 1), what: 'wood', x, y: 0.02, z, turn: i * 0.9 + 0.2 })),
   { id: 'ammo4', what: 'ammo', x: 58.2, y: 0.96, z: -19.2, turn: 0.3 }, { id: 'ammo5', what: 'ammo', x: 43.6, y: 0.03, z: -0.2, turn: 0.8 }, { id: 'nades3', what: 'crate', x: 60.6, y: 0.03, z: -5.2, turn: 0.4 },

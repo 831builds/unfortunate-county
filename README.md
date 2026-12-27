@@ -207,6 +207,23 @@ Without any of that you only recover to 40 health on the street. In the yard you
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
 
+### Odd guns
+
+Two of these four lie in every level, never always the same two. All four are on the grass in the practice yard. They run out like any gun, and survivors won't take one.
+
+| Thing | What it does |
+|---|---|
+| Chainsaw | works up close only, for as long as you hold a finger on them. 9 seconds on a tank |
+| Nail gun | weak and fast. While you carry it, boards go up in half the time |
+| Leaf blower | hurts nobody. It pushes everything in front of you back, up to 8 meters. Bosses hardly notice |
+| T-shirt cannon | one shirt at a time. Whoever gets it over their head stands there for 3.5 seconds. Not bosses |
+
+The numbers and shapes are in `js/weird.js`.
+
+### Things to drive
+
+One per level. The orange car is the fastest. By the sports fields it's a **golf cart**: quick to turn, seats four, two of them backwards. At the fair it's a **tractor**: slow, and hardly anything slows it down. At the harbor it's a **forklift**: slow, turns on the spot, beeps in reverse, and somebody can ride the pallet, which goes up. The tractor and the forklift also push road blocks out of the way, about a second each. The numbers and shapes are in `js/rides.js`.
+
 ### Jumping
 
 About 1.2 meters up, enough for a car, a table or a fence. You land on whatever is under you, up to two meters from the ground, and you can jump again from there. Zombies can still reach you up there. Facing a window with no boards on it, the button takes you through it and breaks the glass if there is any. Upstairs that means a drop to the ground, which costs 8 health but never the last of it. A jump never ends outside of the level: `js/jump.js` only lets you come down where somebody on foot could be. `tests/jump.mjs` runs and jumps at every wall and fence to make sure.
@@ -285,6 +302,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
+| `js/weird.js` | the chainsaw, the nail gun, the leaf blower, the T-shirt cannon |
+| `js/rides.js` | the golf cart, the tractor, the forklift |
 | `js/bosses.js` | the big one at the end of every level: looks, moves, numbers |
 | `js/who.js` | the four people you can be |
 | `js/dog.js` | the shape and the movements of a dog |
@@ -353,6 +372,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
 | `tests/boss.mjs` | the end of every level against the big one, with a computer player |
+| `tests/weird.mjs` | the odd guns and the rides, in every level |
 | `tests/who.mjs` | the four people: each really does one thing better |
 | `tests/jump.mjs` | jumping: nobody gets out of a level, nobody gets stuck, no spot out of the zombies' reach |
 | `tests/asks.mjs` | what people asked for after playing: the last zombies, rooms that are shut |

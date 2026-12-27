@@ -2,7 +2,7 @@
 import { clamp, hitBox } from './math.js';
 import { setRigs, rigBoxes } from './boom.js';
 import { DOORS, setDoors } from './doors.js';
-import { JEEP } from './jeep.js';
+import { JEEP, rideOf } from './jeep.js';
 import yard from './yard.js';
 import street from './street.js';
 import grove from './grove.js';
@@ -20,7 +20,7 @@ export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let la
 export function forget() { for (const k in LEVELS) if (LEVELS[k] !== LEVEL) LEVELS[k].forget?.(); } // a phone only has to remember the place it's in
 export function useLevel(id) {
   LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL);
-  HIGH = LEVEL.HIGH || []; stack(LEVEL.UPS || []); lanes = [0, 1, 2, 3].map(() => new Int32Array(ALL)); setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
+  HIGH = LEVEL.HIGH || []; stack(LEVEL.UPS || []); lanes = [0, 1, 2, 3].map(() => new Int32Array(ALL)); setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); rideOf(LEVEL.id); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {

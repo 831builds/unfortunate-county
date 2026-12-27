@@ -173,7 +173,7 @@ export function poseCrew(out, z, time) {
   if (z.melee) { const t = z.swing || 0, a = t > 0.72 ? (1 - t) / 0.28 : t / 0.72; put(B.uaR, lerp(0.75, 2.5, t > 0.72 ? a : a * a), 0.3 - 0.5 * (1 - a) * +(t > 0), 0.1); put(B.faR, lerp(1.35, 0.5, t > 0.72 ? 0 : 1 - a), 0.1, 0); put(B.uaL, 0.35, -0.1, -0.12); put(B.faL, 1.1, -0.2, 0); if (t > 0) add(B.chest, -0.25 * (1 - a), 0.5 * (1 - a) - 0.2 * a); }
   if (z.toss > 0) { const t = z.toss, a = sin(clamp(t, 0, 1) * PI); mix(B.uaL, a, 2.9 - t * 2.2, 0, -0.2); mix(B.faL, a, 0.9 - t * 0.7); }
   let y = 0.945 - 0.05 * w + 0.045 * abs(c1) * w, rx = -0.05 * w, ry = 0, rz = 0, dz = 0;
-  if (z.sit) { y = z.sit; rx = 0; put(B.thL, 1.42, 0.06, -0.07); put(B.thR, 1.42, -0.06, 0.07); put(B.shL, -1.0); put(B.shR, -1.0); put(B.chest, 0.02 + 0.01 * br, z.twist || 0, 0); }
+  if (z.sit) { y = z.sit; rx = 0; if (z.stand) { put(B.thL, 0.08, 0, -0.1); put(B.thR, 0.02, 0, 0.1); put(B.shL, -0.12); put(B.shR, -0.08); } else { put(B.thL, 1.42, 0.06, -0.07); put(B.thR, 1.42, -0.06, 0.07); put(B.shL, -1.0); put(B.shR, -1.0); } put(B.chest, 0.02 + 0.01 * br, z.twist || 0, 0); }
   if (z.down > 0) { const d = smooth(z.down); y = lerp(y, 0.2, d); rx = lerp(rx, 0.35, d); mix(B.thL, d, 1.45, 0, -0.25); mix(B.shL, d, -0.55); mix(B.thR, d, 1.3, 0, 0.2); mix(B.shR, d, -0.15); mix(B.chest, d, -0.15 + 0.03 * br, 0, 0.12); mix(B.head, d, -0.2 + 0.08 * br, 0, 0.2); mix(B.uaL, d, 2.6 + 0.25 * sin(time * 4), 0, -0.1); mix(B.faL, d, 0.3 + 0.3 * sin(time * 4 + 1)); mix(B.uaR, d, 0.2, 0, 0.35); mix(B.faR, d, 0.5); dz = lerp(0, 0.1, d); }
   return finish(out, z, y, rx, ry, rz, 0, dz);
 }

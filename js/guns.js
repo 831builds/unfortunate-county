@@ -1,5 +1,6 @@
 // What you can hold. Everybody finds their own copy of a gun, so nobody has to argue about the shotgun.
 import { Geo, M, hex, shade } from './geo.js';
+import { WEIRD, weirdMesh, teeMesh, hoodMesh } from './weird.js';
 
 // head, body, limb: what one bullet does there. A zombie's head takes 12, its body 20, an arm or a leg 8 (the fast ones 10, 14 and 8).
 // good: how far it keeps its full force, in meters; weak: what is left of it at twice that distance and beyond.
@@ -17,16 +18,17 @@ export const GUNS = {
   bat: { melee: true, clip: 1, spare: 0, gap: 0.62, head: 9, body: 6, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 2.2, kick: 0.7, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 1.2 },
   crowbar: { melee: true, clip: 1, spare: 0, gap: 0.42, head: 7, body: 5, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 1.9, kick: 0.5, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.7 },
   axe: { melee: true, clip: 1, spare: 0, gap: 0.95, head: 24, body: 11, limb: 12, good: 9, weak: 1, rays: 1, spread: 0, far: 2, kick: 0.9, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.9 },
+  ...WEIRD,
 };
 export const CARRY = 3; // guns at once, plus one thing to swing
 export const force = (g, part, d) => (part === 0 ? g.head : part === 1 ? g.body : g.limb) * (d <= g.good ? 1 : 1 + (g.weak - 1) * Math.min(1, (d - g.good) / g.good));
-export const ORDER = ['pistol', 'shotgun', 'rifle', 'magnum', 'fifty', 'smg', 'hammer', 'bat', 'crowbar', 'axe', 'mounted']; // phones name a gun by its place in this list, so new ones go at the end
+export const ORDER = ['pistol', 'shotgun', 'rifle', 'magnum', 'fifty', 'smg', 'hammer', 'bat', 'crowbar', 'axe', 'mounted', 'chainsaw', 'nailer', 'blower', 'tees']; // phones name a gun by its place in this list, so new ones go at the end
 export const NADES = { start: 2, most: 5, box: 3, fuse: 1.9, reach: 17, wide: 5.2 };
 
 const steel = hex(0x3c4148), dark = hex(0x1d2024), wood = hex(0x7a4a28), brass = hex(0xc49a3a), green = hex(0x46543a), glove = hex(0x2c2f35);
 // Each gun points along -z with the grip at zero. `tip` is where the flash comes out, `hand` where the left hand goes.
 export function gunMesh(kind, who) {
-  const g = new Geo();
+  const g = new Geo(); if (WEIRD[kind]) return weirdMesh(kind, g); if (kind === 'tee') return teeMesh(g); if (kind === 'hood') return hoodMesh(g);
   if (kind === 'pistol') {
     g.box(-0.016, 0.018, -0.17, 0.016, 0.056, 0.035, steel, M.metal, 0.12); g.box(-0.014, 0, -0.15, 0.014, 0.02, 0.03, dark, M.metal); g.rod('z', 0.12, 0.178, 0, 0.038, 0.009, dark, M.metal);
     g.loft([{ y: -0.1, z: 0.03, rx: 0.015, rz: 0.024, c: dark }, { y: -0.09, z: 0.028, rx: 0.017, rz: 0.026, c: dark }, { y: 0.01, z: 0.006, rx: 0.015, rz: 0.025, c: dark }], 8, M.cloth, 'y', 0.5);
