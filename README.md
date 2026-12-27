@@ -239,6 +239,8 @@ They also come in builds: heavy, thin and everything between, tall and short. An
 
 Up close, no two faces match either: sunken eyes, blotches, veins, a mouth that has been busy, and now and then half a face with the skin gone. The dogs have coats of their own, plain, patched or spotted, and still wear their collars.
 
+About every third one also has something on it from before or from the end: a cleaver, three arrows, an umbrella that went all the way through, a road sign, a traffic cone, a bear trap, a bag of groceries, a coffee, a phone that's still ringing out. They're in `js/extras.js`, one shape each, and any outfit can have any of them that fits.
+
 Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
 To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
@@ -376,6 +378,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/nooks.js` | rooms you've been in, and the trash in their doorways |
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
+| `js/extras.js` | what zombies have stuck in them or never put down |
 | `js/remains.js` | what people dropped along the road |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
 | `js/outfits.js` | what the ordinary zombies wear, and in which colors |
@@ -426,6 +429,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
 - *The road* is full of what people dropped: open suitcases, a shopping cart with the shopping next to it, bikes, traffic cones, a wagon of canned food, somebody under a sheet, a chair set up to watch. You walk right through all of it.
+- *The four of you* get dirtier too, and somebody who's badly hurt looks it from across the road.
 - *Your gun and your hands* get dirty when something bursts close to you. It dries and flakes off after a couple of minutes, sooner in the rain.
 - *The horizon*: hills in two rows, and three places that are still burning, with smoke that leans with the wind. At night you see the glow. It's part of the sky, so it costs no shapes.
 - *Rooms* have skirting, mats, and paneling in every third house. Pictures hang on the walls, some crooked, some missing with a pale patch left behind. Here and there somebody counted the days, and then stopped.

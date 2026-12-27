@@ -138,7 +138,17 @@ export function tree(W, x, z, s = 1, color = 0x4d6a2a, solid = true) {
   for (let k = 0; k < 7; k++) { const a = k * 1.05 + R() * 0.6, r = k ? (1.5 + R() * 0.7) * s : 0, y = k ? top + (1.0 + R() * 1.4) * s : top + 2.9 * s, q = (1.25 + R() * 0.45) * s, tone = shade(c, 0.75 + R() * 0.5), X = x + lean + Math.cos(a) * r, Z = z + Math.sin(a) * r; g.ball(X, y, Z, q, q * 0.78, q, tone, M.leaf, 8, 5, R); sprigs(W, X, y, Z, q, tone, 15); }
   if (solid) { drop(W, x, z, s, c); W.ghost(x - 0.24 * s, 0, z - 0.24 * s, x + 0.24 * s, 3, z + 0.24 * s); }
 }
-export function pine(W, x, z, s = 1, solid = true) { const g = W.base(x, z), R = W.R, c = shade(hex(0x35502c), 0.7 + R() * 0.5); g.loft([{ x, z, y: 0, rx: 0.3 * s, c: hex(0x4a3828) }, { x, z, y: 3 * s, rx: 0.16 * s, c: hex(0x4a3828) }], 6, M.floor); for (let k = 0; k < 6; k++) g.loft([{ x, z, y: (1.4 + k * 1.2) * s, rx: (2 - k * 0.3) * s, c: shade(c, 0.7) }, { x, z, y: (1.65 + k * 1.2) * s, rx: (1.8 - k * 0.29) * s, c }, { x, z, y: (3.2 + k * 1.2) * s, rx: 0.05, c: shade(c, 1.2) }], 9, M.leaf); if (solid) W.ghost(x - 0.25 * s, 0, z - 0.25 * s, x + 0.25 * s, 3, z + 0.25 * s); }
+// Tiers of branches: a star of tips that hang, lighter at the ends, dark underneath. Every tier is turned a little and a bit ragged
+export function pine(W, x, z, s = 1, solid = true) {
+  const g = W.base(x, z), R = W.R, c = shade(hex(0x35502c), 0.7 + R() * 0.5), b = hex(0x4a3828), L = seeded(Math.round(x * 71 + z * 29) & 65535 || 7), H = 9.4 * s, N = 8, lean = (L() - 0.5) * 0.3; g.loft([{ x, z, y: 0, rx: 0.32 * s, c: b }, { x, z, y: 0.4 * s, rx: 0.22 * s, c: b }, { x: x + lean * 0.6, z, y: 6 * s, rx: 0.1 * s, c: b }], 6, M.floor);
+  for (let k = 0; k < N; k++) {
+    const t = k / (N - 1), y = (1.5 + 6.9 * t) * s, r = (2.15 - 1.75 * Math.pow(t, 0.85)) * s * (0.9 + L() * 0.2), up = (1.75 - 0.5 * t) * s, n = 9 - (k > 4 ? 2 : 0), turn = L() * 6, X = x + lean * t, at = g.n, col = shade(c, 0.82 + 0.3 * t + L() * 0.12); g.put([X, Math.min(H, y + up), z], [0, 1, 0], shade(col, 0.8), M.leaf, 0, 0, 0);
+    for (let i = 0; i < n * 2; i++) { const a = turn + i / (n * 2) * 6.283, q = i % 2 ? 0.56 + L() * 0.1 : 0.88 + L() * 0.26, e = Math.cos(a), f = Math.sin(a), l = r * q; g.put([X + e * l, y + (i % 2 ? 0.22 : -0.16 - L() * 0.16) * r * 0.5, z + f * l], [e * 0.8, 0.6, f * 0.8], shade(col, i % 2 ? 0.72 : 1.3), M.leaf, 0, 0, 0); }
+    g.put([X, y + up * 0.22, z], [0, -1, 0], shade(col, 0.3), M.leaf, 0, 0, 0); for (let i = 0; i < n * 2; i++) { const v = (at + 1 + i) * 13; g.put(g.v.slice(v, v + 3), [0, -1, 0], shade(col, 0.42), M.leaf, 0, 0, 0); }
+    const m = at + 1 + n * 2; for (let i = 0; i < n * 2; i++) { const j = (i + 1) % (n * 2); g.i.push(at, at + 1 + j, at + 1 + i, m, m + 1 + i, m + 1 + j); }
+  }
+  if (solid) W.ghost(x - 0.25 * s, 0, z - 0.25 * s, x + 0.25 * s, 3, z + 0.25 * s);
+}
 export function bush(W, x, z, r = 0.6, color = 0x3f5a2a, h = 0.8) { const g = W.base(x, z), c = shade(hex(color), 0.8 + W.R() * 0.4); g.ball(x, h * r, z, r, h * r, r, c, M.leaf, 7, 5, W.R); g.ball(x + r * 0.5, h * r * 0.8, z + r * 0.3, r * 0.7, h * r * 0.75, r * 0.7, shade(c, 0.85), M.leaf, 6, 4, W.R); sprigs(W, x, h * r, z, r, c, 9, h); }
 
 // --- fences. gaps: where a zombie fits and you don't. ways: where anybody fits. Both are [middle, width]
