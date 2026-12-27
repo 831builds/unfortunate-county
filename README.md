@@ -233,7 +233,7 @@ In the practice yard the shotgun is on the kitchen table, the rifle is in the sh
 
 ### What they wear
 
-The ordinary zombies come in 38 outfits: thirteen you meet anywhere, three that belong to each level (a marching band by the stadium, brides in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
+The ordinary zombies come in 50 outfits: eighteen you meet anywhere (a chef, a biker, somebody straight out of the shower), four or five that belong to each level (a marching band by the stadium, brides and a judge in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
 
 They also come in builds: heavy, thin and everything between, tall and short. And everybody died in their own way, so some walk with a broken neck, some hunched over, some twitching, some half asleep and some sideways. Aiming follows the shape: a heavy one is easier to hit in the belly.
 
@@ -428,6 +428,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Front doors* have word on them from whoever came by first: a cross in a ring, a notice, two hands that didn't get in.
 - *The road* is full of what people dropped: open suitcases, a shopping cart with the shopping next to it, bikes, traffic cones, a wagon of canned food, somebody under a sheet, a chair set up to watch. You walk right through all of it.
 - *The four of you* get dirtier too, and somebody who's badly hurt looks it from across the road.
 - *Your gun and your hands* get dirty when something bursts close to you. It dries and flakes off after a couple of minutes, sooner in the rain.

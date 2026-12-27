@@ -7,7 +7,7 @@ import { holed, pane, Inside, nook } from './rooms.js';
 const UP = 3.65, IN = 0.75, EAVE = 4.5, X = 4.75, Z = 4.7, KNEE = 1.2, TOP = 2.4, K = 4.2, F = 3.0; // UP: the floor upstairs. IN: the porch. KNEE: how high the low walls under the roof are, K where they stand, F where the ceiling is flat
 class Upstairs extends Site { // the same place, one floor up. Whatever stands there also stops feet
   ghost(x0, y0, z0, x1, y1, z1) { const b = this.box(x0, z0, x1, z1); this.W.ghost(b[0], y0 + UP, b[1], b[2], y1 + UP, b[3]); if (y0 < 1.1 && y1 > 0.35 && !this.over) this.W.feet(...b); } // over: high above the stairs, where people walk underneath
-  done() { this.W.add(this.g, this.x, this.z, this.turn, UP); if (this.f.n) this.W.add(this.f, this.x, this.z, this.turn, UP, 'fine'); return this; }
+  done() { this.W.add(this.g, this.x, this.z, this.turn, UP); if (this.f.n) this.W.add(this.f, this.x, this.z, this.turn, UP, 'fine'); if (this.h.n) this.W.add(this.h, this.x, this.z, this.turn, UP, 'room'); return this; }
 }
 export function grayHouse(W, x, z, q) {
   const S = new Site(W, x, z, q), U = new Upstairs(W, x, z, q), g = S.g, f = S.f, u = U.g, paint = hex(0xc4c7cb), trim = hex(0xe9e9e6), roof = hex(0x5b5e63), stone = hex(0x8d8a84), brick = hex(0x8e4b3a), sid = [paint, M.siding], cream = Object.assign([hex(0xc9bda0), M.plaster], { room: true }), sage = Object.assign([hex(0xa9b09c), M.plaster], { room: true }), wood = hex(0x6d4a30), R = W.R;

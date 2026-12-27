@@ -24,10 +24,10 @@ export const EXTRAS = {
   shades: [HEAD, 'eyes', g => { for (const s of [-1, 1]) { g.box(s * 0.036 - 0.026, 1.625, -0.112, s * 0.036 + 0.026, 1.665, -0.1, black, M.plaster, 0.05); bar(g, [s * 0.062, 1.655, -0.1], [s * 0.086, 1.65, 0.02], 0.004, black, M.cloth); } bar(g, [-0.012, 1.655, -0.106], [0.012, 1.655, -0.106], 0.004, black, M.cloth); }],
   buds: [HEAD, 'top', g => { const c = hex(0xc83a5a); for (const s of [-1, 1]) g.ball(s * 0.092, 1.64, 0.005, 0.022, 0.045, 0.04, c, M.plaster, 8, 6); let p = null; for (let i = 0; i <= 8; i++) { const t = Math.PI * i / 8, q = [Math.cos(t) * 0.098, 1.66 + Math.sin(t) * 0.155, 0.01]; if (p) bar(g, p, q, 0.01, black, M.cloth, 0.01, 5); p = q; } }],
 };
-const NAMES = Object.keys(EXTRAS), covered = ['cap', 'visor', 'hat', 'sunhat', 'tall', 'shako', 'police', 'beanie', 'nightcap', 'santa', 'sailor', 'wester', 'helmet', 'hoodie', 'mohawk', 'afro', 'cone', 'nursecap', 'veil', 'hood', 'bun'], loaded = ['pack', 'bigpack', 'tank2', 'veil', 'cape'];
+const NAMES = Object.keys(EXTRAS), covered = ['cap', 'visor', 'hat', 'sunhat', 'tall', 'shako', 'police', 'beanie', 'nightcap', 'santa', 'sailor', 'wester', 'helmet', 'hoodie', 'mohawk', 'afro', 'cone', 'nursecap', 'veil', 'hood', 'bun', 'turban', 'toque', 'mortar', 'swimcap', 'crown', 'sweat'], loaded = ['pack', 'bigpack', 'tank2', 'veil', 'cape'];
 // What number `id` carries, or nothing. k: what it's wearing. The same on every phone
 export function extraOf(id, k) {
   let s = (id * 1597334677 + 12345) >>> 0; const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; r(); r(); if (r() > 0.36) return null; const n = NAMES[r() * NAMES.length | 0], where = EXTRAS[n][1];
-  return where === 'top' && covered.some(q => k[q]) || where === 'back' && loaded.some(q => k[q]) || where === 'eyes' && (k.mask || k.shades || k.round || k.helmet) || n === 'bag' && (k.purse || k.poms || k.bouquet || k.duster) ? null : n;
+  return where === 'top' && covered.some(q => k[q]) || where === 'back' && loaded.some(q => k[q]) || where === 'eyes' && (k.mask || k.shades || k.round || k.helmet || k.swimcap || k.net) || n === 'bag' && (k.purse || k.poms || k.bouquet || k.duster || k.gavel || k.smoker) || n === 'umbrella' && k.tube || n === 'plunger' && (k.net || k.helmet || k.mask) ? null : n;
 }
 export function extraMesh(n, R) { const [bone, , make] = EXTRAS[n], g = new Geo(); g.caps = true; g.bone = bone; make(g, R); for (let i = 0; i < g.v.length; i += 13) { g.v[i + 10] = g.v[i + 11] = bone; g.v[i + 12] = 0; } return g; }

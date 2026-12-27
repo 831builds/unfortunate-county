@@ -9,7 +9,7 @@ export const TALL = 2.75, THICK = 0.2;
 const HANG = [0x6a4a30, 0x2a2624, 0xb89a5a, 0xd8d4c8].map(hex), SKY = [0x9ab4c0, 0xd8b088, 0x6a7a98, 0xc8c4a8].map(hex), LAND = [0x5a7048, 0x3a5a4a, 0x8a6a42, 0x44586a].map(hex);
 function dress(S, ax, at, side, a, b, col, trim, top) {
   if (b - a < 0.15) return; const g = S.f, e = (p, q, y0, y1, t, c, m) => { const n = at + side * t; ax === 'x' ? g.box(p, y0, Math.min(at, n), q, y1, Math.max(at, n), c, m) : g.box(Math.min(at, n), y0, p, Math.max(at, n), y1, q, c, m); }; const L = b - a;
-  let r = Math.abs(Math.sin(at * 127.1 + a * 311.7 + side * 17.3) * 43758.5453) % 1; const R = () => (r = (r * 9301 + 0.49297) % 1);
+  let r = Math.abs(Math.sin(at * 127.1 + a * 311.7 + side * 17.3 + (S.x || 0) * 3.17 + (S.z || 0) * 7.71) * 43758.5453) % 1; const R = () => (r = (r * 9301 + 0.49297) % 1);
   e(a, b, 0.03, 0.15, 0.022, shade(trim, 0.92), M.plaster); if (col.panel) { e(a, b, 0.15, Math.min(0.9, top), 0.01, col.panel, M.plaster); if (top > 1) e(a, b, 0.9, 0.955, 0.03, shade(trim, 0.92), M.plaster); }
   if (L < 1.3 || top < 9) return; for (let n = Math.min(3, Math.floor(L / 1.7) || 1), k = 0; k < n; k++) { if (R() < 0.42) continue;
     const flip = (ax === 'x') === (side > 0), w = 0.17 + R() * 0.2, h = 0.17 + R() * 0.17, u = a + L * (k + 0.5) / n + (R() - 0.5) * 0.3, y = 1.52 + R() * 0.16, tilt = R() < 0.3 ? (R() - 0.5) * 0.5 : (R() - 0.5) * 0.04, c = Math.cos(tilt), s = Math.sin(tilt), P = (p, q, t) => { const x = u + (flip ? p : -p) * c - q * s, v = y + p * s + q * c, n2 = at + side * t; return ax === 'x' ? [x, v, n2] : [n2, v, x]; };
@@ -66,7 +66,7 @@ const VEC = { n: 0, w: 1, s: 2, e: 3 };
 export class Inside {
   constructor(S, R, lit) { this.S = S; this.R = R; this.lit = lit; S.spots ||= []; S.lamps ||= []; }
   put(name, x, z, r, arg) { // r: quarter turns. 0 looks towards +z
-    const g = new Geo(), q = FURN[name](g, arg, this.R, this.low), S = this.S, c = [1, 0, -1, 0][r], s = [0, 1, 0, -1][r], at = (a, b) => [a * c + b * s + x, -a * s + b * c + z]; S.g.add(g, x, 0.03, z, r * Math.PI / 2);
+    const g = new Geo(), q = FURN[name](g, arg, this.R, this.low), S = this.S, c = [1, 0, -1, 0][r], s = [0, 1, 0, -1][r], at = (a, b) => [a * c + b * s + x, -a * s + b * c + z]; S.h.add(g, x, 0.03, z, r * Math.PI / 2);
     for (const [x0, y0, z0, x1, y1, z1] of q.solid || []) { const [a, b] = at(x0, z0), [d, e] = at(x1, z1); S.ghost(Math.min(a, d), y0, Math.min(b, e), Math.max(a, d), y1, Math.max(b, e)); } for (const [kind, a, y, b] of q.spots || []) S.spots.push([kind, ...at(a, b), y + 0.03, r]);
   }
   wall(name, rect, side, along, arg) { const [x0, z0, x1, z1] = rect; side === 'n' ? this.put(name, along, z0, 0, arg) : side === 's' ? this.put(name, along, z1, 2, arg) : side === 'w' ? this.put(name, x0, along, 1, arg) : this.put(name, x1, along, 3, arg); }
@@ -84,7 +84,7 @@ export class Inside {
     if (type === 'utility') { W('washer', a, l - 0.85); W('rack', a, 1.75); if (o.boxes !== false) W('boxes', b, w - 0.75); this.floor('floor', X(w - 0.7), Z(l - 0.6)); }
     if (type === 'store') { W('rack', a, 1.0); W('rack', a, Math.min(l - 0.9, 2.7)); if (o.boxes !== false) W('boxes', c, w * 0.5); this.floor('floor', X(w - 0.7), Z(l * 0.5)); }
     // what people leave on the floor when they go in a hurry
-    const g = this.S.g, R = this.R; for (let i = Math.min(9, w * l / 2.2 | 0); i-- > 0;) { const x = x0 + 0.3 + R() * (w - 0.6), z = z0 + 0.3 + R() * (l - 0.6), t = R() * 6.3, p = 0.1 + R() * 0.12, q = p * 1.35, y = 0.046 + i * 0.0015, c = Math.cos(t), s = Math.sin(t), k = R(), at = (u, v) => [x + u * c + v * s, y, z - u * s + v * c]; if (k < 0.75) g.quad(at(-p, q), at(p, q), at(p, -q), at(-p, -q), shade(k < 0.45 ? hex(0xc9c3b2) : [hex(0x7a4a3c), hex(0x4a5a66), hex(0x8a7a52)][i % 3], 0.75 + R() * 0.3), M.cloth); else if (k < 0.88) g.rod('x', x - 0.09, x + 0.09, 0.075, z, 0.035, hex(0x4a6a3a), M.metal, 7); else g.rod('z', -z - 0.06, -z + 0.06, x, 0.075, 0.034, steel, M.metal, 7); }
+    const g = this.S.h, R = this.R; for (let i = Math.min(9, w * l / 2.2 | 0); i-- > 0;) { const x = x0 + 0.3 + R() * (w - 0.6), z = z0 + 0.3 + R() * (l - 0.6), t = R() * 6.3, p = 0.1 + R() * 0.12, q = p * 1.35, y = 0.046 + i * 0.0015, c = Math.cos(t), s = Math.sin(t), k = R(), at = (u, v) => [x + u * c + v * s, y, z - u * s + v * c]; if (k < 0.75) g.quad(at(-p, q), at(p, q), at(p, -q), at(-p, -q), shade(k < 0.45 ? hex(0xc9c3b2) : [hex(0x7a4a3c), hex(0x4a5a66), hex(0x8a7a52)][i % 3], 0.75 + R() * 0.3), M.cloth); else if (k < 0.88) g.rod('x', x - 0.09, x + 0.09, 0.075, z, 0.035, hex(0x4a6a3a), M.metal, 7); else g.rod('z', -z - 0.06, -z + 0.06, x, 0.075, 0.034, steel, M.metal, 7); }
   }
 }
 

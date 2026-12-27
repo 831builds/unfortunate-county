@@ -21,12 +21,12 @@ export class World {
   sign(text, x, y, z, s, c, turn = 0, m = 0, kind = 'fine') { const k = new Geo(), wide = letters(k, text, 0, 0, 0, s, c, m) - s, o = new Geo(); o.add(k, -wide / 2, 0, 0); this.add(o, x, z, turn, y, kind); return wide; }
   covered(x, z) { if (!this.map) { this.map = new Map(); for (const s of this.solids) if (s[1] < 0.3) for (let i = Math.floor(s[0] / 4 - 0.02); i <= Math.floor(s[3] / 4 + 0.02); i++) for (let j = Math.floor(s[2] / 4 - 0.02); j <= Math.floor(s[5] / 4 + 0.02); j++) { const k = i * 4096 + j, l = this.map.get(k); l ? l.push(s) : this.map.set(k, [s]); } } return (this.map.get(Math.floor(x / 4) * 4096 + Math.floor(z / 4)) || []).some(s => x > s[0] - 0.05 && x < s[3] + 0.05 && z > s[2] - 0.05 && z < s[5] + 0.05); } // is something standing here?
   grows(x, z) { return !this.covered(x, z) && !this.bare.some(([a, b, c, d]) => x > a && x < c && z > b && z < d); }
-  parts() { const far = { base: 170, fine: 46, grass: 34, air: 170 }; return [...this.layers].map(([k, g]) => { const kind = k.split(' ')[0]; return { g, reach: far[kind], grass: kind === 'grass', bare: kind === 'fine' || kind === 'air' }; }); }
+  parts() { const far = { base: 170, room: 72, fine: 46, grass: 34, air: 170 }; return [...this.layers].map(([k, g]) => { const kind = k.split(' ')[0]; return { g, reach: far[kind], grass: kind === 'grass', bare: kind === 'fine' || kind === 'air' }; }); }
 }
 
 // One building, made around its own middle with the front towards +z, then turned a quarter at a time. q: 0 faces south, 1 east, 2 north, 3 west
 export class Site {
-  constructor(W, x, z, q = 0) { this.W = W; this.x = x; this.z = z; this.q = q; this.g = new Geo(); this.f = new Geo(); this.turn = q * Math.PI / 2; this.s = [0, 1, 0, -1][q]; this.c = [1, 0, -1, 0][q]; }
+  constructor(W, x, z, q = 0) { this.W = W; this.x = x; this.z = z; this.q = q; this.g = new Geo(); this.f = new Geo(); this.h = new Geo(); /* h: furniture, which nobody sees from the other end of the street */ this.turn = q * Math.PI / 2; this.s = [0, 1, 0, -1][q]; this.c = [1, 0, -1, 0][q]; }
   at(x, z) { return [x * this.c + z * this.s + this.x, -x * this.s + z * this.c + this.z]; }
   box(x0, z0, x1, z1) { const [a, b] = this.at(x0, z0), [c, d] = this.at(x1, z1); return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)]; }
   ghost(x0, y0, z0, x1, y1, z1) { const [a, b, c, d] = this.box(x0, z0, x1, z1); this.W.ghost(a, y0, b, c, y1, d); }
@@ -34,7 +34,7 @@ export class Site {
   feet(x0, z0, x1, z1) { this.W.feet(...this.box(x0, z0, x1, z1)); }
   block(x0, y0, z0, x1, y1, z1, c, m = 0, t = 0) { this.g.box(x0, y0, z0, x1, y1, z1, c, m, t); this.ghost(x0, y0, z0, x1, y1, z1); }
   sign(text, x, y, z, s, c, m = 0) { const k = new Geo(), w = letters(k, text, 0, 0, 0, s, c, m) - s; this.g.add(k, x - w / 2, y, z); }
-  done() { this.W.add(this.g, this.x, this.z, this.turn); if (this.f.n) this.W.add(this.f, this.x, this.z, this.turn, 0, 'fine'); return this; }
+  done() { this.W.add(this.g, this.x, this.z, this.turn); if (this.f.n) this.W.add(this.f, this.x, this.z, this.turn, 0, 'fine'); if (this.h.n) this.W.add(this.h, this.x, this.z, this.turn, 0, 'room'); return this; }
 }
 
 const GLASS = hex(0x1a2029), LIT = hex(0xffc27a), BOARD = hex(0xa07c4c);
@@ -56,7 +56,15 @@ export function windowOn(S, w, d, side, u, wide, y0, y1, trim, how = '') { // ho
   if (how !== 'boards') drape(S, W2, D2, side, a, y0, b, y1, 0.012, how === 'lit');
   if (how === 'boards') for (let k = 0; k < 3; k++) { const y = y0 + (y1 - y0) * (0.18 + k * 0.32), t = (S.W.R() - 0.5) * 0.1; put(S.g, W2, D2, side, a - 0.16, y - 0.09 + t, 0.05, b + 0.16, y + 0.09 + t, 0.08, shade(BOARD, 0.8 + S.W.R() * 0.4), M.floor); }
 }
-export function doorOn(S, w, d, side, u, color, trim, y = 0, wide = 1) { const W2 = w / 2, D2 = d / 2, a = u - wide / 2, b = u + wide / 2, h = y + 2.1; put(S.g, W2, D2, side, a - 0.1, y, 0, b + 0.1, h + 0.1, 0.045, trim); put(S.g, W2, D2, side, a, y + 0.02, 0.03, b, h, 0.07, color, M.plaster); put(S.f, W2, D2, side, b - 0.16, y + 0.98, 0.07, b - 0.08, y + 1.06, 0.13, hex(0xb89a50), M.metal); for (const v of [0.25, 1.2]) put(S.f, W2, D2, side, a + 0.16, y + v, 0.07, b - 0.2, y + v + 0.7, 0.085, shade(color, 0.8), M.plaster); }
+// Whoever came by first left word on the door: a cross in a ring (nobody home), a hand that didn't get in, or a notice nobody read
+function word(S, W2, D2, side, u, y, o) {
+  const R = seeded((Math.round(Math.abs(u * 613 + y * 97 + S.x * 41 + S.z * 73 + side.charCodeAt(0) * 11)) & 65535) + 5), k = R(), P = (a, b) => side === 'f' ? [a, b, D2 + o] : side === 'b' ? [a, b, -D2 - o] : side === 'r' ? [W2 + o, b, a] : [-W2 - o, b, a], flip = side === 'b' || side === 'r', Q = (p, c, m) => S.f.quad(...(flip ? p.slice().reverse() : p).map(q => P(...q)), c, m);
+  const line = (x0, y0, x1, y1, w, c, m) => { const l = Math.hypot(x1 - x0, y1 - y0) || 1, e = -(y1 - y0) / l * w, f = (x1 - x0) / l * w; Q([[x0 - e, y0 - f], [x1 - e, y1 - f], [x1 + e, y1 + f], [x0 + e, y0 + f]], c, m); };
+  if (k < 0.4) { const c = [hex(0xb8401c), hex(0xc8a02a), hex(0xc8c4b8)][R() * 3 | 0], r = 0.2 + R() * 0.06, Y = y + 1.35 + R() * 0.12, t = (R() - 0.5) * 0.4, v = (a, l) => [u + Math.cos(a) * l, Y + Math.sin(a) * l]; for (const a of [0.78, 2.36]) line(...v(a + t, r * 1.15), ...v(a + t + Math.PI, r * 1.05), 0.019, c, M.plaster); for (let i = 0; i < 15; i++) line(...v(i / 16 * 6.283 + t, r * (1 + 0.04 * Math.sin(i * 2))), ...v((i + 1.12) / 16 * 6.283 + t, r * (1 + 0.04 * Math.sin(i * 2 + 2))), 0.017, c, M.plaster); for (let i = 0; i < 3; i++) { const x = u + (R() - 0.5) * r * 1.6, d = Y - r * (0.3 + R() * 0.6); line(x, d, x + 0.004, d - 0.08 - R() * 0.2, 0.005, c, M.plaster); } }
+  else if (k < 0.62) { const c = hex(0x4a0f0c); for (let h = 0; h < 2; h++) { const x = u + (h - 0.5) * 0.3 + (R() - 0.5) * 0.1, Y = y + 1.15 + R() * 0.35, s = 0.3 + R() * 0.5; for (let i = 0; i < 4; i++) line(x + (i - 1.5) * 0.026, Y + 0.05 + (i % 3 ? 0.03 : 0), x + (i - 1.5) * 0.034 + (R() - 0.5) * 0.05, Y - s * (0.7 + R() * 0.5), 0.009, c, M.gore); line(x, Y + 0.02, x, Y - 0.07, 0.045, c, M.gore); } }
+  else if (k < 0.74) { const c = [hex(0xd0ccb8), hex(0xc8b050), hex(0xb0c0b8)][R() * 3 | 0], x = u + (R() - 0.5) * 0.1, Y = y + 1.4; Q([[x - 0.11, Y - 0.15], [x + 0.11, Y - 0.16], [x + 0.11, Y + 0.14], [x - 0.11, Y + 0.15]], c, M.plaster); }
+}
+export function doorOn(S, w, d, side, u, color, trim, y = 0, wide = 1) { const W2 = w / 2, D2 = d / 2, a = u - wide / 2, b = u + wide / 2, h = y + 2.1; put(S.g, W2, D2, side, a - 0.1, y, 0, b + 0.1, h + 0.1, 0.045, trim); put(S.g, W2, D2, side, a, y + 0.02, 0.03, b, h, 0.07, color, M.plaster); put(S.f, W2, D2, side, b - 0.16, y + 0.98, 0.07, b - 0.08, y + 1.06, 0.13, hex(0xb89a50), M.metal); for (const v of [0.25, 1.2]) put(S.f, W2, D2, side, a + 0.16, y + v, 0.07, b - 0.2, y + v + 0.7, 0.085, shade(color, 0.8), M.plaster); word(S, W2, D2, side, u, y, 0.092); }
 
 // A pitched roof over a box. along: 'x' means the ridge runs left to right. hip: slopes on all four sides
 export function pitched(S, x0, z0, x1, z1, h, rise, along, roof, trim, wall, { e = 0.5, hip = false, solid = true, y = 0 } = {}) {
@@ -97,7 +105,7 @@ export function enter(S, o, H) {
 }
 // A porch in front of a front door: deck, posts, rails with a way in, and its own little roof
 export function porch(S, D2, { u = 0, w = 4, deep = 2, gable = true, rail = true, lamp = false }, trim, roof, paint, open = false) {
-  const g = S.g, f = S.f, a = u - w / 2, b = u + w / 2, z1 = D2 + deep, deck = hex(0x877662), way = 0.75; g.box(a, 0, D2, b, 0.13, z1, deck, M.floor); g.box(u - way, 0, z1, u + way, 0.07, z1 + 0.4, deck, M.floor); for (const x of w > 4.6 ? [a + 0.08, u - way - 0.08, u + way + 0.08, b - 0.08] : [a + 0.08, b - 0.08]) { g.box(x - 0.08, 0.13, z1 - 0.2, x + 0.08, 2.5, z1 - 0.04, trim); S.ghost(x - 0.08, 0, z1 - 0.2, x + 0.08, 2.5, z1 - 0.04); }
+  S.W.bare.push(S.box(u - w / 2, D2, u + w / 2, D2 + deep + 0.4)); const g = S.g, f = S.f, a = u - w / 2, b = u + w / 2, z1 = D2 + deep, deck = hex(0x877662), way = 0.75; g.box(a, 0, D2, b, 0.13, z1, deck, M.floor); g.box(u - way, 0, z1, u + way, 0.07, z1 + 0.4, deck, M.floor); for (const x of w > 4.6 ? [a + 0.08, u - way - 0.08, u + way + 0.08, b - 0.08] : [a + 0.08, b - 0.08]) { g.box(x - 0.08, 0.13, z1 - 0.2, x + 0.08, 2.5, z1 - 0.04, trim); S.ghost(x - 0.08, 0, z1 - 0.2, x + 0.08, 2.5, z1 - 0.04); }
   if (gable && open) { // with a room behind the wall: the roof stops at the wall, and only the part above the ceiling goes on into the big roof
     pitched(S, a, D2 + 0.2, b, z1, 2.55, w * 0.24, 'z', roof, trim, paint, { e: 0.25, solid: false }); const hi = 2.55 + w * 0.24, t = (TALL + 0.03 - 2.45) / (hi - 2.45), l = a - 0.25 + (u - a + 0.25) * t, r = 2 * u - l, y = TALL + 0.03, z0 = D2 - 0.65; g.quad([r, y, D2], [r, y, z0], [u, hi, z0], [u, hi, D2], roof, M.shingle); g.quad([l, y, z0], [l, y, D2], [u, hi, D2], [u, hi, z0], roof, M.shingle);
   } else if (gable) pitched(S, a, D2 - 0.4, b, z1, 2.55, w * 0.24, 'z', roof, trim, paint, { e: 0.25, solid: false }); else { g.quad([a - 0.25, 2.42, z1 + 0.25], [b + 0.25, 2.42, z1 + 0.25], [b + 0.25, 2.8, D2], [a - 0.25, 2.8, D2], roof, M.shingle); g.quad([b + 0.25, 2.38, z1 + 0.25], [a - 0.25, 2.38, z1 + 0.25], [a - 0.25, 2.72, D2], [b + 0.25, 2.72, D2], trim); g.box(a - 0.25, 2.34, z1 + 0.18, b + 0.25, 2.46, z1 + 0.27, trim); }

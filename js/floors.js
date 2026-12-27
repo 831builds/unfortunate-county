@@ -6,12 +6,12 @@ import { holed, gap, pane, Inside, TALL, THICK, nook, papered } from './rooms.js
 export const UP = 2.85, ROOM = 2.65, TOP = 2.46, WIDE = 1.3, RUN = 3.5; // where the floor upstairs is, how high the walls on it are, where the ceiling hangs (just under the roof), how wide and long the stairs are
 // The same building, one floor up. Boxes above a floor find out by themselves that they only matter upstairs (buildLevel in level.js)
 export const above = (S, y = UP) => Object.assign(Object.create(S), {
-  g: new Geo(), f: new Geo(), spots: [], lamps: [], doors: [],
+  g: new Geo(), f: new Geo(), h: new Geo(), spots: [], lamps: [], doors: [],
   ghost(x0, y0, z0, x1, y1, z1) { S.ghost(x0, y0 + y, z0, x1, y1 + y, z1); },
   sill(x0, y0, z0, x1, y1, z1) { const [a, b, c, d] = S.box(x0, z0, x1, z1); S.W.solids.push(Object.assign([a, y0 + y, b, c, y1 + y, d], { step: true })); S.W.only.push(Object.assign([a, y, b, c, y + 1, d], { crew: true, lv: 1 })); },
   feet(x0, z0, x1, z1) { const [a, b, c, d] = S.box(x0, z0, x1, z1); S.W.only.push(Object.assign([a, y, b, c, y + 1, d], { lv: 1 })); },
   block(x0, y0, z0, x1, y1, z1, c, m = 0, t = 0) { this.g.box(x0, y0, z0, x1, y1, z1, c, m, t); this.ghost(x0, y0, z0, x1, y1, z1); },
-  done() { S.g.add(this.g, 0, y, 0, 0); S.f.add(this.f, 0, y, 0, 0); S.spots.push(...this.spots.map(([k, x, z, h, r]) => [k, x, z, h + y, r])); S.lamps.push(...this.lamps.map(([x, h, z, ...q]) => [x, h + y, z, ...q])); S.doors.push(...this.doors.map(d => ({ ...d, y: (d.y || 0) + (d.glass ? 0 : y), lv: 1 }))); },
+  done() { S.g.add(this.g, 0, y, 0, 0); S.f.add(this.f, 0, y, 0, 0); S.h.add(this.h, 0, y, 0, 0); S.spots.push(...this.spots.map(([k, x, z, h, r]) => [k, x, z, h + y, r])); S.lamps.push(...this.lamps.map(([x, h, z, ...q]) => [x, h + y, z, ...q])); S.doors.push(...this.doors.map(d => ({ ...d, y: (d.y || 0) + (d.glass ? 0 : y), lv: 1 }))); },
 });
 // Slopes and upper floors for level.js, turned with the house. y0 is the height at z0, y1 at z1
 export function region(S, list, x0, z0, x1, z1, y0, y1) {
