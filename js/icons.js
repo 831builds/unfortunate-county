@@ -2,6 +2,7 @@
 const s = (box, d) => `<svg viewBox="0 0 ${box}" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`, gun = d => s('48 20', d);
 export const ICON = {
   door: s('24 24', 'M4 21V2h12v2l4 1.5v15.5h2v1.5H2V21zm3-16.5V21h7V4.5zM11 12h2v2h-2zM16 6v15h2.5V6.9z'),
+  bus: s('24 24', 'M3 5l2-2h14l2 2v13h-2v2h-3v-2H8v2H5v-2H3zm2 1v6h6V6zm8 0v6h6V6zM6 14v2h3v-2zm9 0v2h3v-2z'),
   band: s('24 24', 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'),
   pistol: gun('M13 4h24v6H25c0 3-3 3-5 3l-1 6h-7l2-9h-1z'), shotgun: gun('M1 11l12-4h33v3H33v3H20v-2h-5L3 17H1z'), rifle: gun('M1 8h15V6h13v2h17v2H29v2h-5l2 7h-4l-2-7h-3l-2 4h-4l1-4H9l-7 4H1z'), magnum: gun('M2 5h24v2h4l2-2h3l1 5c3 1 5 5 6 8h-7c-1-3-2-5-5-5h-3l-1 2h-4v-2h2v-2H16l-1-2H2z'), fifty: gun('M6 3h32v8H27c0 3-3 4-5 4v4h-9l2-8H6z'), smg: gun('M1 8h7V5h24v3h13v7h-3v-4H32v2h-5l1 6h-5l-1-6h-4v7h-5v-7H8V9H1z'),
   hammer: s('24 24', 'M3 7l5-4 8 3 1-2 3 1-2 6-3-1 1-2-4-1L7 21l-3-2L11 7 7 6 5 9z'), bat: s('24 24', 'M18 2c2-1 5 2 4 4L9 18l-3 1-2 3-2-2 3-2 1-3z'), crowbar: s('24 24', 'M15 2c4 0 7 3 6 7l-2 0c0-3-2-5-4-5-2 0-3 1-4 3L5 22l-3-1L9 6c1-3 3-4 6-4z'), axe: s('24 24', 'M14 3l2-1 1 2c3 0 5 2 5 5-2-1-4 0-5 2l-3-4L5 22l-3-1L13 6z'),

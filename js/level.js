@@ -1,17 +1,17 @@
 // Where you are: which level is on, its boxes, what a shot touches, and the ways around things. The places themselves are in yard.js and street.js.
 import { clamp, hitBox } from './math.js';
 import { setRigs, rigBoxes } from './boom.js';
-import { setDoors } from './doors.js';
+import { DOORS, setDoors } from './doors.js';
 import { JEEP } from './jeep.js';
 import yard from './yard.js';
 import street from './street.js';
 
 export const LEVELS = { street, yard };
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
-export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; // these change together, and everybody who imports them sees the new ones
+export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = [], HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
   LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); lanes = [0, 1, 2, 3].map(() => new Int32Array(NX * NZ));
-  HIGH = LEVEL.HIGH || []; setDoors(LEVEL.DOORS); setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
+  HIGH = LEVEL.HIGH || []; setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {
@@ -64,7 +64,7 @@ export function rayWorld(solids, o, d, most) { // how far you can see or shoot f
 
 // --- the way around things: for each player, every spot knows which way is closer ---
 export const cellOf = (x, z) => clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
-function cells(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(j * NX + i); } }
+export function cells(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(j * NX + i); } }
 export function blockedCells(walk, r = 0.27) { const b = new Uint8Array(NX * NZ); for (const s of walk) cells(s, r, k => { b[k] = 1; }); return b; }
 export function doorCells(boxes, r = 0.27) { const b = new Uint8Array(NX * NZ); boxes.forEach((s, i) => cells(s, r, k => { b[k] = i + 1; })); return b; } // which door a spot belongs to
 const COST = [0, DETOUR / 3 | 0, DETOUR, DETOUR * 1.6 | 0]; // extra steps for a way in: glass or a door that is only shut, boards, and boards with a crowd in front

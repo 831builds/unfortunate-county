@@ -20,7 +20,7 @@ export class Rigs {
   }
   // The real surface of a car or barrel near the end of a shot: { t, p, n, m, c, rig, live } or null. live: this sets it off
   // how far a shot gets before the car you can drive stops it
-  stop(o, d, most) { if (this.inside || Math.hypot(o[0] - this.car.x, o[2] - this.car.z) > most + 3) return most; const q = this.at(o, d, 0, most, true); return q ? q.t : most; }
+  stop(o, d, most) { if (this.bus) most = Math.min(most, hitBox(this.bus, o, d, most)); if (this.inside || Math.hypot(o[0] - this.car.x, o[2] - this.car.z) > most + 3) return most; const q = this.at(o, d, 0, most, true); return q ? q.t : most; }
   at(o, d, t0, far = 0, only = false) {
     let best = null; for (const w of RIGS) {
       const jeep = w.kind === 'jeep'; if (only && !jeep || jeep && this.inside) continue; const r = jeep ? { ...w, x: this.car.x, z: this.car.z, turn: -this.car.yaw } : w; const gone = this.gone >> r.id & 1; if (gone && r.kind === 'barrel') continue; const X = o[0] + d[0] * t0 - r.x, Z = o[2] + d[2] * t0 - r.z; if (!only && X * X + Z * Z > 9) continue; const c = Math.cos(r.turn), s = Math.sin(r.turn), into = (x, z) => [x * c - z * s, x * s + z * c], [ox, oz] = into(o[0] - r.x, o[2] - r.z), [dx, dz] = into(d[0], d[2]), q = trace(rigMesh(r, gone), [ox, o[1], oz], [dx, d[1], dz], only ? 0 : Math.max(0, t0 - 0.4), only ? far : Math.min(t0 + 1.2, best ? best.t : 1e9)); if (!q) continue;

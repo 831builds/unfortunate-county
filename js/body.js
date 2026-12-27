@@ -147,7 +147,7 @@ export function poseCrew(out, z, time) {
   put(B.thL, s1 * k * w, 0, -0.05); put(B.shL, -(max(0, c1) * 1.15 + 0.25) * w - 0.04); put(B.thR, -s1 * k * w + 0.06, 0, 0.05); put(B.shR, -(max(0, -c1) * 1.15 + 0.25) * w - 0.08);
   const pit = clamp(z.pitch || 0, -0.9, 0.9), kick = z.kick || 0; put(B.chest, -0.1 * w + pit * 0.45 + 0.015 * br + kick * 0.1, -0.3 + 0.1 * s1 * w, 0); put(B.head, 0.04 + pit * 0.4 + 0.05 * w, 0.3 - 0.1 * s1 * w, 0);
   put(B.uaR, 1.0 + pit * 0.25 + kick * 0.25, 0.42, 0.04); put(B.faR, 0.55 - kick * 0.2 + 0.02 * br, 0.12, 0); put(B.uaL, 1.05 + pit * 0.25, -0.42, 0.05); put(B.faL, z.long ? 0.42 : 0.55, -0.4, 0);
-  if (z.reload > 0) { const t = sin(z.reload * PI); mix(B.uaL, t, 0.5, -0.2, 0); mix(B.faL, t, 1.5, -0.4, 0); mix(B.faR, t, 1.0, 0.3, 0); add(B.head, -0.25 * t); }
+  if (z.free) z.free(p, c1, s1, w); if (z.reload > 0) { const t = sin(z.reload * PI); mix(B.uaL, t, 0.5, -0.2, 0); mix(B.faL, t, 1.5, -0.4, 0); mix(B.faR, t, 1.0, 0.3, 0); add(B.head, -0.25 * t); }
   if (z.melee) { const t = z.swing || 0, a = t > 0.72 ? (1 - t) / 0.28 : t / 0.72; put(B.uaR, lerp(0.75, 2.5, t > 0.72 ? a : a * a), 0.3 - 0.5 * (1 - a) * +(t > 0), 0.1); put(B.faR, lerp(1.35, 0.5, t > 0.72 ? 0 : 1 - a), 0.1, 0); put(B.uaL, 0.35, -0.1, -0.12); put(B.faL, 1.1, -0.2, 0); if (t > 0) add(B.chest, -0.25 * (1 - a), 0.5 * (1 - a) - 0.2 * a); }
   if (z.toss > 0) { const t = z.toss, a = sin(clamp(t, 0, 1) * PI); mix(B.uaL, a, 2.9 - t * 2.2, 0, -0.2); mix(B.faL, a, 0.9 - t * 0.7); }
   let y = 0.945 - 0.05 * w + 0.045 * abs(c1) * w, rx = -0.05 * w, ry = 0, rz = 0, dz = 0;
@@ -156,6 +156,10 @@ export function poseCrew(out, z, time) {
   return finish(out, z, y, rx, ry, rz, 0, dz);
 }
 
+// Somebody without a gun. wave: 0 to 1, both arms up and shouting. scared: hands near the face
+export function poseSoul(out, z, time) {
+  z.free = (p, c1, s1, w) => { const a = z.wave || 0, k = sin(time * 9 + 1), f = z.scared || 0; put(B.uaR, lerp(lerp(-s1 * 0.8 * w + 0.1, 1.5, f), 2.75 + 0.25 * k, a), lerp(0, 0.5 * f, 1 - a), 0.14); put(B.faR, lerp(lerp(0.3 + 0.7 * w, 1.7, f), 0.45 + 0.35 * k, a), 0, 0); put(B.uaL, lerp(lerp(s1 * 0.8 * w + 0.1, 1.45, f), 2.7 - 0.25 * k, a), lerp(0, -0.5 * f, 1 - a), -0.14); put(B.faL, lerp(lerp(0.3 + 0.7 * w, 1.75, f), 0.45 - 0.35 * k, a), 0, 0); if (f) add(B.chest, -0.22 * f, 0, 0); }; return poseCrew(out, z, time);
+}
 // Two hands on a gun. The gun is placed first, in front of the chest and pointing where they look, and both arms are bent to reach it.
 export function holdGun(out, z, gun, hand) {
   const long = z.long, t = z.reload > 0 ? sin(clamp(z.reload, 0, 1) * PI) : 0, kick = z.kick || 0;

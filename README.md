@@ -12,13 +12,26 @@ This file is the plan. Read it before each building step, and update it as soon 
 
 ## Where it stands
 
-Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies that arrive in waves. Whoever starts a game picks the place, and everybody who joins goes there.
+Two places to play. **Tuttle Street** is the first real level: three blocks of houses and apartments, about 340 meters from end to end, with every road out blocked by something. Nine of the 24 buildings right by the street are open. In the gray one with the steep gable, the front door leads to a flight of stairs and an apartment under the roof. The **practice yard** is the old test block: a house, a shed, a warehouse next door and a road around it, with doors you can board up. Both have the car, six guns, four things to swing, grenades, cars and barrels that blow up, and zombies. In the yard they arrive in waves. On the street an armored bus sets the pace. Whoever starts a game picks the place, and everybody who joins goes there.
 
 The street is being built in three steps:
 
 1. **The street itself** (done, December 26, 2026): roads, blockades, about 40 buildings from the outside, the health bar at the top.
 2. **Going inside** (done, December 26, 2026): about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
-3. **Holding out** (done, December 26, 2026): hordes, with a siren and a short time to get ready. Windows can be shot through and boarded up like doors.
+3. **Holding out** (done, December 26, 2026): hordes, and windows that can be shot through and boarded up like doors.
+4. **The armored bus** (done, December 27, 2026): see below. It replaced the timed hordes on the street.
+
+### The armored bus
+
+It starts at the south end of the street and drives very slowly to the north end. A trip takes about nine minutes.
+
+1. Somebody shouts for help from a house. You hear which side it comes from, a speech bubble points there, and a yellow dot shows on the compass. The bus stops at that house.
+2. Go in and find them. They need 30 seconds to pack, and only while somebody is in the house with them.
+3. That's when the horde comes. It goes for the players in the house, not for the bus. Shut the door, board what you can, shoot through the gaps.
+4. Walk them to the back of the bus. They follow whoever is closest, and run the last stretch on their own.
+5. After five rescues comes the end of the road. The bus needs 60 seconds to clear the wreck, and you hold them off. Then you've won.
+
+The numbers are `BUS` at the top of `js/bus.js`, and the size of a crowd is `swarm` in `js/sim.js`.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -42,7 +55,7 @@ Made by the owner:
 | Gore | More of it. Heads burst |
 | Warehouse | A business and industrial warehouse next door |
 | Language | English or Spanish, with a button on the main menu. The phone remembers it, a phone set to Spanish starts in Spanish, and everybody in a room reads their own |
-| Hordes | On the street every third wave is a horde: a siren, 45 seconds to find a house, then about one and a half times as many zombies, from two sides, a third of them faster than you walk. Two or three work on one door, the rest look for another way in. Hold out and the supplies come back. Never more than 24 on the screen, like any big wave |
+| The bus | A big armored bus drives very slowly from one end of the street to the other. When somebody shouts for help in a building, it stops there. Bring that person to the bus, and defend the bus and the person. The horde goes for the players in the house, not straight for the bus |
 | Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
 | Doors and windows | Every house you can enter has its door standing open. From inside it can be shut, then boarded. Glass breaks when you shoot it, for everybody, and stays broken. A shut door without boards holds one zombie about eight seconds, glass holds it for one blow, and it climbs in through big ground floor windows |
 | Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
@@ -73,10 +86,18 @@ Picked while building, easy to change:
 - **Everybody starts with** a pistol (12 and 60 spare) and a hammer, which never runs out. A box of ammo gives 36 for the pistol, more than for most other guns.
 - **Wood:** six piles, 4 pieces each, again after 40 seconds. You can carry 12. A door takes 4 boards, the shed 5, a loading door 8. One tap nails them all up, about three a second.
 - **Boards:** each one takes 8 blows. One zombie needs about 40 seconds for a full door, four need about 14. They look for another way in first, and only go for the boards when the way around is long. You can shoot through the gaps. Boards can be taken down again, and the wood comes back.
-- **The car:** four seats. Passengers shoot, the driver can't. From 6 meters a second it kills what it hits, and every hit slows it. Three shots in the engine or the gas tank blow it up, which costs the people inside 40 health and throws them out. When the driver leaves or drops out, the next one in the car takes the wheel. A new car comes with the next wave.
+- **The car:** four seats. Passengers shoot, the driver can't. From 6 meters a second it kills what it hits, and every hit slows it. Three shots in the engine or the gas tank blow it up, which costs the people inside 40 health and throws them out. When the driver leaves or drops out, the next one in the car takes the wheel. A new car comes with the next wave, or after the next rescue.
+- **Rescues:** five a trip, from different houses each time, and the gray house is always one of them. There are six people to save, and each has things to say.
+- **The bus can be lost.** It takes 240 blows. Zombies only bother with it when they're right next to it and none of you is near, four at a time, and a few more at the end of the road. One piece of wood repairs a tenth of it, and every rescue repairs some. Without a bus the trip starts over, the same as when everybody is down.
+- **The one you save can be hurt too.** When they go down, stand next to them for about three seconds. After 22 seconds without anybody they're gone, and the bus goes on without them.
+- **After each rescue** food, wood and ammo are back, with new barrels and a new car.
+- **After a won trip** you keep what you carry, and the next trip is harder: about a third more zombies each time.
+- **The shout** is made by code, like every other sound: a buzz and three narrow bands, one voice per person. The words are only on the screen.
+- **Two or three zombies work on one door,** the rest look for another way in. Never more than 24 at once.
+- **Coming late:** you start behind the bus, wherever it is.
 - **Zombies come from the side you're on,** never from right next to anybody.
 - **Blasts hurt players** (December 26, 2026): grenades, barrels and cars, your own and your friends'. Right next to one it costs up to 95 (car), 85 (grenade) or 75 (barrel) of your 100 health, and nothing at the edge of its reach. A wall in between stops it, and sitting in a car halves it. The numbers are `BLAST` at the top of `js/boom.js`.
-- **What sets a parked car off:** the engine is everything under the hood. The tank sits low behind the back seat, on both sides. Doors, windows, roof and wheels only take marks. A blast sets off other cars and barrels close by, a moment later. New barrels stand there every third wave; wrecks stay until the round starts again.
+- **What sets a parked car off:** the engine is everything under the hood. The tank sits low behind the back seat, on both sides. Doors, windows, roof and wheels only take marks. A blast sets off other cars and barrels close by, a moment later. New barrels stand there every third wave, or after each rescue; wrecks stay until the round starts again.
 - **Kills belong to the person,** not the seat. They last through new rounds, reloads and dropped connections, for as long as somebody is in the room. For that, each browser keeps one random word that says nothing about who you are.
 - **The new guns:** a magnum revolver (six shots, one in the body is enough), a .50 pistol (seven shots) and a submachine gun. The big ones make a bigger mess, and everybody sees the same size of mess.
 - **Limits that keep old phones happy:** 60 marks, 48 wounds, 58 stains, 5 bursts of pieces. The oldest one goes first.
@@ -175,9 +196,10 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
 | `js/town.js` | the road, the warehouse and its lot |
 | `js/doors.js` | doors and windows: open, shut, whole, broken, boarded, and how much each takes |
+| `js/bus.js` | the armored bus and the people it picks up: numbers, stops, shape |
 | `js/jeep.js` | the car: driving, seats, shape |
 | `js/icons.js` | drawings on the buttons |
-| `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance, a white dot in the middle for you |
+| `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance, a white dot in the middle for you, a blue block for the bus, a yellow dot for the one you came for |
 | `js/fresh.js` | notices a newer version and loads it |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | which level is on, its boxes, what a shot touches, ways around things |
@@ -205,13 +227,13 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
 | `tests/openings.mjs` | doors shut and hold, glass breaks and the bullet goes on, zombies climb in through windows, boards stop them for a while |
 | `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
-| `tests/hordes.mjs` | when hordes come, that they try several ways in, and that a boarded house can be held |
+| `tests/bus.mjs`, `tests/bus.mjs trip 21` | the road is free, everybody who shouts can be reached, zombies go for the players in the house, the bus and the person can be saved or lost, another phone can take over; a computer player does a whole trip |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
 | `tests/boom.mjs` | cars, barrels, who gets the kills, new guns, never more than two arms |
 | `tests/crew.mjs doors`, `car`, `arms`, `waves` | boards, the car, damage table, weapon trades, and that waves can be won with only the pistol and the hammer, alone and with four |
-| `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
+| `tests/four.mjs main`, `drop`, `relay`, `bus` | four players, dropping out and coming back, no direct lines, a rescue together |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
 | `tests/sprint.mjs` | sprinting and running out of breath |

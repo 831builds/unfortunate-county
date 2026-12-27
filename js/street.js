@@ -7,11 +7,11 @@ import { car, barrel } from './boom.js';
 import { grayHouse } from './gable.js';
 import { World, Site, house, enter, porch, walls, pitched, mass, windowOn, doorOn, tree, pine, bush, fence, wreck, barrier, container, bus, truck, fallen, mound, booth, dumpster, bin, pole, wire, post } from './kit.js';
 
-const EDGE = { x0: -48, x1: 60, z0: -146, z1: 224 }, START = { x: 0, z: 22, yaw: 0 }, CROSS = [-123, 0, 122.8];
+const EDGE = { x0: -48, x1: 60, z0: -146, z1: 224 }, START = { x: -3.2, z: 205, yaw: 0 }, CROSS = [-123, 0, 122.8];
 const LAMPS = [...[[-3.8, -112], [-3.8, -72], [-3.8, -32], [-3.8, 12], [-3.8, 46], [-3.8, 88], [-3.8, 132], [-3.8, 172], [-3.8, 204]].map(([x, z]) => [x, 5.2, z, 13, 0.95, 0.66, 0.34]),
   [-12.4, 2.1, -75.6, 5, 0.7, 0.4, 0.16], [-11.2, 2.1, -37.5, 5, 0.7, 0.4, 0.16], [-9.8, 2.1, 23, 5, 0.7, 0.4, 0.16], [10.4, 2.1, -82, 5, 0.7, 0.4, 0.16], [13, 2.6, 26, 7, 0.75, 0.7, 0.5], [0.5, 0.5, -130.5, 9, 1.5, 0.22, 0.1], [2, 0.5, 208, 9, 1.5, 0.22, 0.1], [34, 3, 3, 9, 0.6, 0.7, 0.9]];
 const GATES = [[-3, -142], [8, -142], [-24, -141], [-42, -123], [42, -121], [-41, -111], [44, -61.6], [-42, -61.6], [-41, -66.5], [-42, 0], [45, 0], [-42, -11.2], [-42, 53], [-42, 12], [56, 60], [57, 36], [56, 45], [-42, 74], [-42, 90], [-42, 123], [44, 124], [51, 113], [-42, 146], [-42, 165.5], [46, 183], [-38, 203], [-10, 220], [5, 220], [-42, 28.7]];
-const PARK = { x: 3.6, z: 33, yaw: 0 };
+const PARK = { x: 3.4, z: 186, yaw: 0 };
 const RIGS = [car(-4.6, -96, 0, 0x7a2430), car(4.6, -81, 0, 0x2f4a6a), car(4.6, -47, 0, 0xb8b4a8), car(-4.6, -24, 0, 0x4a5a44), car(4.6, -36.5, 0, 0x8a2a26), car(-4.6, 46.4, 0, 0x24508a), car(-13.2, 42.9, 0, 0x1b2028), car(-17.4, 36.6, 1, 0xd9d9d5), car(4.6, 84, 0, 0x9a8a5a), car(-4.6, 98, 0, 0xc2c4c6), car(4.6, 144, 0, 0x23282e), car(-4.6, 158, 0, 0x8a7a52), car(20, 53.5, 1, 0x35506a), car(33.5, -40, 1, 0x6a4a3a), car(28, 95, 0, 0x7a8288),
   barrel(29.8, -8.6), barrel(37.2, -20), barrel(13.4, 48.4), barrel(12.8, 47.8), barrel(-11.4, 72), barrel(-27, -13), barrel(11.8, 110.5), barrel(-12, 184), barrel(27, 168.5), barrel(-31, -84.5)];
 // What always lies outside. The good things are in the houses
@@ -149,7 +149,7 @@ function build() {
 }
 
 let made = null; // built once, then kept
-const street = { id: 'street', EDGE, START, LAMPS, GATES, PICKUPS: OUTSIDE, DOORS: [], RIGS, PARK, ROOMS: [], FAR: 420, HEAL: 40, FIRST: 20, REST: 20, HORDE: 3, AGAIN: { ammo: 150, crate: 240, wood: 60, food: 300, band: 300, armor: 300 },
+const street = { id: 'street', EDGE, START, LAMPS, GATES, PICKUPS: OUTSIDE, DOORS: [], RIGS, PARK, ROOMS: [], FAR: 420, HEAL: 40, FIRST: 15, BUS: { from: 195, to: -118 }, AGAIN: { ammo: 150, crate: 240, wood: 60, food: 300, band: 300, armor: 300 },
   prepare() { if (made) return; made = build(); street.ROOMS = made.homes.map(h => h.room); street.HIGH = made.high; street.DOORS = made.homes.flatMap(h => h.doors); street.LAMPS = [...LAMPS, ...made.homes.flatMap(h => h.lamps)]; }, build: () => made, scatter: seed => scatter(seed, made.homes),
   show: (t, c) => { c.x = Math.sin(t * 0.03) * 1.6; c.z = 60 - Math.sin(t * 0.02) * 70; c.y = 1.9; c.yaw = Math.sin(t * 0.05) * 0.35; c.pitch = 0.03; } };
 export default street;
