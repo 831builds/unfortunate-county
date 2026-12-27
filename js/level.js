@@ -8,14 +8,15 @@ import street from './street.js';
 
 export const LEVELS = { street, yard };
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
-export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = [], HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
+export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; export let UPS = []; let LINK = null, HOMES = []; export const homes = () => HOMES; /* houses you can go into: { room, door: the one at the front } */ // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
-  LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); lanes = [0, 1, 2, 3].map(() => new Int32Array(NX * NZ));
-  HIGH = LEVEL.HIGH || []; setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
+  LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL);
+  HIGH = LEVEL.HIGH || []; stack(LEVEL.UPS || []); lanes = [0, 1, 2, 3].map(() => new Int32Array(ALL)); setDoors(LEVEL.DOORS); HOMES = LEVEL.BUS ? ROOMS.map(room => ({ room, door: DOORS.find(d => d.what === 'the front door' && d.x > room.x0 - 0.6 && d.x < room.x1 + 0.6 && d.z > room.z0 - 0.6 && d.z < room.z1 + 0.6) })) : []; setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
 export function buildLevel(id) {
-  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35 && !s.step), ...l.only]; const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
+  if (id) useLevel(id); const l = LEVEL.build(), solids = [...l.solids, ...rigBoxes()], walk = [...solids.filter(s => s[1] < 1.1 && s[4] > 0.35 && !s.step), ...l.only]; for (const u of UPS) for (const s of solids) if (!s.step && s[1] < u.y + 1.1 && s[4] > u.y + 0.35 && s[0] < u.x1 + 0.3 && s[3] > u.x0 - 0.3 && s[2] < u.z1 + 0.3 && s[5] > u.z0 - 0.3) walk.push(Object.assign(s.slice(), { lv: 1 })); // what stands upstairs only stops the ones upstairs
+  const parts = (l.parts || [...[l.mesh, ...l.more, l.far].map(g => ({ g, reach: 999 })), { g: l.blades, reach: 999, grass: true }]).filter(p => p.g.i.length).map(p => { if (!(p.g.v instanceof Float32Array)) p.g.v = new Float32Array(p.g.v); return { ...p, box: size(p.g) }; });
   return { id: LEVEL.id, parts, solids: new Boxes(solids), walk: new Boxes(walk), free: new Boxes(walk.filter(b => !b.crew)) };
 }
 function size(g) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9, h = 0; for (let i = 0; i < g.v.length; i += 13) { a = Math.min(a, g.v[i]); c = Math.max(c, g.v[i]); b = Math.min(b, g.v[i + 2]); d = Math.max(d, g.v[i + 2]); h = Math.max(h, g.v[i + 1]); } return [a, b, c, d, h]; }
@@ -33,14 +34,28 @@ const PLOT = 4; export class Boxes {
   swap(rig, gone) { const l = this.loose; for (let i = 0; i < l.length; i++) if (l[i].rig === rig) l[i] = gone ? Object.assign([900, 0, 900, 900, 0, 900], { rig, was: l[i] }) : l[i].was || l[i]; }
 }
 
-// How high the ground is at a spot. Nearly always 0. There's never one floor above another that you can both stand on, so this one number is enough for porches, stairs and what's at the top of them
-export function floorAt(x, z) { for (const h of HIGH) if (x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1) return h.y0 === h.y1 ? h.y0 : h.y0 + (h.y1 - h.y0) * (h.ax === 'x' ? (x - h.x0) / (h.x1 - h.x0) : (z - h.z0) / (h.z1 - h.z0)); return 0; }
-export const level2 = (a, b) => Math.abs(floorAt(a.x, a.z) - floorAt(b.x, b.z)) < 1.5; // on the same floor, or nearly
+// --- how high the ground is ---
+// HIGH: porches, stairs, and floors with nothing under them. UPS: upper floors, with rooms below. { x0, z0, x1, z1, y, y1?, ax? } (y1: the height at the far end, for a sloping roof)
+// Everybody carries their own height (y). It decides which floor they're on, and the floor decides the next y. STEP: how far below a floor you still count as being on it (halfway up the stairs)
+export const STEP = 1.35; const tilt = (h, a, b, x, z) => a === b ? a : a + (b - a) * (h.ax === 'x' ? (x - h.x0) / (h.x1 - h.x0) : (z - h.z0) / (h.z1 - h.z0)), over = (h, x, z) => x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1;
+export function floorAt(x, z, y = 0) { // y: where whoever is asking is now
+  for (const h of HIGH) if (over(h, x, z)) { const v = tilt(h, h.y0, h.y1, x, z); if (y - v <= STEP || h.y0 !== h.y1) return v; } /* nothing is ever above a flight of stairs */ if (y > 1.2) for (const u of UPS) if (over(u, x, z) && y > u.y - 0.7) return u.y1 === undefined ? u.y : tilt(u, u.y, u.y1, x, z); return 0;
+}
+export const upAt = (x, z, y) => { if (y > 1.2) for (let i = 0; i < UPS.length; i++) { const u = UPS[i]; if (y > u.y - STEP && over(u, x, z)) return i + 1; } return 0; }; // which upper floor somebody is on, 0 for none
+export const ground = (x, z, y) => { const k = upAt(x, z, y); return k ? UPS[k - 1] : null; };
+export const landing = (x, z, up) => { if (up) for (const u of UPS) if (over(u, x, z)) return floorAt(x, z, Math.max(u.y, u.y1 ?? 0)); return floorAt(x, z); }; // the other way around: how high somebody is, knowing only whether they're upstairs
+export const level2 = (a, b) => Math.abs((a.y || 0) - (b.y || 0)) < 1.5; // on the same floor, or nearly
+// Upper floors get rows of their own in the map of ways, below the real one. LINK: where the stairs (or a window) lead from one to the other
+let ALL = 0, SHUT = null; function stack(ups) {
+  UPS = ups; const NEAR = [[1, 0], [-1, 0], [0, 1], [0, -1]]; let rows = NZ; for (const u of UPS) { u.j0 = Math.floor((u.z0 - EDGE.z0) / CELL); u.row = rows + 1; rows += Math.ceil((u.z1 - EDGE.z0) / CELL) - u.j0 + 2; } ALL = NX * rows; LINK = new Int32Array(ALL).fill(-1); SHUT = new Uint8Array(ALL).fill(1, NX * NZ); // SHUT: spots nobody can ever be at
+  UPS.forEach(u => { const own = []; for (let i = Math.floor((u.x0 - EDGE.x0) / CELL); i <= (u.x1 - EDGE.x0) / CELL; i++) for (let j = u.j0; j <= (u.z1 - EDGE.z0) / CELL; j++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (!over(u, x, z)) continue; const top = floorAt(x, z, Math.max(u.y, u.y1 ?? 0)), c = (u.row + j - u.j0) * NX + i; if (top > u.y - STEP) { SHUT[c] = 0; own.push([c, x, z, top]); } if (HIGH.some(h => over(h, x, z)) && floorAt(x, z) > u.y - STEP) SHUT[j * NX + i] = 1; } u.own = own; });
+  for (const u of UPS) for (const [c, x, z, top] of u.own) if (LINK[c] < 0) for (const [a, b] of NEAR) { const X = x + a * CELL, Z = z + b * CELL, h = floorAt(X, Z, top), k = upAt(X, Z, h); if (k && UPS[k - 1] === u) continue; const n = cellOf(X, Z, h); if (n !== c && !SHUT[n] && LINK[n] < 0 && Math.abs(h - top) < 0.75) { LINK[c] = n; LINK[n] = c; break; } }
+}
 
 // --- bumping and seeing ---
 export { hitBox };
 export function push(walk, p, r) { // moves a round thing out of every box it's in
-  const out = s => { const x = clamp(p.x, s[0], s[3]), z = clamp(p.z, s[2], s[5]); let dx = p.x - x, dz = p.z - z, d = dx * dx + dz * dz; if (d >= r * r) return; if (d > 1e-9) { d = Math.sqrt(d); p.x = x + dx / d * r; p.z = z + dz / d * r; } else { const a = p.x - s[0], b = s[3] - p.x, c = p.z - s[2], e = s[5] - p.z, m = Math.min(a, b, c, e); if (m === a) p.x = s[0] - r; else if (m === b) p.x = s[3] + r; else if (m === c) p.z = s[2] - r; else p.z = s[5] + r; } };
+  const lv = upAt(p.x, p.z, p.y || 0) ? 1 : 0, out = s => { if ((s.lv || 0) !== lv) return; const x = clamp(p.x, s[0], s[3]), z = clamp(p.z, s[2], s[5]); let dx = p.x - x, dz = p.z - z, d = dx * dx + dz * dz; if (d >= r * r) return; if (d > 1e-9) { d = Math.sqrt(d); p.x = x + dx / d * r; p.z = z + dz / d * r; } else { const a = p.x - s[0], b = s[3] - p.x, c = p.z - s[2], e = s[5] - p.z, m = Math.min(a, b, c, e); if (m === a) p.x = s[0] - r; else if (m === b) p.x = s[3] + r; else if (m === c) p.z = s[2] - r; else p.z = s[5] + r; } };
   for (let k = 0; k < 2; k++) walk.around(p.x, p.z, r, out); return p;
 }
 // What you can see is finer than the boxes that stop a shot. This finds the real surface near the end of a shot, for the mark it leaves.
@@ -63,21 +78,26 @@ export function rayWorld(solids, o, d, most) { // how far you can see or shoot f
 }
 
 // --- the way around things: for each player, every spot knows which way is closer ---
-export const cellOf = (x, z) => clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
-export function cells(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(j * NX + i); } }
-export function blockedCells(walk, r = 0.27) { const b = new Uint8Array(NX * NZ); for (const s of walk) cells(s, r, k => { b[k] = 1; }); return b; }
-export function doorCells(boxes, r = 0.27) { const b = new Uint8Array(NX * NZ); boxes.forEach((s, i) => cells(s, r, k => { b[k] = i + 1; })); return b; } // which door a spot belongs to
+const flat = (x, z) => clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
+const upper = (u, x, z) => (u.row + Math.floor((z - EDGE.z0) / CELL) - u.j0) * NX + clamp(Math.floor((x - EDGE.x0) / CELL), 0, NX - 1);
+export const cellOf = (x, z, y = 0) => { const c = flat(x, z); if (y > 1.2) { const k = upAt(x, z, y), q = k ? upper(UPS[k - 1], x, z) : -1; if (k && !SHUT[q]) return q; } if (SHUT[c]) for (const u of UPS) if (over(u, x, z)) { const q = upper(u, x, z); if (!SHUT[q]) return q; } return c; }; // halfway up the stairs, a spot belongs to the floor its middle is on
+function grid(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(i, j, x, z); } }
+export function cells(s, r, f) { if (s.lv !== 1) grid(s, r, (i, j) => f(j * NX + i)); if (s.lv) for (const u of UPS) if (s[0] - r < u.x1 && s[3] + r > u.x0 && s[2] - r < u.z1 && s[5] + r > u.z0) grid(s, r, (i, j, x, z) => { if (over(u, x, z)) f((u.row + j - u.j0) * NX + i); }); } // lv: 0 on the ground, 1 upstairs, 2 both
+export function blockedCells(walk, r = 0.27) { const b = SHUT.slice(); for (const s of walk) cells(s, r, k => { b[k] = 1; }); return b; }
+export function doorCells(boxes, r = 0.27) { const b = new Uint8Array(ALL); boxes.forEach((s, i) => cells(s, r, k => { b[k] = i + 1; })); return b; } // which door a spot belongs to
 const COST = [0, DETOUR / 3 | 0, DETOUR, DETOUR * 1.6 | 0]; // extra steps for a way in: glass or a door that is only shut, boards, and boards with a crowd in front
-export function flow(blocked, x, z, out = new Uint16Array(NX * NZ), doors = null, shut = null) { // steps to the player from everywhere. doors: which door a spot is in. shut: 0 for open, else which of the costs above
-  out.fill(65535); const c = cellOf(x, z), all = NX * NZ, near = lanes[0], at = [0, 0, 0, 0], end = [0, 0, 0, 0]; let a = 0, b = 1, next = 65536; out[c] = 0; near[0] = c; // every cost has its own lane, and in each lane the steps only grow, so the nearest is always at the front of one of them. next: the nearest in lanes 1 to 3
+export function flow(blocked, x, z, out = new Uint16Array(ALL), doors = null, shut = null, y = 0) { // steps to the player from everywhere. doors: which door a spot is in. shut: 0 for open, else which of the costs above
+  out.fill(65535); const c = cellOf(x, z, y), all = ALL, near = lanes[0], at = [0, 0, 0, 0], end = [0, 0, 0, 0]; let a = 0, b = 1, next = 65536; out[c] = 0; near[0] = c; if (blocked[c]) for (const t of [c - NX - 1, c - NX + 1, c + NX - 1, c + NX + 1]) if (t >= 0 && t < all && !blocked[t]) { out[t] = 1; near[b++] = t; } /* squeezed into a corner */ // every cost has its own lane, and in each lane the steps only grow, so the nearest is always at the front of one of them. next: the nearest in lanes 1 to 3
   const look = () => { next = 65536; for (let k = 1; k < 4; k++) if (at[k] < end[k]) { const v = out[lanes[k][at[k]]]; if (v < next) next = v; } };
   while (a < b || next < 65536) { let q; if (a < b && out[near[a]] <= next) q = near[a++]; else { let k = 1; while (at[k] >= end[k] || out[lanes[k][at[k]]] !== next) k++; q = lanes[k][at[k]++]; look(); }
-    const n = out[q] + 1, i = q % NX; if (n > FAR) continue; const here = doors && doors[q] && shut[doors[q] - 1]; for (let k = 0; k < 4; k++) { const t = k === 0 ? i > 0 ? q - 1 : -1 : k === 1 ? i < NX - 1 ? q + 1 : -1 : k === 2 ? q - NX : q + NX; if (t < 0 || t >= all || out[t] !== 65535 || blocked[t]) continue; const w = doors && doors[t] && !here ? shut[doors[t] - 1] : 0; if (w) { out[t] = n + COST[w]; lanes[w][end[w]++] = t; look(); } else { out[t] = n; near[b++] = t; } } }
+    const n = out[q] + 1, i = q % NX; if (n > FAR) continue; const here = doors && doors[q] && shut[doors[q] - 1]; for (let k = 0; k < 5; k++) { const t = k === 4 ? LINK[q] : k === 0 ? i > 0 ? q - 1 : -1 : k === 1 ? i < NX - 1 ? q + 1 : -1 : k === 2 ? q - NX : q + NX; if (t < 0 || t >= all || out[t] !== 65535 || blocked[t]) continue; const w = doors && doors[t] && !here ? shut[doors[t] - 1] : 0; if (w) { out[t] = n + COST[w]; lanes[w][end[w]++] = t; look(); } else { out[t] = n; near[b++] = t; } } }
   return out;
 }
-export function downhill(f, x, z) { // which way to walk
-  const c = cellOf(x, z), i = c % NX, j = (c / NX) | 0; let best = f[c], bx = 0, bz = 0;
-  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= NX || J >= NZ) continue; if (di && dj && (f[j * NX + I] === 65535 || f[J * NX + i] === 65535)) continue; const v = f[J * NX + I] + (di && dj ? 0.4 : 0); if (v < best) { best = v; bx = di; bz = dj; } }
-  if (!bx && !bz) return null; const tx = (i + bx + 0.5) * CELL + EDGE.x0 - x, tz = (j + bz + 0.5) * CELL + EDGE.z0 - z, l = Math.hypot(tx, tz) || 1; return [tx / l, tz / l];
+export function downhill(f, x, z, y = 0) { // which way to walk
+  const c = cellOf(x, z, y), i = c % NX, j = (c / NX) | 0, J0 = clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1), rows = ALL / NX; let best = f[c], bx = 0, bz = 0, tie = -1;
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= NX || J >= rows) continue; if (di && dj && (f[j * NX + I] === 65535 || f[J * NX + i] === 65535)) continue; const v = f[J * NX + I] + (di && dj ? 0.4 : 0); if (v < best) { best = v; bx = di; bz = dj; } }
+  tie = LINK[c]; if (tie >= 0 && f[tie] < best) { const T = spotOf(tie); bx = T[0] - x; bz = T[1] - z; const l = Math.hypot(bx, bz) || 1; return [bx / l, bz / l]; }
+  if (!bx && !bz) return null; const tx = (i + bx + 0.5) * CELL + EDGE.x0 - x, tz = (J0 + bz + 0.5) * CELL + EDGE.z0 - z, l = Math.hypot(tx, tz) || 1; return [tx / l, tz / l];
 }
+function spotOf(c) { const i = c % NX; let j = (c / NX) | 0; if (j >= NZ) { const u = UPS.find((q, k) => j >= q.row && (k + 1 === UPS.length || j < UPS[k + 1].row)); j = j - u.row + u.j0; } return [(i + 0.5) * CELL + EDGE.x0, (j + 0.5) * CELL + EDGE.z0]; } // the middle of a spot
 useLevel('yard'); // the page picks the real one

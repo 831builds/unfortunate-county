@@ -4,10 +4,11 @@ import { Geo, M, hex, shade } from './geo.js';
 import { letters } from './town.js';
 import { rigMesh } from './boom.js';
 import { openHome, TALL } from './rooms.js';
+import { twoFloors, porchRoof } from './floors.js';
 
 export const LONG = 40;
 export class World {
-  constructor(R) { this.R = R; this.layers = new Map(); this.solids = []; this.only = []; this.homes = []; this.bare = []; this.high = []; } // homes: the ones you can go into. bare: where no grass grows
+  constructor(R) { this.R = R; this.layers = new Map(); this.solids = []; this.only = []; this.homes = []; this.bare = []; this.high = []; this.ups = []; } // homes: the ones you can go into. bare: where no grass grows
   layer(kind, x, z) { const k = `${kind} ${x < 0 ? 'w' : 'e'} ${Math.floor(z / LONG)}`; if (!this.layers.has(k)) this.layers.set(k, new Geo()); return this.layers.get(k); }
   base(x, z) { return this.layer('base', x, z); } fine(x, z) { return this.layer('fine', x, z); } grass(x, z) { return this.layer('grass', x, z); }
   ghost(x0, y0, z0, x1, y1, z1) { this.solids.push([x0, y0, z0, x1, y1, z1]); }
@@ -62,17 +63,18 @@ const corners = (S, w, d, y0, y1, trim) => { for (const x of [-w / 2, w / 2]) fo
 export function house(W, x, z, q, o) {
   const S = new Site(W, x, z, q), { w, d, paint, trim, roof, floors = 1 } = o, H = floors * 2.75, D2 = d / 2;
   if (o.plan) enter(S, o, H); else { walls(S, w, d, 0, H, paint); S.g.box(-w / 2 - 0.03, 0, -D2 - 0.03, w / 2 + 0.03, 0.32, D2 + 0.03, hex(0x77736b), M.plaster); } corners(S, w, d, 0.32, H, trim); pitched(S, -w / 2, -D2, w / 2, D2, H, o.rise ?? 2, o.along || 'x', roof, trim, paint, { hip: o.hip });
-  for (const side of 'fblr') for (const [u, wide, how, fl = 0, tall = 1.15] of o.wins?.[side] || []) if (fl || !o.plan) windowOn(S, w, d, side, u, wide, fl * 2.75 + 2.1 - tall, fl * 2.75 + 2.1, trim, how);
+  for (const side of 'fblr') for (const [u, wide, how, fl = 0, tall = 1.15] of o.wins?.[side] || []) if (fl && !o.plan?.up || !o.plan) windowOn(S, w, d, side, u, wide, fl * 2.75 + 2.1 - tall, fl * 2.75 + 2.1, trim, how);
   if (o.attic) { const m = o.along === 'z' ? 'f' : 'r'; windowOn(S, w, d, m, 0, 0.7, H + 0.35, H + 1.05, trim); if (m === 'r') windowOn(S, w, d, 'l', 0, 0.7, H + 0.35, H + 1.05, trim); }
   if (o.door && !o.plan) doorOn(S, w, d, o.door[0], o.door[1], o.doorPaint, trim);
-  if (o.porch) porch(S, D2, o.porch, trim, roof, paint, !!o.plan);
+  if (o.porch) porch(S, D2, o.porch, trim, roof, paint, !!o.plan); if (o.plan?.up && o.porch) { const { u = 0, w: pw = 4, deep = 2 } = o.porch; porchRoof(S, u - pw / 2 - 0.25, u + pw / 2 + 0.25, D2, D2 + deep + 0.25, 2.8, 2.42); }
+  if (o.sign) S.sign(...o.sign.slice(0, 3), D2 + 0.03, ...o.sign.slice(3)); if (o.after) o.after(S, D2);
   if (o.chimney) { const [cx, cz] = o.chimney, top = H + (o.rise ?? 2) + 0.7; S.block(cx - 0.4, H - 0.3, cz - 0.3, cx + 0.4, top, cz + 0.3, hex(0x8a4636), M.plaster); S.g.box(cx - 0.47, top, cz - 0.37, cx + 0.47, top + 0.12, cz + 0.37, hex(0x5a332a)); }
   return S;
 }
 // A ground floor with rooms in it, and whatever is above that stays closed
 export function enter(S, o, H) {
-  const { w, d } = o, W = S.W, b = S.box(-w / 2, -d / 2, w / 2, d / 2); openHome(S, o, o.trim); if (H > TALL) { walls(S, w, d, TALL, H, o.paint, o.skin ?? M.siding); } W.bare.push(b);
-  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
+  const { w, d } = o, W = S.W, b = S.box(-w / 2, -d / 2, w / 2, d / 2); openHome(S, o, o.trim); if (o.plan.up) twoFloors(S, o, o.trim); else if (H > TALL) { walls(S, w, d, TALL, H, o.paint, o.skin ?? M.siding); } W.bare.push(b);
+  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL, frat: o.frat } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
 }
 // A porch in front of a front door: deck, posts, rails with a way in, and its own little roof
 export function porch(S, D2, { u = 0, w = 4, deep = 2, gable = true, rail = true, lamp = false }, trim, roof, paint, open = false) {

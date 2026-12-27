@@ -47,7 +47,7 @@ At the end of a trip there's a score card: kills, headshots, people saved, and o
 
 ### Picked for the street (December 27, 2026)
 
-Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd and the score card (**done**), survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, the gun on the bus roof, porch roofs, the frat house. After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
+Picked by the maker from a list of twenty, built in batches: the brute, the screamer, the mail carrier, the dogs, the party crowd, the score card, porch roofs and the frat house (**done**), survivors who take a gun, survivors who refuse to leave without something, road blocks, a generator with a stereo, night and rain, the gun on the bus roof. After that, the street gets longer: one new level for each next stretch, with a graveyard to walk into and houses with a real upstairs.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -92,7 +92,9 @@ Made by the owner:
 
 Picked while building, easy to change:
 
-- **Upstairs:** the ground has one height at every spot (`floorAt` in `js/level.js`), so stairs and porches work, but there's never one floor above another that you can both stand on. Good enough, and nearly free.
+- **Upstairs:** everybody carries their own height, and that decides which floor they're on (`floorAt` and `UPS` in `js/level.js`). Upper floors have their own rows in the map of ways, joined to the ground where the stairs or a window are. So there can be a room above a room, for players, zombies, survivors, shots and grenades alike.
+- **Three houses have two real floors:** a hall with stairs, rooms on both sides, the same again upstairs, and a window over the porch you can climb out of. From the porch roof you can shoot, but they come up the stairs and out of the window after you. You can drop down, they can't.
+- **The house with the party:** the most to find on the street, and the most zombies. Some are still inside when you get close. The letters over the door are made up and stand for nothing.
 - **Loot:** the host picks one number per game and sends it along. Every phone works out the same places from it.
 - **The street's gaps:** every blockade and back fence has gaps where a zombie fits and you don't. That's how they get in, from 29 spots. `tests/street.mjs map` proves there's no way out.
 - **Left behind:** a zombie more than 62 meters away from everybody takes a shortcut and turns up at a gap closer by.
@@ -224,6 +226,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/fresh.js` | notices a newer version and loads it |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | which level is on, its boxes, what a shot touches, ways around things |
+| `js/floors.js` | houses with two real floors: stairs, rooms, the way onto the porch roof |
 | `js/gable.js` | the gray house with an apartment upstairs |
 | `js/rooms.js` | going inside: walls with real holes, furniture, and the spots where loot can lie |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
@@ -250,6 +253,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
 | `tests/bus.mjs`, `tests/bus.mjs trip 21` | the road is free, everybody who shouts can be reached, zombies go for the players in the house, the bus and the person can be saved or lost, another phone can take over; a computer player does a whole trip |
 | `tests/sorts.mjs` | what each special zombie does that the others don't, the package, the awards |
+| `tests/floors.mjs` | houses with two floors: every room upstairs, the porch roof, a zombie that follows all the way, people hiding upstairs |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |

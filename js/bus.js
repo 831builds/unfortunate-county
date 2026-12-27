@@ -15,9 +15,9 @@ export function shove(b, p, r) { // moves a round thing out of the bus
   const w = BUS.wide + r, l = BUS.long + r, z = p.z - b.z; if (Math.abs(p.x) >= w || Math.abs(z) >= l) return false; if (w - Math.abs(p.x) < l - Math.abs(z)) p.x = Math.sign(p.x || 1) * w; else p.z = b.z + Math.sign(z || 1) * l; return true;
 }
 export const boxOf = b => [-BUS.wide, 0.3, b.z - BUS.long, BUS.wide, BUS.high, b.z + BUS.long];
-// Which houses somebody shouts from on this trip, in the order the bus gets there. homes: [{ room, door: { x, z } }]. The one with the stairs is always one of them
+// Which houses somebody shouts from on this trip, in the order the bus gets there. homes: [{ room, door: { x, z } }]. The gray house is always one of them, and the one with the party nearly always
 export function stopsOf(seed, homes) {
-  const R = seeded(seed * 104729 + 7), l = homes.map((h, i) => ({ i, z: h.door.z, k: h.room.h > 4 ? -1 : R() })).sort((a, b) => a.k - b.k), out = []; for (const q of l) if (out.length < BUS.stops && out.every(p => Math.abs(p.z - q.z) > 14)) out.push(q);
+  const R = seeded(seed * 104729 + 7), l = homes.map((h, i) => ({ i, z: h.door.z, k: h.room.h > 4 ? -1 : h.room.frat ? R() * 0.45 : R() })).sort((a, b) => a.k - b.k), out = []; for (const q of l) if (out.length < BUS.stops && out.every(p => Math.abs(p.z - q.z) > 14)) out.push(q);
   return out.sort((a, b) => b.z - a.z).map(q => q.i);
 }
 export const LOOKS = [ // the ones who shout, in the order of T.SOULS in words.js
