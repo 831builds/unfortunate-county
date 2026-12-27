@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-v="261227040811" data-n="11">
 <head>
 <meta charset="utf-8">
 <title>Unfortunate County</title>
@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=1227035302">
+<link rel="stylesheet" href="style.css?v=261227040811">
 </head>
 <body>
 <canvas id="view" aria-label="The game"></canvas>
@@ -28,6 +28,7 @@
   <div id="wheel" hidden></div>
 </div>
 <div id="stats" hidden></div>
+<button id="update" hidden></button>
 <main id="front" class="sheet">
   <h1>Unfortunate<br>County</h1><p class="sub">A house, a warehouse, and far too many visitors.</p>
   <label class="field">Your name<input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
@@ -35,7 +36,7 @@
   <button id="host" class="big">Start a game with friends</button>
   <form id="join"><input id="code" maxlength="8" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button type="submit">Join</button></form>
   <button id="solo" class="plain">Play alone</button>
-  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One block, a few guns, no refunds.</p>
+  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One block, a few guns, no refunds. <span id="version"></span></p>
 </main>
 <section id="pause" class="sheet" hidden>
   <h2 id="pausename">Paused, sort of</h2><p class="small" id="still"></p>
@@ -48,7 +49,7 @@
 <div id="turn">Turn your phone upright.<br>The zombies are used to it that way.</div>
 <div id="broken" hidden></div>
 <noscript>This game needs JavaScript.</noscript>
-<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=1227035302", "./js/body.js": "./js/body.js?v=1227035302", "./js/boom.js": "./js/boom.js?v=1227035302", "./js/bot.js": "./js/bot.js?v=1227035302", "./js/doors.js": "./js/doors.js?v=1227035302", "./js/fx.js": "./js/fx.js?v=1227035302", "./js/game.js": "./js/game.js?v=1227035302", "./js/geo.js": "./js/geo.js?v=1227035302", "./js/gfx.js": "./js/gfx.js?v=1227035302", "./js/guns.js": "./js/guns.js?v=1227035302", "./js/icons.js": "./js/icons.js?v=1227035302", "./js/input.js": "./js/input.js?v=1227035302", "./js/jeep.js": "./js/jeep.js?v=1227035302", "./js/level.js": "./js/level.js?v=1227035302", "./js/math.js": "./js/math.js?v=1227035302", "./js/net.js": "./js/net.js?v=1227035302", "./js/online.js": "./js/online.js?v=1227035302", "./js/scene.js": "./js/scene.js?v=1227035302", "./js/settings.js": "./js/settings.js?v=1227035302", "./js/sim.js": "./js/sim.js?v=1227035302", "./js/town.js": "./js/town.js?v=1227035302", "./js/voice.js": "./js/voice.js?v=1227035302", "./js/words.js": "./js/words.js?v=1227035302"}}</script>
-<script type="module" src="js/main.js?v=1227035302"></script>
+<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=261227040811", "./js/body.js": "./js/body.js?v=261227040811", "./js/boom.js": "./js/boom.js?v=261227040811", "./js/bot.js": "./js/bot.js?v=261227040811", "./js/doors.js": "./js/doors.js?v=261227040811", "./js/fresh.js": "./js/fresh.js?v=261227040811", "./js/fx.js": "./js/fx.js?v=261227040811", "./js/game.js": "./js/game.js?v=261227040811", "./js/geo.js": "./js/geo.js?v=261227040811", "./js/gfx-old.js": "./js/gfx-old.js?v=261227040811", "./js/gfx.js": "./js/gfx.js?v=261227040811", "./js/guns.js": "./js/guns.js?v=261227040811", "./js/icons.js": "./js/icons.js?v=261227040811", "./js/input.js": "./js/input.js?v=261227040811", "./js/jeep.js": "./js/jeep.js?v=261227040811", "./js/level.js": "./js/level.js?v=261227040811", "./js/math.js": "./js/math.js?v=261227040811", "./js/net.js": "./js/net.js?v=261227040811", "./js/online.js": "./js/online.js?v=261227040811", "./js/scene.js": "./js/scene.js?v=261227040811", "./js/settings.js": "./js/settings.js?v=261227040811", "./js/sim.js": "./js/sim.js?v=261227040811", "./js/town.js": "./js/town.js?v=261227040811", "./js/voice.js": "./js/voice.js?v=261227040811", "./js/words.js": "./js/words.js?v=261227040811"}}</script>
+<script type="module" src="js/main.js?v=261227040811"></script>
 </body>
 </html>

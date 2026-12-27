@@ -3,7 +3,7 @@
 // What keeps it cheap: the yard's shadows are drawn once and kept, only nearby bodies cast moving ones, every body is a single
 // draw call, and the picture gets smaller by itself when a phone can't keep up (see Pace at the end).
 import { WIDE, M } from './geo.js';
-import { camera, lens, joint, clamp, seeded } from './math.js';
+import { camera, lens, joint, clamp, seeded, smooth } from './math.js';
 import { PAL } from './body.js';
 import { LAMPS, HOUSE } from './level.js';
 
@@ -35,7 +35,7 @@ void main() {
 const FRAG = `
 precision highp float;
 varying vec3 vP, vN, vC, vL; varying float vM;
-uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[4]; uniform vec3 lampC[4]; uniform vec4 flash; uniform vec3 flashC; uniform vec2 held; uniform vec4 opt; // held: 1 for what's in your own hands, and how much sun you stand in. opt: torch, moving shadows, detail, brightness
+uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[5], lampC[5]; uniform vec4 flash; uniform vec3 flashC; uniform vec2 held; uniform vec4 opt; // held: 1 for what's in your own hands, and how much sun you stand in. opt: torch, moving shadows, detail, brightness
 float depth(vec4 c) { return dot(c, vec4(1., 1. / 255., 1. / 65025., 0.)); }
 float sees(sampler2D t, vec3 q, float px, float bias) {
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || q.z > 1.) return 1.;
@@ -68,7 +68,7 @@ void main() {
   if (held.x > .5) d *= held.y; // no shadow maps on your own hands: this close, their dots are as big as the gun, and they swim over it when you turn
   else if (d > 0.) { vec4 q = stillVP * vec4(vP + N * .05, 1.); d *= sees(still, q.xyz * .5 + .5, ${(1 / 2048).toFixed(8)}, .0012); if (opt.y > 0. && d > 0.) { q = movingVP * vec4(vP + N * .03, 1.); d *= sees(moving, q.xyz * .5 + .5, ${(1 / 512).toFixed(8)}, .004); } }
   vec3 sunC = vec3(2.1, 1.22, .62); light += sunC * d; vec3 mid = V + sun; vec3 spec = sunC * d * pow(clamp(dot(N, mid / max(length(mid), .05)), 0., 1.), gloss) * (held.x > .5 ? .3 : 1.);
-  for (int i = 0; i < 4; i++) { float room = i < 2 ? inside : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i] * f * f * room * (.35 + .65 * max(0., dot(N, L / sqrt(q + .001)))) * 1.5; }
+  for (int i = 0; i < 5; i++) { float room = lampC[i].w > .5 ? inside : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i].rgb * f * f * room * (.35 + .65 * max(0., dot(N, L / sqrt(q + .001)))) * 1.5; }
   { float a = dot(-V, look), f = smoothstep(.8, .97, a) * opt.x / (1. + far * far * .012); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(clamp(dot(N, V), 0., 1.), gloss); }
   if (flash.w > 0.) { vec3 L = flash.xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (flash.w * flash.w)); light += flashC * f * f * (.4 + .6 * max(0., dot(N, L / sqrt(q + .001)))); }
   if (m == 7. || m == 8. || m == 13.) light += vec3(.4, .3, .32) * pow(1. - clamp(dot(N, V), 0., 1.), 3.) * (1. - inside * .7);
@@ -99,7 +99,7 @@ export class Gfx {
     this.fxV = gl.createBuffer(); this.fxMax = 540; this.fxD = new Float32Array(this.fxMax * 4 * 10); gl.bindBuffer(gl.ARRAY_BUFFER, this.fxV); gl.bufferData(gl.ARRAY_BUFFER, this.fxD.byteLength, gl.DYNAMIC_DRAW);
     const ix = new Uint16Array(this.fxMax * 6); for (let k = 0; k < this.fxMax; k++) ix.set([0, 1, 2, 0, 2, 3].map(q => q + k * 4), k * 6); this.fxI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.fxI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     this.vp = new Float32Array(16); this.stillVP = sunView(0, 0, 34, 70); this.movingVP = new Float32Array(16); 
-    this.lampP = new Float32Array(16); this.lampC = new Float32Array(12); this.flash = [0, 0, 0, 0]; this.flashC = [0, 0, 0];
+    this.lampP = new Float32Array(20); this.lampC = new Float32Array(20); this.flash = [0, 0, 0, 0]; this.flashC = [0, 0, 0];
   }
   program(v, f) {
     const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, 'precision highp float;\n' + v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + gl.getShaderInfoLog(q)); gl.attachShader(p, q); }
@@ -123,7 +123,11 @@ export class Gfx {
   settle(x, z) {
     if (this.sunAt && Math.abs(x - this.sunAt[0]) < 9 && Math.abs(z - this.sunAt[1]) < 9) return; const q = 68 / 2048 * 64; this.sunAt = [Math.round(x / q) * q, Math.round(z / q) * q]; sunView(...this.sunAt, 34, 70, this.stillVP); const gl = this.gl; this.bound = null; this.into(this.still); this.use(this.solidS, this.stillVP); gl.disable(gl.CULL_FACE); for (const m of [...this.world.near, this.world.far]) this.put(m); gl.enable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.draws = 0;
   }
-  lamps(x, z) { const l = LAMPS.map(l => [Math.hypot(l[0] - x, l[2] - z) - l[3], l]).sort((a, b) => a[0] - b[0]).slice(0, 4); l.forEach(([, q], i) => { this.lampP.set(q.slice(0, 4), i * 4); this.lampC.set(q.slice(4), i * 3); }); }
+  // The five lamps that matter most. The last in line fades out before another takes its place, so nothing snaps on or off when you turn or walk
+  lamps(x, z) {
+    const l = LAMPS.map(l => [Math.hypot(l[0] - x, l[2] - z) - l[3], l]).sort((a, b) => a[0] - b[0]), next = l[5][0];
+    for (let i = 0; i < 5; i++) { const [d, q] = l[i], k = smooth((next - d) / 3); this.lampP.set(q.slice(0, 4), i * 4); this.lampC.set([q[4] * k, q[5] * k, q[6] * k, q[0] > HOUSE.x0 && q[0] < HOUSE.x1 && q[2] > HOUSE.z0 && q[2] < HOUSE.z1 ? 1 : 0], i * 4); }
+  }
   into(t) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, t.S, t.S); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
   use(q, vp) { this.gl.useProgram(q.p); this.now = q; this.gl.uniformMatrix4fv(q.u.vp, false, vp); return q.u; }
   put(m, part = 1) { const gl = this.gl; if (this.bound !== m) { this.bound = m; gl.bindBuffer(gl.ARRAY_BUFFER, m.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); const W = WIDE * 4; for (const [i, n, o] of [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 4, 36]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, W, o); } } gl.drawElements(gl.TRIANGLES, part === 1 ? m.n : Math.floor(m.n * part / 3) * 3, gl.UNSIGNED_SHORT, 0); this.draws++; }
@@ -135,7 +139,7 @@ export class Gfx {
     const cp = Math.cos(cam.pitch), look = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp]; camera(this.vp, cam, aspect); this.settle(cam.x + look[0] * 8, cam.z + look[2] * 8); this.lamps(cam.x + look[0] * 5, cam.z + look[2] * 5);
     if (this.shadows) { const R = 13, q = R * 2 / 512, X = Math.round((cam.x + look[0] * 8) / q / 4) * q * 4, Z = Math.round((cam.z + look[2] * 8) / q / 4) * q * 4; sunView(X, Z, R, 40, this.movingVP); this.into(this.moving); this.use(this.skinS, this.movingVP); for (const [m, pal, x, z] of o.bodies) if (Math.abs(x - X) < R + 2 && Math.abs(z - Z) < R + 2) this.body(m, pal); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     gl.viewport(0, 0, w, h); gl.clearColor(0.1, 0.08, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.still.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.moving.t); gl.activeTexture(gl.TEXTURE0);
-    const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform3fv(u.lampC, this.lampC); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
+    const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform4fv(u.lampC, this.lampC); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
     // Your own hands come first, in a thin slice of depth nothing else uses. So nothing can cover them, and they're there even in a picture that isn't finished
     if (o.hand?.length) { gl.depthRange(0, 0.1); lit(this.skin, true); for (const [m, pal] of o.hand) this.body(m, pal); } gl.depthRange(0.1, 1);
     lit(this.skin); for (const [m, pal, x, z] of o.bodies) if ((x - cam.x) * look[0] + (z - cam.z) * look[2] > -2.2) this.body(m, pal);
@@ -158,7 +162,7 @@ export class Pace {
   constructor(gfx, o = {}) { this.g = gfx; this.scale = o.scale || 1; this.level = 0; this.sum = 0; this.n = 0; this.slow = 0; this.good = 0; this.fps = 60; this.top = this.scale; }
   frame(ms) { // time since the last picture
     if (ms > 250) return false; this.sum += ms; this.n++; if (this.sum < 1000) return false; const avg = this.sum / this.n; this.fps = Math.round(1000 / avg); this.sum = this.n = 0;
-    if (avg > 19.5) { this.good = 0; if (++this.slow < 2) return false; this.slow = 0; this.top = Math.min(this.top, this.scale); return this.lower(avg); } this.slow = 0; if (avg < 17.6 && ++this.good > 20 && this.scale < this.top * 0.98) { this.good = 0; this.scale = Math.min(this.top, this.scale * 1.08); return true; } return false;
+    if (avg > 19.5) { this.good = 0; if (++this.slow < 2) return false; this.slow = 0; this.top = Math.min(this.top, this.scale * 0.97); /* what was too much once isn't tried again, so the size can't swing */ return this.lower(avg); } this.slow = 0; if (avg < 17.6 && ++this.good > 20 && this.scale < this.top * 0.98) { this.good = 0; this.scale = Math.min(this.top, this.scale * 1.08); return true; } return false;
   }
   lower(avg) {
     const g = this.g; if (this.scale > 0.72) { this.scale = Math.max(0.7, this.scale * clamp(Math.sqrt(16.7 / avg), 0.78, 0.94)); return true; }

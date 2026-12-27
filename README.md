@@ -140,6 +140,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/doors.js` | which doors can be boarded, and how much boards take |
 | `js/jeep.js` | the car: driving, seats, shape |
 | `js/icons.js` | drawings on the buttons |
+| `js/fresh.js` | notices a newer version and loads it |
+| `js/look.js`, `look.html` | the picture test for a phone |
 | `js/boom.js` | cars and barrels: where they stand, what sets them off, how far they reach |
 | `js/level.js` | the yard, walls, ways around things, where things lie |
 | `js/gfx.js` | the renderer and its automatic speed control |
@@ -161,15 +163,24 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
+| `tests/fresh.mjs` | two real builds: moving from the old one to the new one |
+| `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/look.mjs`, `tests/play.mjs` | pictures of the game to look at |
 
 The network tests need the Firebase database and sign-in emulators on ports 9000 and 9099. The tests expect their tools in `/home/user/tools` (gl, @roamhq/wrtc, @napi-rs/canvas, pngjs, jsdom) and `/home/user/fb` (firebase, firebase-tools).
 
-**The hands and the gun** are drawn first, in their own slice of depth, with one soft value for sun or shade instead of the shadow maps. The canvas doesn't ask for `desynchronized`, because that lets a phone show a picture before it's finished. This is the fix for a gun that blinked and turned see-through on an Android phone when looking toward the sun (December 26, 2026). The test renderer never showed the fault, so a real phone has to confirm it.
+**The blinking gun (December 26, 2026).** The gun and hands blinked, and sometimes looked see-through, while turning toward the sun on an Android phone. A test that turns in small steps at 198 places found three causes in the drawing, all fixed:
+- *Lamps.* The four nearest lamps were picked by where you look, and the first two were treated as indoor lamps. So turning switched lamps on and off, and with them the light on everything, hands included. Now there are five, each knows if it's indoors, and the last in line fades out before another takes its place.
+- *Shadows.* Hard-edged tree shadows slid over the hands in blocks. Hands now use one soft value for sun or shade.
+- *Size.* When a slow moment made the picture smaller, that happened right after drawing, so one empty picture was shown. Now it happens before.
+
+Two more things were changed on suspicion only: the canvas doesn't ask for `desynchronized` any more, because that lets a browser show a picture before it's finished, and the hands are drawn first instead of last. `tests/steady.mjs` keeps watch over lamps and shadows, `tests/page.mjs` over the size. If a phone still shows it, `look.html` draws the same turn four ways and asks which ones look wrong. `js/gfx-old.js` is the old renderer, kept only for that page.
 
 ## How updates go out
 
-Updates are built and tested first and held until the owner says push. That word covers everything that is finished and tested at that moment, and work on the rest goes on. Unfinished work stays out of this folder, so there's always a clean version ready.
+The start screen shows the version number. `version.json` says which one is newest, and the page reads it past every cache when it opens, when you come back to it, and once a minute. On the start screen a newer version loads by itself. During a game a button offers it, and after that you're back in the same room and seat. All files of a build carry the same number (`tests/ship.sh`).
+
+Updates are built and tested first. Anything bigger than a small fix goes out as soon as it's finished and tested. Small fixes ride along with the next one, or go out when the owner says push. Unfinished work stays out of this folder, and changes to the shared database rules always wait for the owner's yes.
 
 ## Not tested yet
 
