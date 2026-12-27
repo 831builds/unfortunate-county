@@ -5,7 +5,7 @@ import { jeepMesh, JEEP } from './jeep.js';
 import { hitBox } from './level.js';
 import { DOORS } from './doors.js';
 
-export const BLAST = { hurtsPlayers: false, car: 6.6, barrel: 5 }; // hurtsPlayers: true makes these blasts bite players too. The rest: how far they reach, in meters
+export const BLAST = { car: 6.6, barrel: 5, hurt: { car: 95, barrel: 75, nade: 85 } }; // how far they reach, in meters, and what they cost a player right next to one. It drops to nothing at the edge, and a wall in between stops it
 const car = (x, z, side, paint) => ({ kind: 'car', x, z, turn: side ? Math.PI / 2 : 0, side, paint, wide: BLAST.car }), barrel = (x, z) => ({ kind: 'barrel', x, z, turn: x * 7 + z, wide: BLAST.barrel });
 export const RIGS = [car(13, 3, 0, 0x7a3430), car(-12.6, 12.2, 1, 0x3f5a6a), car(6.2, 25.5, 1, 0x8a7a4a), barrel(10.1, 1.2), barrel(18.9, -6.9), barrel(19.6, -7.4), barrel(-18.7, 5.2), barrel(-19.3, 5.7), barrel(-5.9, -19.4), barrel(18.7, 0.2), barrel(16.5, 19.6), barrel(-9.1, 14.6), barrel(33.4, 9.6), barrel(34.1, 10), barrel(60.8, -16.4), barrel(53.4, 15.5), barrel(52.8, 14.9), barrel(29, -9.4), { kind: 'jeep', x: 0, z: 0, turn: 0, wide: BLAST.car }].map((r, id) => ({ ...r, id }));
 export const JEEPS = 1 << RIGS.findIndex(r => r.kind === 'jeep'); // the one you can drive
