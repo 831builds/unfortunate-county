@@ -1,6 +1,6 @@
 // Doors and windows. A door with a leaf stands open until somebody shuts it, a window has glass until something goes through it, and both can be boarded.
 // Wood comes from the piles, a hammer puts it up, and zombies take it down again.
-export const WOOD = { most: 12, pile: 4, again: 40, hits: 8, nail: 0.35 }; // how many pieces you can carry, how many a pile gives, when it gives again (seconds), how many blows one board takes, and seconds per board
+export const WOOD = { most: 12, pile: 4, again: 40, hits: 12, nail: 0.35 }; // how many pieces you can carry, how many a pile gives, when it gives again (seconds), how many blows one board takes, and seconds per board
 export const door = (what, ax, at, a, b, h, out = 1, need = 4) => ({ what, ax, at, a, b, h, out, need });
 export let DOORS = [];
 export const LEAF = 6; // blows a shut door takes before it flies open

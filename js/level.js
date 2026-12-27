@@ -8,9 +8,9 @@ import street from './street.js';
 
 export const LEVELS = { street, yard };
 export const CELL = 0.5, DETOUR = 120; // DETOUR: a boarded door counts as this many extra steps, so they walk around when there's another way
-export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let queue, slow, light, HIGH = []; // these change together, and everybody who imports them sees the new ones
+export let LEVEL, EDGE, START, LAMPS, GATES, PICKUPS, ROOMS, NX, NZ, FAR; let lanes, HIGH = []; // these change together, and everybody who imports them sees the new ones
 export function useLevel(id) {
-  LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); queue = new Int32Array(NX * NZ); slow = new Int32Array(NX * NZ); light = new Int32Array(NX * NZ);
+  LEVEL = LEVELS[id] || street; LEVEL.prepare?.(); ({ EDGE, START, LAMPS, GATES, PICKUPS, ROOMS } = LEVEL); FAR = LEVEL.FAR || 65000; NX = Math.ceil((EDGE.x1 - EDGE.x0) / CELL); NZ = Math.ceil((EDGE.z1 - EDGE.z0) / CELL); lanes = [0, 1, 2, 3].map(() => new Int32Array(NX * NZ));
   HIGH = LEVEL.HIGH || []; setDoors(LEVEL.DOORS); setRigs(LEVEL.RIGS); JEEP.park = LEVEL.PARK; return LEVEL;
 }
 // solids stop shots and views, walk stops feet, free is walk without the gaps only zombies fit through
@@ -67,9 +67,12 @@ export const cellOf = (x, z) => clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 
 function cells(s, r, f) { for (let j = Math.max(0, Math.floor((s[2] - r - EDGE.z0) / CELL)); j <= Math.min(NZ - 1, Math.floor((s[5] + r - EDGE.z0) / CELL)); j++) for (let i = Math.max(0, Math.floor((s[0] - r - EDGE.x0) / CELL)); i <= Math.min(NX - 1, Math.floor((s[3] + r - EDGE.x0) / CELL)); i++) { const x = (i + 0.5) * CELL + EDGE.x0, z = (j + 0.5) * CELL + EDGE.z0; if (x > s[0] - r && x < s[3] + r && z > s[2] - r && z < s[5] + r) f(j * NX + i); } }
 export function blockedCells(walk, r = 0.27) { const b = new Uint8Array(NX * NZ); for (const s of walk) cells(s, r, k => { b[k] = 1; }); return b; }
 export function doorCells(boxes, r = 0.27) { const b = new Uint8Array(NX * NZ); boxes.forEach((s, i) => cells(s, r, k => { b[k] = i + 1; })); return b; } // which door a spot belongs to
-export function flow(blocked, x, z, out = new Uint16Array(NX * NZ), doors = null, shut = null) { // steps to the player from everywhere. doors: which door a spot is in. shut: 1 for glass or a door that is only shut, 2 for boards
-  out.fill(65535); let a = 0, b = 0, p = 0, w = 0, e = 0, l = 0, c = cellOf(x, z); out[c] = 0; queue[b++] = c; const all = NX * NZ;
-  while (a < b || p < w || e < l) { const A = a < b ? out[queue[a]] : 1e9, P = p < w ? out[slow[p]] : 1e9, E = e < l ? out[light[e]] : 1e9, q = P < A && P <= E ? slow[p++] : E < A ? light[e++] : queue[a++], n = out[q] + 1, i = q % NX; if (n > FAR) continue; const here = doors && doors[q] && shut[doors[q] - 1]; for (let k = 0; k < 4; k++) { const t = k === 0 ? i > 0 ? q - 1 : -1 : k === 1 ? i < NX - 1 ? q + 1 : -1 : k === 2 ? q - NX : q + NX; if (t < 0 || t >= all || out[t] !== 65535 || blocked[t]) continue; if (doors && doors[t] && shut[doors[t] - 1] && !here) { if (shut[doors[t] - 1] > 1) { out[t] = n + DETOUR; slow[w++] = t; } else { out[t] = n + (DETOUR / 3 | 0); light[l++] = t; } } else { out[t] = n; queue[b++] = t; } } }
+const COST = [0, DETOUR / 3 | 0, DETOUR, DETOUR * 1.6 | 0]; // extra steps for a way in: glass or a door that is only shut, boards, and boards with a crowd in front
+export function flow(blocked, x, z, out = new Uint16Array(NX * NZ), doors = null, shut = null) { // steps to the player from everywhere. doors: which door a spot is in. shut: 0 for open, else which of the costs above
+  out.fill(65535); const c = cellOf(x, z), all = NX * NZ, near = lanes[0], at = [0, 0, 0, 0], end = [0, 0, 0, 0]; let a = 0, b = 1, next = 65536; out[c] = 0; near[0] = c; // every cost has its own lane, and in each lane the steps only grow, so the nearest is always at the front of one of them. next: the nearest in lanes 1 to 3
+  const look = () => { next = 65536; for (let k = 1; k < 4; k++) if (at[k] < end[k]) { const v = out[lanes[k][at[k]]]; if (v < next) next = v; } };
+  while (a < b || next < 65536) { let q; if (a < b && out[near[a]] <= next) q = near[a++]; else { let k = 1; while (at[k] >= end[k] || out[lanes[k][at[k]]] !== next) k++; q = lanes[k][at[k]++]; look(); }
+    const n = out[q] + 1, i = q % NX; if (n > FAR) continue; const here = doors && doors[q] && shut[doors[q] - 1]; for (let k = 0; k < 4; k++) { const t = k === 0 ? i > 0 ? q - 1 : -1 : k === 1 ? i < NX - 1 ? q + 1 : -1 : k === 2 ? q - NX : q + NX; if (t < 0 || t >= all || out[t] !== 65535 || blocked[t]) continue; const w = doors && doors[t] && !here ? shut[doors[t] - 1] : 0; if (w) { out[t] = n + COST[w]; lanes[w][end[w]++] = t; look(); } else { out[t] = n; near[b++] = t; } } }
   return out;
 }
 export function downhill(f, x, z) { // which way to walk

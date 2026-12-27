@@ -18,7 +18,7 @@ The street is being built in three steps:
 
 1. **The street itself** (done, December 26, 2026): roads, blockades, about 40 buildings from the outside, the health bar at the top.
 2. **Going inside** (done, December 26, 2026): about a third of the buildings by the street open up. Loot in them: food that heals a little, bandages that heal more but take a few seconds, body armor that takes part of each hit until it breaks, better guns, wood. It lies somewhere else each game.
-3. **Holding out:** hordes, with a warning sound and a short time to get ready. Windows can be shot through and boarded up like doors.
+3. **Holding out** (done, December 26, 2026): hordes, with a siren and a short time to get ready. Windows can be shot through and boarded up like doors.
 
 The page and the shared rooms went live on December 26, 2026, and were checked that day on the live database: four computer players in one room, a fifth turned away, the same zombies and score for everyone, two people talking at once. That browser had no 3D and no direct lines, so the picture was only seen in the picture tests, and that game ran through the database the whole time. The other game that shares the database passed its own live check after the rules went in.
 
@@ -42,6 +42,7 @@ Made by the owner:
 | Gore | More of it. Heads burst |
 | Warehouse | A business and industrial warehouse next door |
 | Language | English or Spanish, with a button on the main menu. The phone remembers it, a phone set to Spanish starts in Spanish, and everybody in a room reads their own |
+| Hordes | On the street every third wave is a horde: a siren, 45 seconds to find a house, then about one and a half times as many zombies, from two sides, a third of them faster than you walk. Two or three work on one door, the rest look for another way in. Hold out and the supplies come back. Never more than 24 on the screen, like any big wave |
 | Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
 | Doors and windows | Every house you can enter has its door standing open. From inside it can be shut, then boarded. Glass breaks when you shoot it, for everybody, and stays broken. A shut door without boards holds one zombie about eight seconds, glass holds it for one blow, and it climbs in through big ground floor windows |
 | Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
@@ -204,6 +205,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
 | `tests/openings.mjs` | doors shut and hold, glass breaks and the bullet goes on, zombies climb in through windows, boards stop them for a while |
 | `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
+| `tests/hordes.mjs` | when hordes come, that they try several ways in, and that a boarded house can be held |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |

@@ -2,12 +2,13 @@
 import { camera, project, wrapAngle, clamp } from './math.js';
 import { DEAD } from './sim.js';
 import { GUNS } from './guns.js';
-import { flow, downhill } from './level.js';
+import { flow, downhill, rayWorld } from './level.js';
 import { B } from './body.js';
+function seen(g, v) { const c = g.cam, dx = v.x - c.x, dy = (v.y || 0) + 1.55 - c.y, dz = v.z - c.z, l = Math.hypot(dx, dy, dz); return l < 14 && rayWorld(g.level.solids, [c.x, c.y, c.z], [dx / l, dy / l, dz / l], l) >= l - 0.3; } // the head, over a sill or between two boards
 export class Bot {
   constructor(game, o = {}) { this.g = game; this.vp = new Float32Array(16); this.next = 0; this.part = o.part; this.stay = o.stay; this.slow = o.slow || 0.4; this.range = o.range || 26; }
   step(dt) { // answers the joystick
-    const g = this.g, m = g.me; let best = null, bd = 1e9; for (const v of g.views.values()) { if (v.st === DEAD) continue; const d = Math.hypot(v.x - m.x, v.z - m.z), open = g.sim.clear({ x: m.x, z: m.z }, v); const k = d + (open ? 0 : 15); if (k < bd) { bd = k; best = v; best.open = open; } }
+    const g = this.g, m = g.me; let best = null, bd = 1e9; for (const v of g.views.values()) { if (v.st === DEAD) continue; const d = Math.hypot(v.x - m.x, v.z - m.z), open = g.sim.clear({ x: m.x, z: m.z }, v) || seen(g, v); const k = d + (open ? 0 : 15); if (k < bd) { bd = k; best = v; best.open = open; } }
     const has = k => m.clip[k] + m.spare[k], armed = g.carried.filter(k => !GUNS[k].melee && has(k) > 0), swing = g.carried.find(k => GUNS[k].melee); if (GUNS[m.gun].melee ? armed.length && bd > 3 : !has(m.gun)) g.pick(armed[0] || swing);
     let stick = { x: Math.sin(g.time * 0.3) * 0.6, y: Math.cos(g.time * 0.41) * 0.6 }; const hurt = Object.values(g.crew).find(c => c.shown && c.isDown); if (hurt && !m.down) { const a = wrapAngle(Math.atan2(hurt.x - m.x, -(hurt.z - m.z)) - m.yaw); stick = { x: Math.sin(a), y: -Math.cos(a) }; if (Math.hypot(hurt.x - m.x, hurt.z - m.z) < 1.1) stick = { x: 0, y: 0 }; } else if (this.stay) stick = { x: 0, y: 0 };
     if (!hurt && !this.stay && !m.down && has('pistol') < 45 && bd > 5) { if (!(g.time < (this.plan || 0))) { this.plan = g.time + 0.5; const at = g.things.filter(p => p.what === 'ammo' && g.lying(p)).sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]; this.goal = at && Math.hypot(at.x - m.x, at.z - m.z) > 1.2 ? at : null; if (at) this.map = flow(g.sim.blocked, at.x, at.z, this.map); } const w = this.goal && downhill(this.map, m.x, m.z); if (w) { const a = wrapAngle(Math.atan2(w[0], -w[1]) - m.yaw); return { x: Math.sin(a), y: -Math.cos(a) }; } }

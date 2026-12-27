@@ -8,7 +8,7 @@ import { GUNS, ORDER, NADES, CARRY, force } from './guns.js';
 import { RIGS, Rigs, BLAST, JEEPS } from './boom.js';
 import { DOORS, WOOD, LEAF, Doors, boards, crosses, full } from './doors.js';
 import { JEEP, SPOTS, RIM, place as onCar, shove, drive, jeepBones } from './jeep.js';
-import { Sim, applyHit, unpackSnap, goodSnap, traits, WALK, BITE, DEAD, REST, FIGHT, OVER } from './sim.js';
+import { Sim, horde, applyHit, unpackSnap, goodSnap, traits, WALK, BITE, DEAD, REST, FIGHT, OVER } from './sim.js';
 import { Chair, SEATS } from './net.js';
 import { Fx, Nade } from './fx.js';
 
@@ -176,7 +176,7 @@ export class Game {
     const old = this.rigs.first; this.rigs.first = false; if (gone === this.rigs.gone) return; for (const r of RIGS) { const g = !!(gone >> r.id & 1); if (!this.rigs.set(r.id, g)) continue; if (!g) { this.fx.forget(r.id); if (r.kind === 'jeep') this.parked = false; continue; } if (old) continue; const at = r.kind === 'jeep' ? { ...r, x: this.jeep.x, z: this.jeep.z } : r; this.fx.rig(at); const d = Math.hypot(at.x - this.me.x, at.z - this.me.z), inside = this.spot >= 0 || this.time < (this.left0 || 0); if (r.kind === 'jeep' && inside) { this.me.safe = 0; this.left0 = 0; this.bitten(JEEP.hurt); } this.fx.shake = Math.min(1.8, this.fx.shake + Math.max(0, 2 - d * 0.1)); this.say('bang', { x: at.x, z: at.z, big: r.kind !== 'barrel' }); if (r.kind !== 'jeep' || !inside) this.blown(at.x, at.z, r.wide, BLAST.hurt[r.kind] || BLAST.hurt.car, r.kind === 'barrel' ? 0.7 : 2.4); }
   }
   setOff(id) { if (this.rigs.gone >> id & 1) return; if (this.host) this.sim.shotAt(id, this.slot); else this.net.send(this.chair.host, ['g', id], true); }
-  news(s) { this.kills = s.kills; if (s.seed !== this.seed) { this.seed = s.seed; if (LEVEL.scatter) { this.things = LEVEL.scatter(s.seed); this.taken = {}; this.lies = {}; } } const first = this.rigs.first; if (first) this.parked = false; this.seated(s.car); this.closed(s.doors, s.leaf, first); this.bursts(s.blown); this.timer = s.timer; this.left = s.left; if (s.round !== this.round) { const first = !this.round; this.round = s.round; this.wave = s.wave; this.phase = s.phase; if (!first) { this.gear(); this.place(); this.views.clear(); this.say('again'); } } if (s.phase !== this.phase || s.wave !== this.wave) { const w = s.wave !== this.wave; this.phase = s.phase; this.wave = s.wave; this.say('phase', s.phase, s.wave, w); } }
+  news(s) { this.kills = s.kills; if (s.seed !== this.seed) { this.seed = s.seed; if (LEVEL.scatter) { this.things = LEVEL.scatter(s.seed); this.taken = {}; this.lies = {}; } } const first = this.rigs.first; if (first) this.parked = false; this.seated(s.car); this.closed(s.doors, s.leaf, first); this.bursts(s.blown); this.timer = s.timer; this.left = s.left; if (s.round !== this.round) { const first = !this.round; this.round = s.round; this.wave = s.wave; this.phase = s.phase; if (!first) { this.gear(); this.place(); this.views.clear(); this.say('again'); } } if (s.phase === REST && this.phase === FIGHT && horde(s.wave)) for (const id in this.taken) if (this.taken[id] < 1e9) delete this.taken[id]; /* you held out: food, wood and ammo are back where they were */ if (s.phase !== this.phase || s.wave !== this.wave) { const w = s.wave !== this.wave; this.phase = s.phase; this.wave = s.wave; this.say('phase', s.phase, s.wave, w); } }
 
   // --- the others ---
   hear(s, m) {

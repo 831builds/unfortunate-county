@@ -1,6 +1,6 @@
 // The zombies' side of things. One phone in the group (the "host") runs this and tells the others what happened.
 // If that phone leaves, the next one carries on from the last picture it got, so nothing starts over.
-import { floorAt, GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
+import { LEVEL, floorAt, GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, rayWorld } from './level.js';
 import { DOORS, WOOD, LEAF, START_LEAF, boards, crosses, full, shut } from './doors.js';
 import { JEEP, SPOTS, place, into, shove } from './jeep.js';
 import { RIGS, BARRELS, JEEPS } from './boom.js';
@@ -25,23 +25,30 @@ export function applyHit(z, part, hurt) {
   if (z.hp <= 0.01) z.st = DEAD;
 }
 const STEPS = 15; const packD = z => z.d.reduce((n, v, i) => i === 1 ? n : n * 16 + Math.min(STEPS, Math.round(v / (i ? LIMB : HEAD) * STEPS)), 0), openD = n => { const d = [0, 0, 0, 0, 0, 0]; for (const i of [5, 4, 3, 2, 0]) { d[i] = n % 16 / STEPS * (i ? LIMB : HEAD); n = Math.floor(n / 16); } return d; };
+// On the street every third wave is a horde: a siren first, then time to find a house and board it up, then everybody at once
+export const horde = n => !!LEVEL.HORDE && n > 0 && n % LEVEL.HORDE === 0, READY = 45, AFTER = 30;
+export const hordeSize = (n, crew) => Math.min(60, Math.round(waveSize(n, crew) * 1.35) + 4);
+const CROWD = 2; // this many at one door is enough
 export const waveSize = (n, crew) => Math.min(40, Math.round((3 + n * 2) * (0.7 + 0.45 * crew)));
 
 export class Sim {
   constructor(level, chance = Math.random) { this.solids = level.solids; this.walk = level.free; this.blocked = blockedCells(level.free.filter(b => b.door === undefined)); this.doorAt = doorCells(DOORS.map(shut)); this.chance = chance; this.on = {}; this.fields = {}; this.zs = new Map(); this.acks = [0, 0, 0, 0]; this.kills = [0, 0, 0, 0]; this.owners = [0, 0, 0, 0]; this.away = []; this.absent = [0, 0, 0, 0]; this.turn = 0; this.fresh(1); }
-  fresh(round) { this.round = round; this.seed = 1 + Math.floor(this.chance() * 9e5); /* what decides where the loot is */ this.zs.clear(); this.wave = 0; this.phase = REST; this.timer = 6; this.left = 0; this.blown = 0; this.fuses = []; this.doors = DOORS.map(() => 0); this.leaf = DOORS.map(START_LEAF); this.park(); this.nextId ||= 1; }
+  fresh(round) { this.round = round; this.seed = 1 + Math.floor(this.chance() * 9e5); /* what decides where the loot is */ this.zs.clear(); this.wave = 0; this.phase = REST; this.timer = LEVEL.FIRST || 6; this.left = 0; this.blown = 0; this.fuses = []; this.doors = DOORS.map(() => 0); this.leaf = DOORS.map(START_LEAF); this.park(); this.nextId ||= 1; }
   park() { this.car = { ...JEEP.park, v: 0, steer: 0, hurt: 0, seats: [0, 0, 0, 0] }; } // seats: who sits where, counted from 1
   where(r) { return r.kind === 'jeep' ? this.car : r; }
   // Kills belong to a person, not to a seat: they last through new rounds, and wait for you when you drop out. keys: who sits where, or null
   seats(keys) { keys.forEach((k, i) => { const was = this.owners[i]; if (!k || was === k) return; if (was) { this.away = this.away.filter(q => q[0] !== was); if (this.kills[i]) this.away.push([was, this.kills[i]]); if (this.away.length > 12) this.away.shift(); } const seat = this.owners.indexOf(k); if (seat >= 0) { this.away.push([k, this.kills[seat]]); this.owners[seat] = this.kills[seat] = 0; } /* came back in another chair */ const mine = this.away.find(q => q[0] === k); this.away = this.away.filter(q => q[0] !== k); this.kills[i] = mine ? mine[1] : was ? 0 : this.kills[i]; this.owners[i] = k; if (was) this.acks[i] = 0; }); }
   say(k, ...v) { this.on[k]?.(...v); }
+  rest() { return horde(this.wave + 1) ? READY : horde(this.wave) ? AFTER : LEVEL.REST || 9; }
+  // a horde comes as a crowd, from two sides
+  crowdGate() { if (!this.swarm || this.swarm.n-- <= 0) this.swarm = { n: 5 + this.chance() * 5 | 0, g: this.gate() }; return this.swarm.g; }
   gate() { // they come from where you are, but never right next to anybody
     const near = this.targets?.length ? this.targets[Math.floor(this.chance() * this.targets.length)] : { x: START.x, z: START.z }, far = GATES.map(q => [q, Math.hypot(q[0] - near.x, q[1] - near.z)]).filter(q => (this.targets || []).every(p => Math.hypot(q[0][0] - p.x, q[0][1] - p.z) > 17)).sort((a, b) => a[1] - b[1]); return [near, (far[Math.floor(this.chance() * Math.min(5, far.length))] || [GATES[0]])[0]];
   }
   spawn() {
-    const [near, g] = this.gate();
-    const id = this.nextId++, fast = this.wave > 2 && this.chance() < Math.min(0.45, (this.wave - 2) * 0.09); if (this.nextId > 9999) this.nextId = 1;
-    this.zs.set(id, { id, kind: Math.floor(this.chance() * KINDS.length), x: g[0] + (this.chance() - 0.5) * 4, z: g[1] + (this.chance() - 0.5) * 4, yaw: Math.atan2(near.x - g[0], g[1] - near.z), ...sound(fast), st: WALK, at: 0, hd: 0, sp: fast ? 2.5 + this.chance() * 0.4 : 0.95 + this.chance() * 0.55 + Math.min(0.5, this.wave * 0.06), stun: 0, gone: 0 });
+    const big = horde(this.wave), [near, g] = big ? this.crowdGate() : this.gate(), wide = big ? 7 : 4;
+    const id = this.nextId++, run = big && this.chance() < 0.35, fast = run || this.wave > 2 && this.chance() < (big ? 0.5 : Math.min(0.45, (this.wave - 2) * 0.09)); /* in a horde, a third of them outrun you unless you sprint */ if (this.nextId > 9999) this.nextId = 1;
+    this.zs.set(id, { id, kind: Math.floor(this.chance() * KINDS.length), x: g[0] + (this.chance() - 0.5) * wide, z: g[1] + (this.chance() - 0.5) * wide, yaw: Math.atan2(near.x - g[0], g[1] - near.z), ...sound(fast), st: WALK, at: 0, hd: 0, sp: run ? 3.6 + this.chance() * 0.3 : fast ? 2.5 + this.chance() * 0.4 : 0.95 + this.chance() * 0.55 + Math.min(0.5, this.wave * 0.06), stun: 0, gone: 0 });
   }
   // players: four places, each { x, z, down } or null
   step(dt, players) {
@@ -49,17 +56,17 @@ export class Sim {
     for (const f of this.fuses) f.t -= dt; for (const f of this.fuses.filter(q => q.t <= 0)) this.detonate(f.id, f.seat); this.fuses = this.fuses.filter(f => f.t > 0);
     if (this.phase === OVER) { if (this.timer <= 0) { this.fresh(this.round + 1); this.say('round'); } }
     else if (all.length && !up.length) { this.phase = OVER; this.timer = 7; this.say('over'); }
-    else if (this.phase === REST) { if (this.timer <= 0) { this.wave++; this.phase = FIGHT; if (this.wave % 3 === 1 && this.wave > 1) this.blown &= ~BARRELS; /* fresh barrels. Nobody asks who brings them */ if (this.blown & JEEPS) { this.blown &= ~JEEPS; this.park(); } /* and a new car */ this.left = waveSize(this.wave, all.length); this.timer = 0; this.say('wave', this.wave); } }
-    else { if (this.left > 0 && this.timer <= 0 && this.living < Math.min(24, 10 + all.length * 4)) { this.spawn(); this.left--; this.timer = 0.45 + this.chance() * 1.1; } if (!this.left && !this.living) { this.phase = REST; this.timer = 9; this.say('clear', this.wave); } }
-    this.think = (this.think || 0) - dt; if (this.think <= 0) { this.think = 0.09; const i = this.turn = (this.turn + 1) % 4, p = players[i], closed = this.doors.map((v, i) => v ? 2 : this.leaf[i] ? 1 : 0); players.forEach((q, k) => { if (!q || q.down) delete this.fields[k]; else if (k === i || !this.fields[k]) this.fields[k] = flow(this.blocked, q.x, q.z, this.fields[k], this.doorAt, closed); }); } // one player's map at a time, so no frame gets all the work
+    else if (this.phase === REST) { if (this.timer <= 0) { this.wave++; this.phase = FIGHT; if (this.wave % 3 === 1 && this.wave > 1) this.blown &= ~BARRELS; /* fresh barrels. Nobody asks who brings them */ if (this.blown & JEEPS) { this.blown &= ~JEEPS; this.park(); } /* and a new car */ this.left = (horde(this.wave) ? hordeSize : waveSize)(this.wave, all.length); this.swarm = null; this.timer = 0; this.say('wave', this.wave); } }
+    else { if (this.left > 0 && this.timer <= 0 && this.living < Math.min(24, (horde(this.wave) ? 16 : 10) + all.length * 4)) { this.spawn(); this.left--; this.timer = (0.45 + this.chance() * 1.1) * (horde(this.wave) ? 0.35 : 1); } if (!this.left && !this.living) { this.phase = REST; this.timer = this.rest(); this.say('clear', this.wave); } }
+    this.think = (this.think || 0) - dt; if (this.think <= 0) { this.think = 0.09; const i = this.turn = (this.turn + 1) % 4, p = players[i], at = this.crowds(), closed = this.doors.map((v, i) => { const c = v ? 2 : this.leaf[i] ? 1 : 0; return c && at[i] >= CROWD ? c + 1 : c; }); /* a door with a crowd in front costs more, so the rest look for another way in */ players.forEach((q, k) => { if (!q || q.down) delete this.fields[k]; else if (k === i || !this.fields[k]) this.fields[k] = flow(this.blocked, q.x, q.z, this.fields[k], this.doorAt, closed); }); } // one player's map at a time, so no frame gets all the work
     const list = [...this.zs.values()]; for (const z of list) {
       if (z.st === DEAD) { z.gone += dt; if (z.gone > 7) this.zs.delete(z.id); continue; }
       let best = -1, bd = 1e9; players.forEach((p, i) => { if (!p || p.down) return; const d = Math.hypot(p.x - z.x, p.z - z.z) + (i === z.who ? -1.5 : 0); if (d < bd) { bd = d; best = i; } }); z.who = best; if (best >= 0 && (bd > LOSTAT || bd > 40 && this.fields[best]?.[cellOf(z.x, z.z)] === 65535)) { const [, g] = this.gate(); if (Math.hypot(g[0] - players[best].x, g[1] - players[best].z) < bd - 15) { z.x = g[0] + this.chance() - 0.5; z.z = g[1] + this.chance() - 0.5; z.st = WALK; z.at = z.door = 0; } } z.stun = Math.max(0, z.stun - dt);
       const crawl = !!(z.lost & LEGS); if (best < 0) { z.st = WALK; continue; } const p = players[best], dx = p.x - z.x, dz = p.z - z.z, d = Math.hypot(dx, dz), reach = crawl ? 1.15 : 1.25;
-      if (z.st === BITE && z.door) { const was = z.at, D = DOORS[z.door - 1]; z.at += dt; z.yaw = turnTo(z.yaw, D.ax === 'x' ? (z.z > D.at ? 0 : Math.PI) : z.x > D.at ? -Math.PI / 2 : Math.PI / 2, dt * 5); if (was < 0.42 && z.at >= 0.42) { if (this.doors[D.id] > 0) this.doors[D.id]--; else if (this.leaf[D.id] > 0) this.leaf[D.id]--; } if (z.at > 1.15 || !this.stuck(D.id)) { z.st = WALK; z.at = 0; z.door = 0; } continue; }
+      if (z.st === BITE && z.door) { const was = z.at, D = DOORS[z.door - 1]; z.at += dt; z.yaw = turnTo(z.yaw, D.ax === 'x' ? (z.z > D.at ? 0 : Math.PI) : z.x > D.at ? -Math.PI / 2 : Math.PI / 2, dt * 5); if (was < 0.42 && z.at >= 0.42) { if (this.doors[D.id] > 0) this.doors[D.id]--; else if (this.leaf[D.id] > 0) this.leaf[D.id]--; } if (z.at > 1.15 && this.stuck(D.id) && d < 14 && this.chance() < 0.85) z.at = 0; /* stays at it */ if (z.at > 1.15 || !this.stuck(D.id)) { z.st = WALK; z.at = 0; z.door = 0; } continue; }
       if (z.st === BITE) { const was = z.at; z.at += dt; z.yaw = turnTo(z.yaw, Math.atan2(dx, -dz), dt * 3); if (was < 0.42 && z.at >= 0.42 && d < reach + 0.35 && this.clear(z, p)) this.say('bite', best, (z.lost & ARMS) === ARMS ? 4 : crawl ? 7 : 11, z.id); if (z.at > 1.15) { z.st = WALK; z.at = 0; } continue; }
       if (d < reach && z.stun <= 0 && this.clear(z, p)) { z.st = BITE; z.at = 0; continue; }
-      let v = d < 2.2 && this.clear(z, p) ? [dx / d, dz / d] : this.fields[best] && downhill(this.fields[best], z.x, z.z) || [dx / (d || 1), dz / (d || 1)]; let vx = v[0], vz = v[1]; { const k = this.doorAt[cellOf(z.x + vx * 0.55, z.z + vz * 0.55)]; if (k && this.stuck(k - 1) && z.stun <= 0) { z.st = BITE; z.at = 0; z.door = k; continue; } } // a boarded door: hit it until it gives
+      let v = d < 2.2 && this.clear(z, p) ? [dx / d, dz / d] : this.fields[best] && downhill(this.fields[best], z.x, z.z) || [dx / (d || 1), dz / (d || 1)]; let vx = v[0], vz = v[1]; { const k = this.doorAt[cellOf(z.x + vx * 0.55, z.z + vz * 0.55)]; if (k && this.stuck(k - 1) && z.stun <= 0) { let n = 0; for (const q of list) if (q.door === k && q.st === BITE) n++; if (n > CROWD) { z.yaw = turnTo(z.yaw, Math.atan2(vx, -vz), dt * 4); continue; } /* no room: waits, or finds another way in */ z.st = BITE; z.at = 0; z.door = k; continue; } } // a boarded door: hit it until it gives
       for (const q of list) { if (q === z || q.st === DEAD) continue; const ex = z.x - q.x, ez = z.z - q.z, e = ex * ex + ez * ez; if (e < 0.55 && e > 1e-6) { const l = Math.sqrt(e), k = (0.74 - l) * 1.5 / l; vx += ex * k; vz += ez * k; } }
       const l = Math.hypot(vx, vz) || 1, go = z.sp * (DOORS[this.doorAt[cellOf(z.x, z.z)] - 1]?.glass ? 0.4 : 1) * /* climbing takes a while */ (crawl ? 0.5 : 1) * (z.stun > 0 ? 0.15 : 1); z.yaw = turnTo(z.yaw, Math.atan2(vx, -vz), dt * (crawl ? 2.2 : 4)); const face = Math.max(0.15, Math.cos(wrapAngle(Math.atan2(vx, -vz) - z.yaw))); z.x += vx / l * go * face * dt; z.z += vz / l * go * face * dt; push(this.walk, z, 0.27); if (!(this.blown & JEEPS) && Math.abs(this.car.v) < 3) shove(this.car, z, 0.27);
     }
@@ -81,6 +88,7 @@ export class Sim {
 
   // --- doors: seat puts one more board up, or takes them all down. The answer is how many pieces of wood go back
   board(id, seat) { const d = DOORS[id]; if (!d) return 0; if (this.doors[id] >= full(d)) return 1; if (d.leaf && !this.leaf[id]) this.leaf[id] = LEAF; this.doors[id] = Math.min(full(d), this.doors[id] + WOOD.hits); return 0; }
+  crowds() { const at = DOORS.map(() => 0); for (const z of this.zs.values()) if (z.st === BITE && z.door) at[z.door - 1]++; return at; } // how many are busy at each door
   stuck(id) { return this.doors[id] + this.leaf[id] > 0; } // boarded, shut, or behind glass
   swing(id) { if (DOORS[id]?.leaf && !this.doors[id]) this.leaf[id] = this.leaf[id] ? 0 : LEAF; }
   smash(id) { if (DOORS[id]?.glass) this.leaf[id] = 0; }
