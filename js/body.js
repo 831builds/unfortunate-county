@@ -221,7 +221,7 @@ export const ONLY = [B.head, B.chest, B.uaL, B.uaR, B.thL, B.thR]; // the bone a
 
 // --- what did the shot hit? Answers { t, bone, part } for the closest bone, or null ---
 export function hitBody(bones, lost, o, d, most, fat = 0.012, kind = 0) {
-  const H = four(kind) ? DOGH : kind === GULL ? GULLH : HULL, bulk = spec(kind).bulk;
+  if (kind === GULL) fat = 0.34; /* a small thing in the air, and a thumb */ const H = four(kind) ? DOGH : kind === GULL ? GULLH : HULL, bulk = spec(kind).bulk;
   let best = null, m = most; const cx = bones[3] - o[0], cy = bones[7] - o[1], cz = bones[11] - o[2], al = max(0, cx * d[0] + cy * d[1] + cz * d[2]), ax = cx - d[0] * al, ay = cy - d[1] * al, az = cz - d[2] * al; if (ax * ax + ay * ay + az * az > (bulk > 1 ? 3.6 : 1.9)) return null; // nowhere near
   for (let b = 0; b < BONES; b++) {
     if (lost & LOST[PART_OF[b]]) continue; const q = b * 12, h = H[b], K = PART_OF[b] ? bulk : 1, s2 = bones[q] ** 2 + bones[q + 4] ** 2 + bones[q + 8] ** 2, x = o[0] - bones[q + 3], y = o[1] - bones[q + 7], z = o[2] - bones[q + 11]; let a = 0, e = m, ok = true;
