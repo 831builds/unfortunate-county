@@ -420,6 +420,10 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Sun through the leaves*: trees let some light through in the shadow map, in a pattern that stays put when the map moves along with you.
+- *Cars* are one smooth skin over a row of cross sections, as a sedan or a hatchback, so light runs along them. The yellow cap still marks the tank.
+- *Houses* have gutters, a meter, and curtains or blinds behind closed windows. In some lit ones, somebody is standing there. Leaves lie under the trees, and the road has patches, oil and manholes.
+- *Your own gun* throws out empty shells, and rain leaves rings where it lands.
 - *Grass* grows only around you, in a square of 20 meters that moves along (`js/lawn.js`). Cells you leave behind are filled again up ahead, so a lawn costs the same everywhere.
 - *At night* lamps glow, zombies' eyes catch the light, and the flashlight is soft close up. There are fireflies when it's dry.
 - *Under everybody* is a soft dark spot, so nobody floats, also on phones where the real shadows have been turned off.

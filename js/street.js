@@ -7,7 +7,7 @@ import { Geo, M, hex, shade } from './geo.js';
 import { seeded } from './math.js';
 import { car, barrel } from './boom.js';
 import { grayHouse } from './gable.js';
-import { World, Site, house, enter, porch, walls, pitched, mass, windowOn, doorOn, tree, pine, bush, fence, wreck, barrier, container, bus, truck, fallen, mound, booth, dumpster, bin, pole, wire, post } from './kit.js';
+import { World, grime, Site, house, enter, porch, walls, pitched, mass, windowOn, doorOn, tree, pine, bush, fence, wreck, barrier, container, bus, truck, fallen, mound, booth, dumpster, bin, pole, wire, post } from './kit.js';
 
 const EDGE = { x0: -48, x1: 60, z0: -146, z1: 224 }, START = { x: -3.2, z: 205, yaw: 0 }, CROSS = [-123, 0, 122.8];
 const LAMPS = [...[[-3.8, -112], [-3.8, -72], [-3.8, -32], [-3.8, 12], [-3.8, 46], [-3.8, 88], [-3.8, 132], [-3.8, 172], [-3.8, 204]].map(([x, z]) => [x, 5.2, z, 13, 0.95, 0.66, 0.34]),
@@ -42,6 +42,7 @@ function ground(W, R) {
   const white = hex(0xc9c6ba), yel = hex(0xc7a03a), bit = (x0, z0, x1, z1, c = white) => W.base((x0 + x1) / 2, (z0 + z1) / 2).quad([x0, 0.012, z1], [x1, 0.012, z1], [x1, 0.012, z0], [x0, 0.012, z0], c, M.road), clear = z => CROSS.every(q => Math.abs(z - q) > 11);
   for (let z = -154; z < 230; z += 7.5) if (clear(z) && clear(z + 2.6)) bit(-0.07, z, 0.07, z + 2.6); for (const q of CROSS) { for (const s of [-7.6, 7.6]) for (let x = -5.2; x < 5; x += 1.2) bit(x, q + s - 1.2, x + 0.55, q + s + 1.2); bit(-5.6, q - 10.2, 5.6, q - 9.8); for (const s of [-1, 1]) for (let x = 12; x < 60; x += 7) for (const y of [-0.12, 0.06]) bit(s * x - 1.6, q + y, s * x + 1.6, q + y + 0.07, yel); }
   for (const z of [-98, 24, 146]) { const g = W.base(-2.9, z); bit(-3, z - 1.6, -2.8, z + 0.6); g.tri([-3.4, 0.012, z + 0.6], [-2.9, 0.012, z + 1.7], [-2.4, 0.012, z + 0.6], white, M.road); } for (const z of [54, 101]) for (let k = 0; k < 5; k++) bit(17 + k * 2.8, 48.8, 17.08 + k * 2.8, 53.4); for (let z = -57; z < -8; z += 2.7) bit(36, z, 38.6, z + 0.08);
+  grime(W, -150, 226, clear, 5.4);
   // curbs, wherever the road ends and a garden begins. Some of it yellow, none of it respected
   const curb = hex(0x9c988c), gold = hex(0xb8933a), edge = (ax, at, a, b, out) => { let from = null; for (let u = a; u <= b + 0.01; u += 1) { const [x, z] = ax === 'z' ? [at + out * 0.3, u + 0.5] : [u + 0.5, at + out * 0.3], ok = u < b && !['road', 'drive', 'slab'].includes(kind(x, z)); if (ok && from === null) from = u; if ((!ok || u - from >= 8) && from !== null) { const c = W.R() < 0.2 ? gold : shade(curb, 0.9 + W.R() * 0.2), e = u, [x0, z0, x1, z1] = ax === 'z' ? [at, from, at + out * 0.18, e] : [from, at, e, at + out * 0.18]; W.base((x0 + x1) / 2, (z0 + z1) / 2).box(Math.min(x0, x1), 0, Math.min(z0, z1), Math.max(x0, x1), 0.11, Math.max(z0, z1), c, M.plaster); from = ok ? u : null; } } };
   edge('z', -5.8, -170, 240, -1); edge('z', 5.8, -170, 240, 1); for (const q of CROSS) for (const s of [-5, 5]) { edge('x', q + s, -60, -6, Math.sign(s)); edge('x', q + s, 6, 66, Math.sign(s)); }

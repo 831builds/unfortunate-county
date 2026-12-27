@@ -6,7 +6,7 @@ import { Geo, M, hex, shade } from './geo.js';
 import { seeded } from './math.js';
 import { car, barrel } from './boom.js';
 import { PLANS, HALLS, flip } from './homes.js';
-import { World, house, mass, tree, pine, bush, fence, wreck, barrier, container, bus, fallen, mound, dumpster, bin, pole, wire, post } from './kit.js';
+import { World, grime, house, mass, tree, pine, bush, fence, wreck, barrier, container, bus, fallen, mound, dumpster, bin, pole, wire, post } from './kit.js';
 
 export const NORTH = -131.6, SOUTH = 211.4; // where the road is closed
 // Where everything lies, worked out from one number. All phones get the same number, so everybody sees the same things in the same places
@@ -37,6 +37,7 @@ export function stretch(o) {
     const white = H(0xc9c6ba), yel = H(0xc7a03a), bit = (x0, z0, x1, z1, c = white) => W.base((x0 + x1) / 2, (z0 + z1) / 2).quad([x0, 0.012, z1], [x1, 0.012, z1], [x1, 0.012, z0], [x0, 0.012, z0], c, M.road), clear = z => !near(z, 11);
     for (let z = -154; z < 230; z += 7.5) { if (!clear(z) || !clear(z + 7.5)) continue; if (o.wide) { for (const x of [-0.16, 0.08]) bit(x, z, x + 0.09, z + 7.5, yel); for (const x of [-half + 2.1, half - 2.1]) bit(x - 0.05, z, x + 0.05, z + 7.5); } else bit(-0.07, z, 0.07, z + 2.6); }
     for (const q of crosses) { for (const s of [-7.6, 7.6]) for (let x = -half + 0.6; x < half - 0.8; x += 1.2) bit(x, q + s - 1.2, x + 0.55, q + s + 1.2); bit(-half + 0.2, q - 10.2, half - 0.2, q - 9.8); for (const s of [-1, 1]) for (let x = half + 6; x < east + 20; x += 7) for (const y of [-0.12, 0.06]) bit(s * x - 1.6, q + y, s * x + 1.6, q + y + 0.07, yel); }
+    grime(W, -150, 226, clear, half);
     const curb = H(0x9c988c), gold = H(0xb8933a), edge = (ax, at, a, b, out) => { let from = null; for (let u = a; u <= b + 0.01; u += 1) { const [x, z] = ax === 'z' ? [at + out * 0.3, u + 0.5] : [u + 0.5, at + out * 0.3], fine = u < b && !HARD.includes(kind(x, z)); if (fine && from === null) from = u; if ((!fine || u - from >= 8) && from !== null) { const c = R() < 0.2 ? gold : shade(curb, 0.9 + R() * 0.2), [x0, z0, x1, z1] = ax === 'z' ? [at, from, at + out * 0.18, u] : [from, at, u, at + out * 0.18]; W.base((x0 + x1) / 2, (z0 + z1) / 2).box(Math.min(x0, x1), 0, Math.min(z0, z1), Math.max(x0, x1), 0.11, Math.max(z0, z1), c, M.plaster); from = fine ? u : null; } } };
     edge('z', -half, -170, 240, -1); edge('z', half, -170, 240, 1); for (const q of crosses) for (const s of [-5, 5]) { edge('x', q + s, Math.round(west) - 20, -Math.ceil(half), Math.sign(s)); edge('x', q + s, Math.ceil(half), Math.round(east) + 20, Math.sign(s)); }
     // the buildings. side: -1 west, 1 east. z: the middle of the front, a plan's name or a hall's, and what's different about it

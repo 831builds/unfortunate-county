@@ -111,7 +111,7 @@ void main() {
   if (night.z > 0. && held.x < .5 && m != 14.) { float g = texture2D(grain, vP.xz * .021 + night.w).g * .6 + texture2D(grain, vP.xz * .057 - night.w * 2.).r * .4; o = mix(o, fogA * 2. + light * .07, night.z * (1. - inside) * exp(-max(0., vP.y) * 1.5) * (1. - exp(-far * .11)) * smoothstep(.3, .62, g)); }
   o = clamp(o * opt.w, 0., 50.); o = o * (2.51 * o + .03) / (o * (2.43 * o + .59) + .14); gl_FragColor = vec4(film(pow(clamp(o, .0001, 1.), vec3(.4545))), 1.);
 }`;
-const SHADE = `precision highp float; varying vec3 vP, vN, vC, vL; varying float vM; void main() { float z = gl_FragCoord.z; vec3 e = fract(z * vec3(1., 255., 65025.)); e -= e.yzz * vec3(1. / 255., 1. / 255., 0.); gl_FragColor = vec4(e, 1.); }`;
+const SHADE = `precision highp float; varying vec3 vP, vN, vC, vL; varying float vM; uniform sampler2D grain; void main() { if (abs(vM - 11.) < .4 && texture2D(grain, gl_FragCoord.xy / 64.).r > .575) discard; /* sun through the leaves. The holes stay put when the map moves along, because it moves in steps of 64 */ float z = gl_FragCoord.z; vec3 e = fract(z * vec3(1., 255., 65025.)); e -= e.yzz * vec3(1. / 255., 1. / 255., 0.); gl_FragColor = vec4(e, 1.); }`;
 const SKYV = `attribute vec2 p; uniform vec4 lensV; uniform vec3 right, up, look; varying vec3 vD; void main() { vD = look + right * p.x * lensV.x + up * (p.y - lensV.z) * lensV.y; gl_Position = vec4(p, .99999, 1.); }`;
 const SKYF = `precision highp float; ${FILM} varying vec3 vD; uniform sampler2D grain; uniform vec3 sun, top, mid, low; uniform vec2 time; uniform float dark;
 void main() { vec3 d = normalize(vD); float h = max(0., d.y), s = max(0., dot(d, sun)); vec3 c = mix(mix(low, mid, smoothstep(0., .22, h)), top, smoothstep(.1, .62, h)); c = mix(c * vec3(.62, .66, .85), c, .35 + .65 * smoothstep(-.6, .8, dot(normalize(d.xz + 1e-4), normalize(sun.xz))));
@@ -166,7 +166,7 @@ export class Gfx {
   }
   // The shadows of things that never move are drawn once for the part of the map you're in, and again when you've gone far enough
   settle(x, z) {
-    if (this.sunAt && Math.abs(x - this.sunAt[0]) < 9 && Math.abs(z - this.sunAt[1]) < 9) return; const q = 68 / 2048 * 64; this.sunAt = [Math.round(x / q) * q, Math.round(z / q) * q]; sunView(...this.sunAt, 34, 70, this.stillVP); const gl = this.gl; this.bound = null; this.into(this.still); this.use(this.solidS, this.stillVP); gl.disable(gl.CULL_FACE); for (const p of this.parts) if (!p.grass && !p.bare && p.box[0] < x + 46 && p.box[2] > x - 46 && p.box[1] < z + 46 && p.box[3] > z - 46) this.put(p.m); gl.enable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.draws = 0;
+    if (this.sunAt && Math.abs(x - this.sunAt[0]) < 9 && Math.abs(z - this.sunAt[1]) < 9) return; const q = 68 / 2048 * 64; this.sunAt = [Math.round(x / q) * q, Math.round(z / q) * q]; sunView(...this.sunAt, 34, 70, this.stillVP); const gl = this.gl; this.bound = null; this.into(this.still); this.use(this.solidS, this.stillVP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.disable(gl.CULL_FACE); for (const p of this.parts) if (!p.grass && !p.bare && p.box[0] < x + 46 && p.box[2] > x - 46 && p.box[1] < z + 46 && p.box[3] > z - 46) this.put(p.m); gl.enable(gl.CULL_FACE); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.draws = 0;
   }
   // The five lamps that matter most. The last in line fades out before another takes its place, so nothing snaps on or off when you turn or walk
   lamps(x, z, cam) {
