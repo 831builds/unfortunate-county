@@ -7,7 +7,7 @@ import { camera, lens, joint, clamp, seeded } from './math.js';
 import { PAL } from './body.js';
 import { LAMPS, HOUSE } from './level.js';
 
-const SUN = (() => { const v = [-0.62, 0.42, 0.5], l = Math.hypot(...v); return v.map(q => q / l); })(); // where the light comes from: low, behind your left shoulder
+export const SUN = (() => { const v = [-0.62, 0.42, 0.5], l = Math.hypot(...v); return v.map(q => q / l); })(); // where the light comes from: low, behind your left shoulder
 export const SKY = { top: [0.035, 0.055, 0.12], mid: [0.2, 0.15, 0.2], low: [0.62, 0.3, 0.15] };
 
 const VERT = `
@@ -35,7 +35,7 @@ void main() {
 const FRAG = `
 precision highp float;
 varying vec3 vP, vN, vC, vL; varying float vM;
-uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[4]; uniform vec3 lampC[4]; uniform vec4 flash; uniform vec3 flashC; uniform vec4 opt; // torch, moving shadows, detail, brightness
+uniform sampler2D grain, still, moving; uniform mat4 stillVP, movingVP; uniform vec3 eye, look, sun, fogA, fogB; uniform vec4 lampP[4]; uniform vec3 lampC[4]; uniform vec4 flash; uniform vec3 flashC; uniform vec2 held; uniform vec4 opt; // held: 1 for what's in your own hands, and how much sun you stand in. opt: torch, moving shadows, detail, brightness
 float depth(vec4 c) { return dot(c, vec4(1., 1. / 255., 1. / 65025., 0.)); }
 float sees(sampler2D t, vec3 q, float px, float bias) {
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || q.z > 1.) return 1.;
@@ -44,7 +44,7 @@ float sees(sampler2D t, vec3 q, float px, float bias) {
   return mix(mix(a, c, f.x), mix(d, e, f.x), f.y);
 }
 void main() {
-  vec3 N = normalize(vN), V = eye - vP; float far = length(V); V /= far; vec3 c = vC; float m = floor(vM + .5);
+  vec3 N = vN / max(length(vN), 1e-4), V = eye - vP; float far = length(V); V /= far; vec3 c = vC; float m = floor(vM + .5);
   if (m == 1.) { c *= 1.7; }
   vec3 an = abs(N); vec2 uv = an.y > .6 ? vL.xz : an.x > an.z ? vL.zy : vL.xy; float shine = 0., gloss = 24., soft = 0.;
   if (opt.z > 0. || m == 4. || m == 5. || m == 6.) {
@@ -62,18 +62,19 @@ void main() {
     else if (m == 13.) { shine = .3; gloss = 30.; }
   }
   if (m == 9.) { shine = .55; gloss = 30.; c *= .8 + .35 * texture2D(grain, uv * .5).r; }
-  float inside = step(${HOUSE.x0.toFixed(2)}, vP.x) * step(vP.x, ${HOUSE.x1.toFixed(2)}) * step(${HOUSE.z0.toFixed(2)}, vP.z) * step(vP.z, ${HOUSE.z1.toFixed(2)}) * step(vP.y, ${(HOUSE.h + 0.02).toFixed(2)});
+  vec3 at = held.x > .5 ? eye : vP; float inside = step(${HOUSE.x0.toFixed(2)}, at.x) * step(at.x, ${HOUSE.x1.toFixed(2)}) * step(${HOUSE.z0.toFixed(2)}, at.z) * step(at.z, ${HOUSE.z1.toFixed(2)}) * step(at.y, ${(HOUSE.h + 0.02).toFixed(2)});
   vec3 light = mix(vec3(.2, .15, .13), vec3(.3, .32, .5), N.y * .5 + .5) * mix(1., .42, inside);
   float d = dot(N, sun); d = max(0., mix(d, d * .5 + .5, soft));
-  if (d > 0.) { vec4 q = stillVP * vec4(vP + N * .05, 1.); d *= sees(still, q.xyz * .5 + .5, ${(1 / 2048).toFixed(8)}, .0012); if (opt.y > 0. && d > 0.) { q = movingVP * vec4(vP + N * .03, 1.); d *= sees(moving, q.xyz * .5 + .5, ${(1 / 512).toFixed(8)}, .004); } }
-  vec3 sunC = vec3(2.1, 1.22, .62); light += sunC * d; vec3 spec = sunC * d * pow(max(0., dot(N, normalize(V + sun))), gloss);
-  for (int i = 0; i < 4; i++) { float room = i < 2 ? inside : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i] * f * f * room * (.35 + .65 * max(0., dot(N, L / sqrt(q)))) * 1.5; }
-  { float a = dot(-V, look), f = smoothstep(.8, .97, a) * opt.x / (1. + far * far * .012); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(max(0., dot(N, V)), gloss); }
+  if (held.x > .5) d *= held.y; // no shadow maps on your own hands: this close, their dots are as big as the gun, and they swim over it when you turn
+  else if (d > 0.) { vec4 q = stillVP * vec4(vP + N * .05, 1.); d *= sees(still, q.xyz * .5 + .5, ${(1 / 2048).toFixed(8)}, .0012); if (opt.y > 0. && d > 0.) { q = movingVP * vec4(vP + N * .03, 1.); d *= sees(moving, q.xyz * .5 + .5, ${(1 / 512).toFixed(8)}, .004); } }
+  vec3 sunC = vec3(2.1, 1.22, .62); light += sunC * d; vec3 mid = V + sun; vec3 spec = sunC * d * pow(clamp(dot(N, mid / max(length(mid), .05)), 0., 1.), gloss) * (held.x > .5 ? .3 : 1.);
+  for (int i = 0; i < 4; i++) { float room = i < 2 ? inside : 1. - inside * .96; vec3 L = lampP[i].xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (lampP[i].w * lampP[i].w)); if (f > 0.) light += lampC[i] * f * f * room * (.35 + .65 * max(0., dot(N, L / sqrt(q + .001)))) * 1.5; }
+  { float a = dot(-V, look), f = smoothstep(.8, .97, a) * opt.x / (1. + far * far * .012); light += vec3(1., .96, .85) * f * (.3 + .7 * max(0., dot(N, V))); spec += vec3(.8) * f * pow(clamp(dot(N, V), 0., 1.), gloss); }
   if (flash.w > 0.) { vec3 L = flash.xyz - vP; float q = dot(L, L), f = max(0., 1. - q / (flash.w * flash.w)); light += flashC * f * f * (.4 + .6 * max(0., dot(N, L / sqrt(q + .001)))); }
-  if (m == 7. || m == 8. || m == 13.) light += vec3(.4, .3, .32) * pow(1. - max(0., dot(N, V)), 3.) * (1. - inside * .7);
+  if (m == 7. || m == 8. || m == 13.) light += vec3(.4, .3, .32) * pow(1. - clamp(dot(N, V), 0., 1.), 3.) * (1. - inside * .7);
   vec3 o = m == 1. ? c : c * light + spec * shine;
   float haze = 1. - exp(-max(0., far - 6.) * .013); float s = max(0., dot(-V, sun)); o = mix(o, mix(fogA, fogB, s * s), haze * (1. - inside));
-  o *= opt.w; o = o * (2.51 * o + .03) / (o * (2.43 * o + .59) + .14); gl_FragColor = vec4(pow(o, vec3(.4545)), 1.);
+  o = clamp(o * opt.w, 0., 50.); o = o * (2.51 * o + .03) / (o * (2.43 * o + .59) + .14); gl_FragColor = vec4(pow(clamp(o, .0001, 1.), vec3(.4545)), 1.);
 }`;
 const SHADE = `precision highp float; varying vec3 vP, vN, vC, vL; varying float vM; void main() { float z = gl_FragCoord.z; vec3 e = fract(z * vec3(1., 255., 65025.)); e -= e.yzz * vec3(1. / 255., 1. / 255., 0.); gl_FragColor = vec4(e, 1.); }`;
 const SKYV = `attribute vec2 p; uniform vec4 lensV; uniform vec3 right, up, look; varying vec3 vD; void main() { vD = look + right * p.x * lensV.x + up * (p.y - lensV.z) * lensV.y; gl_Position = vec4(p, .99999, 1.); }`;
@@ -133,14 +134,16 @@ export class Gfx {
     const gl = this.gl, { cam, w, h } = o, aspect = w / h; this.draws = 0; this.bound = null;
     const cp = Math.cos(cam.pitch), look = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), -Math.cos(cam.yaw) * cp]; camera(this.vp, cam, aspect); this.settle(cam.x + look[0] * 8, cam.z + look[2] * 8); this.lamps(cam.x + look[0] * 5, cam.z + look[2] * 5);
     if (this.shadows) { const R = 13, q = R * 2 / 512, X = Math.round((cam.x + look[0] * 8) / q / 4) * q * 4, Z = Math.round((cam.z + look[2] * 8) / q / 4) * q * 4; sunView(X, Z, R, 40, this.movingVP); this.into(this.moving); this.use(this.skinS, this.movingVP); for (const [m, pal, x, z] of o.bodies) if (Math.abs(x - X) < R + 2 && Math.abs(z - Z) < R + 2) this.body(m, pal); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
-    gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.still.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.moving.t); gl.activeTexture(gl.TEXTURE0);
-    const lit = q => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform3fv(u.lampC, this.lampC); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
+    gl.viewport(0, 0, w, h); gl.clearColor(0.1, 0.08, 0.12, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.grain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.still.t); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.moving.t); gl.activeTexture(gl.TEXTURE0);
+    const lit = (q, hand = false) => { const u = this.use(q, this.vp); gl.uniform1i(u.grain, 0); gl.uniform1i(u.still, 1); gl.uniform1i(u.moving, 2); gl.uniformMatrix4fv(u.stillVP, false, this.stillVP); gl.uniformMatrix4fv(u.movingVP, false, this.movingVP); gl.uniform3f(u.eye, cam.x, cam.y, cam.z); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3f(u.fogA, 0.2, 0.16, 0.2); gl.uniform3f(u.fogB, 0.8, 0.4, 0.2); gl.uniform4fv(u.lampP, this.lampP); gl.uniform3fv(u.lampC, this.lampC); gl.uniform4fv(u.flash, this.flash); gl.uniform3fv(u.flashC, this.flashC); gl.uniform2f(u.held, hand ? 1 : 0, o.sunny ?? 1); gl.uniform4f(u.opt, o.torch ?? 1, this.shadows ? 1 : 0, this.detail, this.bright); return u; };
+    // Your own hands come first, in a thin slice of depth nothing else uses. So nothing can cover them, and they're there even in a picture that isn't finished
+    if (o.hand?.length) { gl.depthRange(0, 0.1); lit(this.skin, true); for (const [m, pal] of o.hand) this.body(m, pal); } gl.depthRange(0.1, 1);
     lit(this.skin); for (const [m, pal, x, z] of o.bodies) if ((x - cam.x) * look[0] + (z - cam.z) * look[2] > -2.2) this.body(m, pal);
     lit(this.solid); for (const m of this.world.near) this.put(m); this.put(this.world.far);
     if (this.grass > 0) { gl.disable(gl.CULL_FACE); const u = lit(this.blades); gl.uniform2f(u.wind, o.time * 1.6, 0); gl.uniform3f(u.near, cam.x, 0, cam.z); this.put(this.world.blades, this.grass); gl.enable(gl.CULL_FACE); }
     { const q = this.sky, u = q.u, L = lens(aspect), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), sp = Math.sin(cam.pitch); gl.useProgram(q.p); this.bound = null; gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.enableVertexAttribArray(0); for (const i of [1, 2, 3, 4, 5]) gl.disableVertexAttribArray(i); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(u.lensV, L.tanX, L.tanY, cam.shift || 0, 0); gl.uniform3f(u.right, cy, 0, sy); gl.uniform3f(u.up, -sy * sp, cp, cy * sp); gl.uniform3fv(u.look, look); gl.uniform3fv(u.sun, SUN); gl.uniform3fv(u.top, SKY.top); gl.uniform3fv(u.mid, SKY.mid); gl.uniform3fv(u.low, SKY.low); gl.uniform1i(u.grain, 0); gl.uniform2f(u.time, o.time, o.time); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 3); this.draws++; }
     if (o.fx) this.sparks(o.fx.fill(this.fxD, this.fxMax, cam, look)); gl.depthMask(true);
-    if (o.hand?.length) { gl.clear(gl.DEPTH_BUFFER_BIT); lit(this.skin); for (const [m, pal] of o.hand) this.body(m, pal); if (o.fx?.near) { gl.depthMask(false); this.sparks(o.fx.near(this.fxD, cam, look)); gl.depthMask(true); } }
+    if (o.hand?.length) { if (o.fx?.near) { gl.depthRange(0, 0.1); gl.depthMask(false); this.sparks(o.fx.near(this.fxD, cam, look)); gl.depthMask(true); } } gl.depthRange(0, 1);
   }
   sparks(n) { if (!n) return; const gl = this.gl, u = this.use(this.fx, this.vp); gl.uniform1i(u.grain, 0); this.bound = null; gl.bindBuffer(gl.ARRAY_BUFFER, this.fxV); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.fxD.subarray(0, n * 40)); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.fxI); for (const i of [1, 3]) gl.disableVertexAttribArray(i); for (const [i, s, o] of [[0, 3, 0], [4, 2, 12], [2, 4, 20], [5, 1, 36]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 40, o); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, n * 6, gl.UNSIGNED_SHORT, 0); this.draws++; gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); for (const i of [4, 5]) gl.disableVertexAttribArray(i); }
 }

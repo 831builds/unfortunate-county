@@ -24,7 +24,7 @@ const level = buildLevel(), canvas = $('view'); let gfx, scene, pace, game, net 
 
 // --- the picture ---
 function graphics() {
-  const o = { alpha: false, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance', desynchronized: true }, gl = canvas.getContext('webgl', o) || canvas.getContext('experimental-webgl', o); if (!gl && Q.has('blind')) { gfx = { draws: 0 }; pace = new Pace(gfx); fit(true); return true; } if (!gl) { broken('This browser can\'t draw 3D pictures. Try another one.'); return false; }
+  const o = { alpha: false, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance' }, gl = canvas.getContext('webgl', o) || canvas.getContext('experimental-webgl', o); if (!gl && Q.has('blind')) { gfx = { draws: 0 }; pace = new Pace(gfx); fit(true); return true; } if (!gl) { broken('This browser can\'t draw 3D pictures. Try another one.'); return false; }
   gfx = new Gfx(gl); scene = new Scene(gfx, level); pace = new Pace(gfx); fit(true); return true;
 }
 function broken(t) { $('broken').hidden = false; $('broken').textContent = t; }

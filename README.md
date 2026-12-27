@@ -165,6 +165,12 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 
 The network tests need the Firebase database and sign-in emulators on ports 9000 and 9099. The tests expect their tools in `/home/user/tools` (gl, @roamhq/wrtc, @napi-rs/canvas, pngjs, jsdom) and `/home/user/fb` (firebase, firebase-tools).
 
+**The hands and the gun** are drawn first, in their own slice of depth, with one soft value for sun or shade instead of the shadow maps. The canvas doesn't ask for `desynchronized`, because that lets a phone show a picture before it's finished. This is the fix for a gun that blinked and turned see-through on an Android phone when looking toward the sun (December 26, 2026). The test renderer never showed the fault, so a real phone has to confirm it.
+
+## How updates go out
+
+Updates are built and tested first and held until the owner says push. That word covers everything that is finished and tested at that moment, and work on the rest goes on. Unfinished work stays out of this folder, so there's always a clean version ready.
+
 ## Not tested yet
 
 - The picture in a real browser on a real graphics chip. It has only been drawn by the picture tests.
