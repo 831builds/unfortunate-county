@@ -1,7 +1,7 @@
 // Turns the state of the game into one picture.
 import { bodyMesh, bodyOf, KINDS, PAL, B } from './body.js';
 import { gunMesh } from './guns.js';
-import { rayWorld, LEVEL } from './level.js';
+import { rayWorld, LEVEL, LAMPS, floorAt } from './level.js';
 import { SUN } from './gfx.js';
 import { busMesh, LOOKS, BUS, TURRET } from './bus.js';
 import { RIGS, rigMesh, bitsMesh } from './boom.js';
@@ -15,7 +15,8 @@ import { dogMesh } from './dog.js';
 import { ZSKIN } from './undead.js';
 import { poolOf, FIRST } from './outfits.js';
 import { canMesh, FLEE } from './wild.js';
-import { GULL } from './sorts.js';
+import { GULL, DOG } from './sorts.js';
+import { DEAD } from './sim.js';
 import { JOBS, itemMesh, spotMesh } from './errand.js';
 import { tossMesh, BOSS } from './bosses.js';
 import { SEATS } from './net.js';
@@ -50,7 +51,13 @@ export class Scene {
     const hand = !hands ? [] : game.hands([]).map(([k, p]) => [k === 'arm' ? this.sleeves[game.who * 4 + game.slot + (game.me.turned ? 100 : 0)] ||= g.mesh(gunMesh('arm', game.me.turned ? deadOf(game.who, game.slot, ZSKIN) : lookOf(game.who, game.slot))) : T[k], p]); const b = game.fx.brightest(); if (b) { g.flash = [b[0].x, b[0].y, b[0].z, b[0].reach]; g.flashC = b[0].c.map(v => v * b[1]); } else g.flash = [0, 0, 0, 0];
     game.aspect = w / h; { const c = game.cam, sun = rayWorld(game.level.solids, [c.x, c.y - 0.2, c.z], SUN, 40) >= 40 ? 1 : 0; this.sunny = this.sunny === undefined ? sun : this.sunny + (sun - this.sunny) * Math.min(1, Math.max(0, t - (this.sunT || t)) * 5); this.sunT = t; } // one soft answer for the hands: are you in the sun?
     { const f = game.bolt > 0 ? (Math.sin(game.bolt * 60) > -0.2 ? game.bolt * 1.6 : 0.1) : 0; g.dark = (game.dark || 0) * (1 - Math.min(0.75, f)); g.wet = game.wet || 0; g.mist = game.mist || 0; g.extra ||= []; if (game.dark > 0.25) { for (const s of SEATS) { const c = game.crew[s]; if (c?.shown) g.extra.push([c.x + Math.sin(c.yaw) * 3.2, (c.y || 0) + 1.2, c.z - Math.cos(c.yaw) * 3.2, 5.5, 1.1 * game.dark, 1.05 * game.dark, 0.95 * game.dark, 0]); } const b = game.ferry; if (b) for (const x of [-0.8, 0.8]) g.extra.push([x, 1.2, b.z - BUS.long - 4.5, 9, 1.5 * game.dark, 1.3 * game.dark, 0.9 * game.dark, 0]); } }
-    g.frame({ sunny: this.sunny, cam: game.cam, w, h, time: t, bodies, hand, fx: game.fx, torch: 0.9 });
+    this.air(game, t); g.frame({ sunny: this.sunny, cam: game.cam, w, h, time: t, bodies, hand, fx: game.fx, torch: 0.9 });
+  }
+  air(game, t) { // the small things that make it sit together: soft shadows under people, halos around the lamps, eyes in the dark
+    const c = game.cam, d = game.dark || 0, fx = game.fx, under = [], halos = [], ahead = (x, z) => (x - c.x) * Math.sin(c.yaw) - (z - c.z) * Math.cos(c.yaw), foot = (x, y, z, r, a) => { const l = Math.hypot(x - c.x, z - c.z); if (l < 26 && ahead(x, z) > -1) under.push([x, y + 0.035, z, r, a * Math.min(1, (26 - l) / 8)]); };
+    for (const v of game.views.values()) { const gone = v.sunk || 0; if (v.kind === GULL) { foot(v.x, floorAt(v.x, v.z), v.z, 0.45, 0.25); continue; } if (gone > 0.2) continue; foot(v.x, v.y, v.z, (v.fall > 0.5 ? 0.85 : 0.5) * (v.size || 1), 0.62); if (d > 0.35 && v.st !== DEAD && !(v.lost & 1) && v.kind < DOG) { const l = Math.hypot(v.x - c.x, v.z - c.z), b = v.bones, o = B.head * 12; if (l < 30 && ahead(v.x, v.z) > 1 && (b[o + 2] * (v.x - c.x) + b[o + 10] * (v.z - c.z)) > 0) for (const s of [-0.033, 0.033]) { const p = i => b[o + i] * s + b[o + i + 1] * 0.145 - b[o + i + 2] * 0.115 + b[o + i + 3], k = d * (0.34 + 0.08 * Math.sin(t * 3 + v.id)); halos.push([p(0), p(4), p(8), 0.035 + l * 0.0035, 0.8 * k, k, 0.3 * k]); } } }
+    for (const s of SEATS) { const q = game.crew[s]; if (q?.shown && !q.riding) foot(q.x, q.y || 0, q.z, 0.5, 0.62); } if (game.soul?.shown) foot(game.soul.x, game.soul.y || 0, game.soul.z, 0.5, 0.62); if (game.pup?.shown) foot(game.pup.x, game.pup.y, game.pup.z, 0.42, 0.5);
+    if (d > 0.15) for (const l of LAMPS) { if (l[1] < 4 || Math.hypot(l[0] - c.x, l[2] - c.z) > 75 || ahead(l[0], l[2]) < 0) continue; const k = 0.42 * Math.min(1, d * 1.3), r = 1.15 + (game.mist || 0) * 0.9 + (game.wet || 0) * 0.4; halos.push([l[0], l[1] - 0.12, l[2], r, l[4] * k, l[5] * k, l[6] * k], [l[0], l[1] - 0.12, l[2], 0.28, l[4] * k * 2, l[5] * k * 2, l[6] * k * 2]); } fx.under = under; fx.halos = halos; fx.air = LEVEL.id !== 'yard';
   }
   person(n = -1, seat = 0, dead) { if (dead) return this.folk['z' + (n * 4 + seat)] ||= this.g.mesh(bodyMesh(deadOf(n, seat, ZSKIN), seat + 20)); return this.folk[n * 4 + seat] ||= this.g.mesh(bodyMesh(lookOf(n, seat), seat + 20)); } // who somebody is, in the color of their seat
   loose(game, v, part, hx, hz) { if (!part) return game.fx.burst(v, v.hurt & BIG ? 1 : 0.45, hx, hz); game.fx.part(this.dead[v.look], v, part, hx, hz, 1.2); game.fx.spurt(v, part); } // heads burst, arms and legs fly

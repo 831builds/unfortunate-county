@@ -367,6 +367,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/homes.js` | floor plans that are used more than once, the market, the church, the vault, the diner, the locker room |
 | `js/grove.js`, `js/acre.js`, `js/field.js`, `js/river.js`, `js/fair.js`, `js/timber.js`, `js/harbor.js` | levels 2 to 8 |
 | `js/street.js` | Tuttle Street: every building, blockade, tree and sign, and where things lie |
+| `js/lawn.js` | the grass around you |
 | `js/kit.js` | the building set: houses, porches, roofs, fences, trees, wrecks, containers |
 | `js/yard.js` | the practice yard |
 | `js/gfx.js` | the renderer and its automatic speed control |
@@ -377,6 +378,18 @@ The database is shared with another game by the same maker. This game only uses 
 **Measured on a real phone so far:** 60 frames a second on one recent Android phone (December 26, 2026). Older phones and iPhones haven't been measured.
 
 **Speed:** the street is cut into parts of 40 meters. Only the parts in front of you are drawn, small things like railings only up close, and shots, feet and zombies only look at the boxes near them. The shadows of the part you're in are drawn once and kept until you leave it, every body is one draw call (about 45 to 75 for a whole picture), and the picture gets smaller by itself when a phone falls under 50 frames a second. After that grass, moving shadows and surface detail go, in that order. The menu can show the frame rate.
+
+### How it looks
+
+All of it is worked out while you play. There isn't one picture file in the game.
+
+- *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
+- *Wet streets* have puddles, and lamps stretch out in them.
+- *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Grass* grows only around you, in a square of 20 meters that moves along (`js/lawn.js`). Cells you leave behind are filled again up ahead, so a lawn costs the same everywhere.
+- *At night* lamps glow, zombies' eyes catch the light, and the flashlight is soft close up. There are fireflies when it's dry.
+- *Under everybody* is a soft dark spot, so nobody floats, also on phones where the real shadows have been turned off.
+- *Last* comes a little more color, cooler shadows and darker corners.
 
 ### Voices
 

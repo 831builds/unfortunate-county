@@ -1,5 +1,6 @@
 // The building set for a whole street: ground, houses, trees, fences, and the things that got left in the road.
 // Everything lands in parts of 40 meters. Each part has a plain layer that shows from far away, a fine layer for close up, and grass.
+import { seeded } from './math.js';
 import { Geo, M, hex, shade } from './geo.js';
 import { letters } from './town.js';
 import { rigMesh } from './boom.js';
@@ -94,15 +95,25 @@ export function mass(W, x0, z0, x1, z1, { h = 6, paint, roof = hex(0x5c5a58), tr
 }
 
 // --- things that grow ---
+// Ragged bunches of leaves all over the outside, so a tree isn't a smooth ball. Only drawn when you're near
+function sprigs(W, x, y, z, r, c, n, flat = 0.78) {
+  const g = W.layer('fine', x, z), R = seeded(Math.round(x * 131 + z * 17 + y * 7) & 65535), PI = Math.PI, unit = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }; // its own luck, so nothing else in the level moves
+  for (let k = 0; k < n; k++) {
+    const up = 1 - 1.75 * (k + 0.5) / n, a = k * 2.4 + R(), s = Math.sqrt(1 - up * up), d = [Math.cos(a) * s, up, Math.sin(a) * s], N = unit(d.map(q => q + (R() - 0.5) * 0.9)), u = unit([N[2], 0, -N[0] + 1e-4]), v = [N[1] * u[2] - N[2] * u[1], N[2] * u[0] - N[0] * u[2], N[0] * u[1] - N[1] * u[0]];
+    const b = [x + d[0] * r * 0.96, y + d[1] * r * flat * 0.98, z + d[2] * r * 0.96], q = shade(c, (0.74 + R() * 0.5) * (1 + 0.36 * up)), tips = 6, big = Math.min(0.62, r * (0.4 + R() * 0.16)), at = g.n, turn = R() * 6; g.put(b.map((q, i) => q + d[i] * 0.05), d, shade(q, 1.12), M.leaf, 0, 0, 0);
+    for (let t = 0; t < tips * 2; t++) { const A = turn + t / tips * PI, l = big * (t % 2 ? 0.46 + R() * 0.12 : 0.95 + R() * 0.45), e = Math.cos(A) * l, f = Math.sin(A) * l; g.put(b.map((p, i) => p + u[i] * e + v[i] * f - d[i] * 0.03), unit(d.map((p, i) => p * 1.2 + (u[i] * e + v[i] * f) / l * 0.5)), shade(q, t % 2 ? 0.86 : 1.06), M.leaf, 0, 0, 0); }
+    for (let t = 0; t < tips * 2; t++) g.i.push(at, at + 1 + t, at + 1 + (t + 1) % (tips * 2));
+  }
+}
 export function tree(W, x, z, s = 1, color = 0x4d6a2a, solid = true) {
   const g = W.base(x, z), R = W.R, c = shade(hex(color), 0.8 + R() * 0.5), b = shade(hex(0x5a4a3a), 0.7 + R() * 0.5), lean = (R() - 0.5) * 0.5, top = 3.1 * s;
   g.loft([{ x, z, y: 0, rx: 0.36 * s, c: b }, { x, z, y: 0.35 * s, rx: 0.24 * s, c: b }, { x: x + lean * 0.5, z, y: top * 0.6, rx: 0.19 * s, c: b }, { x: x + lean, z, y: top + 1.4 * s, rx: 0.1 * s, c: b }], 7, M.floor);
   for (let k = 0; k < 3; k++) { const a = k * 2.1 + R(), r = 1.7 * s; g.loft([{ x: x + lean * 0.6, z, y: top * 0.68, rx: 0.1 * s, c: b }, { x: x + lean + Math.cos(a) * r * 0.55, z: z + Math.sin(a) * r * 0.55, y: top + 0.5 * s, rx: 0.07 * s, c: b }, { x: x + lean + Math.cos(a) * r, z: z + Math.sin(a) * r, y: top + 1.5 * s, rx: 0.03, c: b }], 5, M.floor); }
-  for (let k = 0; k < 7; k++) { const a = k * 1.05 + R() * 0.6, r = k ? (1.5 + R() * 0.7) * s : 0, y = k ? top + (1.0 + R() * 1.4) * s : top + 2.9 * s, q = (1.25 + R() * 0.45) * s; g.ball(x + lean + Math.cos(a) * r, y, z + Math.sin(a) * r, q, q * 0.78, q, shade(c, 0.75 + R() * 0.5), M.leaf, 8, 5, R); }
+  for (let k = 0; k < 7; k++) { const a = k * 1.05 + R() * 0.6, r = k ? (1.5 + R() * 0.7) * s : 0, y = k ? top + (1.0 + R() * 1.4) * s : top + 2.9 * s, q = (1.25 + R() * 0.45) * s, tone = shade(c, 0.75 + R() * 0.5), X = x + lean + Math.cos(a) * r, Z = z + Math.sin(a) * r; g.ball(X, y, Z, q, q * 0.78, q, tone, M.leaf, 8, 5, R); sprigs(W, X, y, Z, q, tone, 15); }
   if (solid) W.ghost(x - 0.24 * s, 0, z - 0.24 * s, x + 0.24 * s, 3, z + 0.24 * s);
 }
 export function pine(W, x, z, s = 1, solid = true) { const g = W.base(x, z), R = W.R, c = shade(hex(0x35502c), 0.7 + R() * 0.5); g.loft([{ x, z, y: 0, rx: 0.3 * s, c: hex(0x4a3828) }, { x, z, y: 3 * s, rx: 0.16 * s, c: hex(0x4a3828) }], 6, M.floor); for (let k = 0; k < 6; k++) g.loft([{ x, z, y: (1.4 + k * 1.2) * s, rx: (2 - k * 0.3) * s, c: shade(c, 0.7) }, { x, z, y: (1.65 + k * 1.2) * s, rx: (1.8 - k * 0.29) * s, c }, { x, z, y: (3.2 + k * 1.2) * s, rx: 0.05, c: shade(c, 1.2) }], 9, M.leaf); if (solid) W.ghost(x - 0.25 * s, 0, z - 0.25 * s, x + 0.25 * s, 3, z + 0.25 * s); }
-export function bush(W, x, z, r = 0.6, color = 0x3f5a2a, h = 0.8) { const g = W.base(x, z), c = shade(hex(color), 0.8 + W.R() * 0.4); g.ball(x, h * r, z, r, h * r, r, c, M.leaf, 7, 5, W.R); g.ball(x + r * 0.5, h * r * 0.8, z + r * 0.3, r * 0.7, h * r * 0.75, r * 0.7, shade(c, 0.85), M.leaf, 6, 4, W.R); }
+export function bush(W, x, z, r = 0.6, color = 0x3f5a2a, h = 0.8) { const g = W.base(x, z), c = shade(hex(color), 0.8 + W.R() * 0.4); g.ball(x, h * r, z, r, h * r, r, c, M.leaf, 7, 5, W.R); g.ball(x + r * 0.5, h * r * 0.8, z + r * 0.3, r * 0.7, h * r * 0.75, r * 0.7, shade(c, 0.85), M.leaf, 6, 4, W.R); sprigs(W, x, h * r, z, r, c, 9, h); }
 
 // --- fences. gaps: where a zombie fits and you don't. ways: where anybody fits. Both are [middle, width]
 export function fence(W, ax, at, a, b, { h = 1.8, kind = 'wood', color = 0xa8865c, gaps = [], ways = [] } = {}) {
