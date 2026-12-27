@@ -75,6 +75,7 @@ Picked while building, easy to change:
 | | Phone | Computer |
 |---|---|---|
 | Walk | hold low on the screen | WASD |
+| Sprint | hold the runner button. The same finger can still drag to look | hold Shift |
 | Look | drag the other thumb | drag |
 | Shoot | tap the spot | click |
 | Grenade | button, then tap the spot | G, then click |
@@ -85,6 +86,10 @@ Picked while building, easy to change:
 | Talk | hold the microphone | hold T |
 
 No legs means it crawls, no arms means it can only bite. The shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
+
+### Sprinting
+
+Forward only, 1.65 times walking speed. Five seconds of breath, back in six after a short pause. If you run out, you wait until a quarter is back. The thin bar on the left shows only while it isn't full. Aim gets worse the faster you move. The numbers are at the top of `js/game.js`.
 
 ### Damage
 
@@ -164,6 +169,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/four.mjs main`, `drop`, `relay` | four players, dropping out and coming back, no direct lines |
 | `tests/rules.mjs` | 50 attempts on the database rules |
 | `tests/page.mjs` | the whole page, its buttons and fingers, without a browser |
+| `tests/sprint.mjs` | sprinting and running out of breath |
 | `tests/compass.mjs` | the compass points the right way |
 | `tests/fresh.mjs` | two real builds: moving from the old one to the new one |
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
