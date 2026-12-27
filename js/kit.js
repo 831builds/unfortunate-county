@@ -157,7 +157,26 @@ export function pine(W, x, z, s = 1, solid = true) {
   }
   if (solid) W.ghost(x - 0.25 * s, 0, z - 0.25 * s, x + 0.25 * s, 3, z + 0.25 * s);
 }
-export function bush(W, x, z, r = 0.6, color = 0x3f5a2a, h = 0.8) { const g = W.base(x, z), c = shade(hex(color), 0.8 + W.R() * 0.4); g.ball(x, h * r, z, r, h * r, r, c, M.leaf, 7, 5, W.R); g.ball(x + r * 0.5, h * r * 0.8, z + r * 0.3, r * 0.7, h * r * 0.75, r * 0.7, shade(c, 0.85), M.leaf, 6, 4, W.R); sprigs(W, x, h * r, z, r, c, 9, h); }
+// One leaf at p, lying against whatever it grows on: d is the way out. l: how long, t: how it's turned
+function leaf(f, p, d, l, tone, t) {
+  const h = Math.hypot(d[0], d[2]), u = h > 0.05 ? [-d[2] / h, 0, d[0] / h] : [1, 0, 0], w = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], C = Math.cos(t), S = Math.sin(t), g1 = [0, 1, 2].map(i => u[i] * C + w[i] * S + d[i] * 0.55), g2 = [0, 1, 2].map(i => -u[i] * S + w[i] * C), N = d.map((e, i) => e * 0.8 + (i === 1 ? 0.35 : 0)), at = f.n;
+  for (const [m, j, b] of [[-0.35, 0, 0.6], [0.35, 0.42, 0.95], [1.25, 0, 1.2], [0.35, -0.42, 0.95]]) f.put(p.map((e, i) => e + (g1[i] * m + g2[i] * j) * l), N, shade(tone, b), M.leaf, 0, 0, 0); f.i.push(at, at + 1, at + 2, at, at + 2, at + 3, at, at + 2, at + 1, at, at + 3, at + 2);
+}
+// A clipped hedge nobody has clipped: leaves on the top and the sides of a box
+export function overgrown(W, x0, z0, x1, z1, h, c, per = 34) {
+  const X = (x0 + x1) / 2, Z = (z0 + z1) / 2, f = W.layer('fine', X, Z), R = seeded(Math.round(X * 61 + Z * 43) & 65535 || 3), w = x1 - x0, d = z1 - z0, faces = [[w * d * 1.4, 0, 1, 0], [w * h, 0, 0, 1], [w * h, 0, 0, -1], [d * h, 1, 0, 0], [d * h, -1, 0, 0]];
+  for (const [area, a, b, e] of faces) for (let k = 0; k < area * per; k++) { const y = b ? h : 0.06 + R() * (h - 0.06), p = [a ? (a > 0 ? x1 : x0) : x0 + R() * w, y, e ? (e > 0 ? z1 : z0) : z0 + R() * d], n = [a + (R() - 0.5) * 0.7, b + (R() - 0.3) * 0.6, e + (R() - 0.5) * 0.7], l = Math.hypot(...n); leaf(f, p, n.map(v => v / l), 0.08 + R() * 0.08, shade(c, (0.7 + R() * 0.6) * (b ? 1.25 : 0.75 + 0.4 * y / h)), R() * 6.283); }
+}
+// Small leaves all over both lumps, the light ones on the outside. One in three is in bloom, whatever the news says
+export function bush(W, x, z, r = 0.6, color = 0x3f5a2a, h = 0.8) {
+  const g = W.base(x, z), c = shade(hex(color), 0.8 + W.R() * 0.4); g.ball(x, h * r, z, r, h * r, r, shade(c, 0.72), M.leaf, 7, 5, W.R); g.ball(x + r * 0.5, h * r * 0.8, z + r * 0.3, r * 0.7, h * r * 0.75, r * 0.7, shade(c, 0.62), M.leaf, 6, 4, W.R);
+  const f = W.layer('fine', x, z), R = seeded(Math.round(x * 97 + z * 53) & 65535 || 9), kind = R(), n = Math.round(54 + r * 34), bloom = kind < 0.34 ? hex([0xc8788a, 0x7a88c8, 0xd8d0c0, 0xc8a03a, 0xa04a8a][kind * 14.7 | 0]) : null;
+  for (let k = 0; k < n; k++) {
+    const two = k % 3 === 2, q = two ? r * 0.7 : r, X = two ? x + r * 0.5 : x, Z = two ? z + r * 0.3 : z, Y = two ? h * r * 0.8 : h * r, v = two ? h * r * 0.75 : h * r, up = 1 - 1.55 * R(), a = R() * 6.283, s = Math.sqrt(Math.max(0, 1 - up * up)), d = [Math.cos(a) * s, up, Math.sin(a) * s], o = 0.97 + R() * 0.12, p = [X + d[0] * q * o, Math.max(0.04, Y + up * v * o), Z + d[2] * q * o];
+    if (bloom && k % 4 === 0 && up > -0.1) { const l = 0.045 + R() * 0.035, tone = shade(bloom, 0.8 + R() * 0.4), at = f.n; f.put(p.map((e, i) => e + d[i] * 0.05), d, shade(tone, 1.15), M.leaf, 0, 0, 0); const u = [-d[2], 0.2, d[0]], w = [-d[0] * up, s, -d[2] * up]; for (let i = 0; i < 6; i++) { const t = i / 6 * 6.283, m = l * (0.8 + R() * 0.4); f.put(p.map((e, j) => e + (u[j] * Math.cos(t) + w[j] * Math.sin(t)) * m), d, shade(tone, i % 2 ? 0.75 : 1), M.leaf, 0, 0, 0); } for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; f.i.push(at, at + 1 + i, at + 1 + j, at, at + 1 + j, at + 1 + i); } continue; }
+    leaf(f, p, d, r * (0.17 + R() * 0.14), shade(c, (0.8 + R() * 0.55) * (1 + 0.3 * up)), R() * 6.283);
+  }
+}
 
 // --- fences. gaps: where a zombie fits and you don't. ways: where anybody fits. Both are [middle, width]
 export function fence(W, ax, at, a, b, { h = 1.8, kind = 'wood', color = 0xa8865c, gaps = [], ways = [] } = {}) {

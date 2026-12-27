@@ -1,7 +1,7 @@
 // The gray house with the steep gable. It has rooms upstairs only: a porch, a front door, a flight of stairs, and a small apartment under the roof.
 // Its own measures: x to the right when you stand in front of it, z towards the street, y up. All in meters.
 import { Geo, M, hex, shade } from './geo.js';
-import { Site, windowOn, doorOn, bush, bin, pitched, walls } from './kit.js';
+import { Site, windowOn, doorOn, bush, overgrown, bin, pitched, walls } from './kit.js';
 import { holed, pane, Inside, nook } from './rooms.js';
 
 const UP = 3.65, IN = 0.75, EAVE = 4.5, X = 4.75, Z = 4.7, KNEE = 1.2, TOP = 2.4, K = 4.2, F = 3.0; // UP: the floor upstairs. IN: the porch. KNEE: how high the low walls under the roof are, K where they stand, F where the ceiling is flat
@@ -93,7 +93,7 @@ export function grayHouse(W, x, z, q) {
     lamps: U.lamps.map(([v, y, o, ...r]) => { const [m, n1] = at(v, o); return [m, y + UP, n1, ...r]; }), spots: U.spots.map(([kind, v, o, y, r]) => { const [m, n1] = at(v, o); return { kind, x: m, y: y + UP, z: n1, turn: S.turn + r * Math.PI / 2 }; }) });
 
   // --- the garden in front ---
-  const leaf = 0x5c7a2c, hedge = (x0, z0, x1, z1, h = 0.72) => { const p = S.box(x0, z0, x1, z1); for (let k = 0, m = Math.max(1, Math.round(Math.max(p[2] - p[0], p[3] - p[1]) / 0.8)); k < m; k++) { const lx = p[2] - p[0] > p[3] - p[1], A = lx ? [p[0] + (p[2] - p[0]) * k / m, p[1], p[0] + (p[2] - p[0]) * (k + 1) / m, p[3]] : [p[0], p[1] + (p[3] - p[1]) * k / m, p[2], p[1] + (p[3] - p[1]) * (k + 1) / m]; W.block(A[0], 0, A[1], A[2], h - 0.03 + R() * 0.06, A[3], shade(hex(leaf), 0.8 + R() * 0.35), M.leaf, 0.08); } };
+  const leaf = 0x5c7a2c, hedge = (x0, z0, x1, z1, h = 0.72) => { const p = S.box(x0, z0, x1, z1); for (let k = 0, m = Math.max(1, Math.round(Math.max(p[2] - p[0], p[3] - p[1]) / 0.8)); k < m; k++) { const lx = p[2] - p[0] > p[3] - p[1], A = lx ? [p[0] + (p[2] - p[0]) * k / m, p[1], p[0] + (p[2] - p[0]) * (k + 1) / m, p[3]] : [p[0], p[1] + (p[3] - p[1]) * k / m, p[2], p[1] + (p[3] - p[1]) * (k + 1) / m]; const H = h - 0.03 + R() * 0.06, C = shade(hex(leaf), 0.8 + R() * 0.35); W.block(A[0], 0, A[1], A[2], H, A[3], shade(C, 0.8), M.leaf, 0.08); overgrown(W, ...A, H, C); } };
   hedge(-2.9, 8.2, -2.2, 11.2); hedge(-2.9, 10.6, 1.7, 11.25); { const [m, n1] = at(2.2, 10.9); W.base(m, n1).ball(m, 0.18, n1, 0.42, 0.28, 0.34, hex(0x8a7f70), M.dirt, 7, 5, R); W.ghost(m - 0.35, 0, n1 - 0.3, m + 0.35, 0.42, n1 + 0.3); } // the rock at the end of it
   for (const [v, o, r] of [[4.0, 6.5, 0.8], [4.05, 7.7, 0.95]]) { const [m, n1] = at(v, o); bush(W, m, n1, r, 0x6b8434, 0.95); W.feet(m - r * 0.7, n1 - r * 0.7, m + r * 0.7, n1 + r * 0.7); }
   for (let k = 0; k < 11; k++) { const [m, n1] = at(-6.25 + (R() - 0.5) * 0.12, k < 4 ? 11.4 - k * 1.55 : -0.6 - (k - 4) * 1.7); bush(W, m, n1, 0.62 + R() * 0.14, 0x6b8434, 0.85); }

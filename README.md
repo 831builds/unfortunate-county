@@ -433,6 +433,7 @@ All of it is worked out while you play. There isn't one picture file in the game
 - *Glass and metal* mirror the sky, more so at a slant, so windows and cars catch the sunset. It's the same few lines for both: dark metal is glass.
 - *Wet streets* have puddles, and lamps stretch out in them.
 - *Trees and bushes* are smooth balls with ragged bunches of leaves on them. The bunches are only drawn within 46 meters.
+- *Bushes and hedges* are covered in small leaves up close, and one bush in three is in bloom.
 - *Lawns* have dandelions and a few other flowers between the blades, in patches.
 - *Front doors* have word on them from whoever came by first: a cross in a ring, a notice, two hands that didn't get in.
 - *The road* is full of what people dropped: open suitcases, a shopping cart with the shopping next to it, bikes, traffic cones, a wagon of canned food, somebody under a sheet, a chair set up to watch. You walk right through all of it.
