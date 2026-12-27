@@ -75,7 +75,7 @@ export function house(W, x, z, q, o) {
 // A ground floor with rooms in it, and whatever is above that stays closed
 export function enter(S, o, H) {
   const { w, d } = o, W = S.W, b = S.box(-w / 2, -d / 2, w / 2, d / 2); openHome(S, o, o.trim); if (o.plan.up) twoFloors(S, o, o.trim); else if (H > TALL) { walls(S, w, d, TALL, H, o.paint, o.skin ?? M.siding); } W.bare.push(b);
-  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL, top: o.plan.up ? H - 0.1 : 0, frat: o.frat, crypt: o.crypt } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
+  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: TALL, top: o.plan.up ? H - 0.1 : 0, frat: o.frat, crypt: o.crypt } /* to the middle of the wall, so the outside stays outside */, doors: S.doors, lamps: S.lamps.map(([x, y, z, ...q]) => { const [a, c] = S.at(x, z); return [a, y, c, ...q]; }), nooks: S.nooks, spots: S.spots.map(([kind, x, z, y, r]) => { const [a, c] = S.at(x, z); return { kind, x: a, y, z: c, turn: S.turn + r * Math.PI / 2 }; }) });
 }
 // A porch in front of a front door: deck, posts, rails with a way in, and its own little roof
 export function porch(S, D2, { u = 0, w = 4, deep = 2, gable = true, rail = true, lamp = false }, trim, roof, paint, open = false) {
@@ -101,7 +101,7 @@ function sprigs(W, x, y, z, r, c, n, flat = 0.78) {
   for (let k = 0; k < n; k++) {
     const up = 1 - 1.75 * (k + 0.5) / n, a = k * 2.4 + R(), s = Math.sqrt(1 - up * up), d = [Math.cos(a) * s, up, Math.sin(a) * s], N = unit(d.map(q => q + (R() - 0.5) * 0.9)), u = unit([N[2], 0, -N[0] + 1e-4]), v = [N[1] * u[2] - N[2] * u[1], N[2] * u[0] - N[0] * u[2], N[0] * u[1] - N[1] * u[0]];
     const b = [x + d[0] * r * 0.96, y + d[1] * r * flat * 0.98, z + d[2] * r * 0.96], q = shade(c, (0.74 + R() * 0.5) * (1 + 0.36 * up)), tips = 6, big = Math.min(0.62, r * (0.4 + R() * 0.16)), at = g.n, turn = R() * 6; g.put(b.map((q, i) => q + d[i] * 0.05), d, shade(q, 1.12), M.leaf, 0, 0, 0);
-    for (let t = 0; t < tips * 2; t++) { const A = turn + t / tips * PI, l = big * (t % 2 ? 0.46 + R() * 0.12 : 0.95 + R() * 0.45), e = Math.cos(A) * l, f = Math.sin(A) * l; g.put(b.map((p, i) => p + u[i] * e + v[i] * f - d[i] * 0.03), unit(d.map((p, i) => p * 1.2 + (u[i] * e + v[i] * f) / l * 0.5)), shade(q, t % 2 ? 0.86 : 1.06), M.leaf, 0, 0, 0); }
+    for (let t = 0; t < tips * 2; t++) { const A = turn + t / tips * PI, l = big * (t % 2 ? 0.56 + R() * 0.2 : 0.85 + R() * 0.5), e = Math.cos(A) * l, f = Math.sin(A) * l; g.put(b.map((p, i) => p + u[i] * e + v[i] * f - d[i] * 0.03), unit(d.map((p, i) => p * 1.2 + (u[i] * e + v[i] * f) / l * 0.5)), shade(q, t % 2 ? 0.86 : 1.06), M.leaf, 0, 0, 0); }
     for (let t = 0; t < tips * 2; t++) g.i.push(at, at + 1 + t, at + 1 + (t + 1) % (tips * 2));
   }
 }

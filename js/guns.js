@@ -75,7 +75,7 @@ export function gunMesh(kind, who) {
     g.box(-0.16, 0, -0.1, 0.16, 0.16, 0.1, hex(0x5a6238), M.metal, 0.03); g.box(-0.165, 0.13, -0.105, 0.165, 0.175, 0.105, hex(0x4a522e), M.metal); g.box(-0.05, 0.175, -0.012, 0.05, 0.2, 0.012, dark, M.metal); g.box(-0.1, 0.04, 0.095, 0.1, 0.1, 0.104, hex(0xe8c23a), M.plain);
   } else if (kind === 'food') { // two cans of something
     for (const [x, z, c, h] of [[-0.05, 0, 0xb0402a, 0.12], [0.06, 0.03, 0x3a6a8a, 0.1]]) { g.rod('y', 0, h, x, z, 0.042, steel, M.metal, 12); g.rod('y', 0.015, h - 0.015, x, z, 0.0435, hex(c), M.plaster, 12); g.box(x - 0.02, 0.03, z + 0.04, x + 0.02, h - 0.035, z + 0.046, hex(0xe8e0c8), M.plain); }
-  } else if (kind === 'band') { // a white box with a red cross
+  } else if (kind === 'band' || kind === 'kit') { // a white box with a red cross
     g.box(-0.13, 0, -0.09, 0.13, 0.11, 0.09, hex(0xe4e2dc), M.plaster, 0.03); g.box(-0.06, 0.11, -0.017, 0.06, 0.114, 0.017, hex(0xc02a20), M.plain); g.box(-0.017, 0.11, -0.06, 0.017, 0.114, 0.06, hex(0xc02a20), M.plain); g.box(-0.04, 0.11, 0.075, 0.04, 0.135, 0.09, dark, M.metal);
   } else if (kind === 'armor') { // a vest, lying on its back
     const c = hex(0x3a4436); g.box(-0.23, 0, -0.28, 0.23, 0.09, 0.24, c, M.cloth, 0.12); for (const x of [-0.19, 0.09]) g.box(x, 0.03, -0.4, x + 0.1, 0.08, -0.26, c, M.cloth, 0.1); for (const x of [-0.17, -0.05, 0.07]) g.box(x, 0.085, 0.02, x + 0.1, 0.13, 0.17, shade(c, 1.3), M.cloth, 0.12); g.box(-0.1, 0.088, -0.18, 0.1, 0.1, -0.1, hex(0xb8b49c), M.plain);

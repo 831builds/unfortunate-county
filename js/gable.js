@@ -2,7 +2,7 @@
 // Its own measures: x to the right when you stand in front of it, z towards the street, y up. All in meters.
 import { Geo, M, hex, shade } from './geo.js';
 import { Site, windowOn, doorOn, bush, bin, pitched, walls } from './kit.js';
-import { holed, pane, Inside } from './rooms.js';
+import { holed, pane, Inside, nook } from './rooms.js';
 
 const UP = 3.65, IN = 0.75, EAVE = 4.5, X = 4.75, Z = 4.7, KNEE = 1.2, TOP = 2.4, K = 4.2, F = 3.0; // UP: the floor upstairs. IN: the porch. KNEE: how high the low walls under the roof are, K where they stand, F where the ceiling is flat
 class Upstairs extends Site { // the same place, one floor up. Whatever stands there also stops feet
@@ -89,6 +89,7 @@ export function grayHouse(W, x, z, q) {
   S.done(); U.done();
   const b = S.box(-X, -Z, X, Z), at = (v, o) => S.at(v, o), [dx, dz] = at(2.2, Z - 0.1); W.bare.push(b, S.box(pl, Z, pr, foot));
   W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: UP + TOP + 0.06 }, doors: [q % 2 ? { what: 'the front door', leaf: hex(0xe2e1dc), hinge: S.at(1.7, 0)[q % 2 ? 1 : 0] > S.at(2.2, 0)[q % 2 ? 1 : 0] ? 1 : -1, ax: 'z', at: dx, a: dz - 0.5, b: dz + 0.5, h: 2.1, y: IN, out: q === 1 ? 1 : -1, need: 4 } : { what: 'the front door', leaf: hex(0xe2e1dc), hinge: S.at(1.7, 0)[q % 2 ? 1 : 0] > S.at(2.2, 0)[q % 2 ? 1 : 0] ? 1 : -1, ax: 'x', at: dz, a: dx - 0.5, b: dx + 0.5, h: 2.1, y: IN, out: q === 0 ? 1 : -1, need: 4 }, pane(S, 'f', 4.62, 0.95, 0.62, 0.85, 2.35, false, UP), pane(S, 'f', 4.62, 1.93, 0.62, 0.85, 2.35, false, UP), pane(S, 'r', 4.59, -0.68, 1.15, 0.95, 2.05, false, UP), pane(S, 'l', -4.59, -2.45, 0.85, 0.95, 2.05, false, UP), pane(S, 'l', -4.59, 1.55, 1.0, 0.95, 2.05, false, UP)],
+    nooks: [nook(S, [-K, 0.78, 1.38, 4.5], 0.78, 0.72, 'x', UP), nook(S, [-K, -K, -1.76, 0.66], -1.7, -0.2, 'z', UP), nook(S, [2.96, -K, K, 4.5], 2.96, 0.1, 'z', UP), nook(S, [0.31, -K, 1.92, -1.96], 1.15, -1.9, 'x', UP), nook(S, [-1.64, -K, 0.19, 0.66], undefined, 0, '', UP)],
     lamps: U.lamps.map(([v, y, o, ...r]) => { const [m, n1] = at(v, o); return [m, y + UP, n1, ...r]; }), spots: U.spots.map(([kind, v, o, y, r]) => { const [m, n1] = at(v, o); return { kind, x: m, y: y + UP, z: n1, turn: S.turn + r * Math.PI / 2 }; }) });
 
   // --- the garden in front ---

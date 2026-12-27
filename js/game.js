@@ -18,8 +18,9 @@ import { SWOOP, FLEE, heightOf } from './wild.js';
 import { dress } from './outfits.js';
 import { pups, tell, told, bark } from './pup.js';
 import { TURN, turning, claw, clawed, flop, strike, crowded, lurch } from './undead.js';
-import { huge, four, inside, GULL, BRUTE, DOG, YELL } from './sorts.js';
+import { huge, four, inside, GULL, BRUTE, DOG, YELL, DROP } from './sorts.js';
 import { sealsOf } from './seals.js';
+import { done } from './nooks.js';
 import { Jumps } from './jump.js';
 import { GEN, heapBox, genBox, bump } from './road.js';
 import { blank, pack as habits, HABITS } from './awards.js';
@@ -100,6 +101,8 @@ export class Game {
   grab() { // things on the ground and on tables. Everybody gets their own copy
     const m = this.me, again = LEVEL.AGAIN || AGAIN; if (this.shy && Math.hypot(this.shy.x - m.x, this.shy.z - m.z) > 2.6) this.shy = null; /* what you just put down stays there until you've walked away */ if (m.down || this.spot >= 0 || this.roof) return; for (const p of this.things) { if (this.time < (this.taken[p.id] || 0) || Math.hypot(p.x - m.x, p.z - m.z) > 1.5 || !level2(p, m)) continue; const had = this.taken[p.id];
       if (p.what === 'parcel') { this.taken[p.id] = Infinity; this.habit.loot++; this.unwrap(p); continue; }
+      if (p.what === 'sidearm') { const own = m.have.pistol, most = Math.round(GUNS.pistol.spare * 2 * this.perk.ammo); if (own ? m.spare.pistol >= most : this.guns.length >= this.perk.guns) continue; if (own) m.spare.pistol = Math.min(most, m.spare.pistol + DROP.shots); else { m.have.pistol = 1; m.clip.pistol = DROP.shots; m.spare.pistol ||= 0; this.pick('pistol'); } this.taken[p.id] = Infinity; this.habit.loot++; this.glow(); this.say('parcel', own ? 'shots' : 'sidearm'); continue; }
+      if (p.what === 'kit') { if (m.hp > 75 && m.bands >= this.perk.bands) continue; if (m.hp <= 75) m.hp = Math.min(100, m.hp + DROP.heal); else m.bands++; this.taken[p.id] = Infinity; this.habit.loot++; this.glow(); this.say('parcel', 'kit'); continue; }
       if (p.arm) { if (this.shy || m.have[this.lies[p.id]] || this.guns.length >= this.perk.guns) continue; this.wants(p); continue; }
       if (p.what === 'gun') { const k = this.lies[p.id] || p.id; if (m.have[k] || GUNS[k].melee || this.guns.length >= this.perk.guns) continue; /* full hands: trade() is up to you */ m.have[k] = 1; this.taken[p.id] = Infinity; this.pick(k); this.say('got', k); }
       else if (p.what === 'wood') { if (m.wood >= this.perk.wood) continue; m.wood = Math.min(this.perk.wood, m.wood + WOOD.pile); this.taken[p.id] = this.time + again.wood; this.say('got', 'wood'); }
@@ -121,7 +124,8 @@ export class Game {
   }
   receive(i, clip, spare, back) { const k = ORDER[i], m = this.me; if (!k || GUNS[k].melee) return; if (m.have[k] || m.down || this.roof) return void this.ask(['gd', i, clip, spare, Math.round(m.x * 50), Math.round(m.z * 50), upAt(m.x, m.z, m.y) ? 1 : 0]); if (this.guns.length >= this.perk.guns) this.leave(this.offer(k)); m.have[k] = 1; m.clip[k] = clamp(clip | 0, 0, GUNS[k].clip); m.spare[k] = clamp(spare | 0, 0, 999); if (back) this.say('busy'); else { this.pick(k); this.say('got', k); } }
   wants(p) { if (this.time < (this.asking?.[p.id] || 0)) return; (this.asking ||= {})[p.id] = this.time + 1.5; this.ask(['gt', p.no]); }
-  laid(arms) { const key = arms.map(a => a.id).join(); if (key === this.laidKey) return; const old = this.laidKey; this.laidKey = key; if (old !== null) for (const a of arms) if (a.by > 9 && !this.lies['g' + a.id]) this.say('shed', ORDER[a.gun], this.soul?.who || 0, !!this.ferry && Math.abs(a.x) < 4 && Math.abs(a.z - this.ferry.z - MID) < 3); /* theirs, by the bus or where they fell */ this.things = this.things.filter(p => !p.arm).concat(arms.map(a => { const id = 'g' + a.id; this.lies[id] = ORDER[a.gun]; return { id, no: a.id, arm: true, what: 'gun', x: a.x, y: (a.y || 0) + 0.12, z: a.z, turn: a.id * 1.7 }; })); this.fx.beacons = this.things.filter(p => p.arm); }
+  laid(arms) { const key = arms.map(a => a.id).join(); if (key === this.laidKey) return; const old = this.laidKey; this.laidKey = key; if (old !== null) for (const a of arms) if (a.by > 9 && !this.lies['g' + a.id]) this.say('shed', ORDER[a.gun], this.soul?.who || 0, !!this.ferry && Math.abs(a.x) < 4 && Math.abs(a.z - this.ferry.z - MID) < 3); /* theirs, by the bus or where they fell */ this.things = this.things.filter(p => !p.arm).concat(arms.map(a => { const id = 'g' + a.id; this.lies[id] = ORDER[a.gun]; return { id, no: a.id, arm: true, what: 'gun', x: a.x, y: (a.y || 0) + 0.12, z: a.z, turn: a.id * 1.7 }; })); this.glow(); }
+  glow() { this.fx.beacons = this.things.filter(p => p.arm || (p.what === 'sidearm' || p.what === 'kit') && this.lying(p)); } // what blinks, so you can find it
   get guns() { return ORDER.filter(k => this.me.have[k] && k !== 'mounted' && !GUNS[k].melee); }
   // what you'd hand over for the thing on the ground: the gun in your hands, or the one you used before it
   offer(k) { const m = this.me; if (GUNS[k].melee) return ORDER.find(q => m.have[q] && GUNS[q].melee); return !GUNS[m.gun].melee ? m.gun : m.have[m.last] && !GUNS[m.last].melee ? m.last : this.guns[0]; }
@@ -142,6 +146,7 @@ export class Game {
     const m = this.me, need = ORDER.filter(g => m.have[g] && GUNS[g].box && m.spare[g] < GUNS[g].spare * 2 * this.perk.ammo); for (const g of need) m.spare[g] += Math.round(GUNS[g].box * this.perk.ammo); this.say('pup', 'fed', this.pup, name);
   }
   errands(s) {
+    if (this.time > (this.litterAt || 0) || this.litterOf !== s.seed) { this.litterAt = this.time + 0.4; this.litterOf = s.seed; const o = this.soul, left = this.things.filter(p => this.lying(p) && !(p.what === 'gun' && this.me.have[this.lies[p.id] || p.id])); if (o && (o.st === CRY || o.st === WANT)) left.push(o); if (this.job && s.job?.by < 0) left.push(this.job); this.litter = this.ferry ? done(s.walked || '', s.seed, left) : []; } // where there's nothing left
     { const l = this.road?.cans || [], old = this.tipped; this.cans = l; this.tipped = s.tipped | 0; if (this.canSeed === s.seed && old !== undefined) l.forEach((c, i) => { if (this.tipped >> i & 1 && !(old >> i & 1)) { this.fx.dust(c.x, 0.4, c.z, 8); this.say('can', c); } }); this.canSeed = s.seed; }
     const j = s.job, J = this.road?.job, old = this.job; if (!j || !J) { this.job = null; return; } const k = JOBS[(numberOf(LEVEL.id) || 1) - 1], x = j.by < 0 ? j.x : 0; this.job = { ...j, k, to: J.to, top: j.by < 0 && Math.hypot(x - J.from.x, j.z - J.from.z) < 0.3 ? J.from.top : j.y + 0.05, known: old?.known }; if (old && old.k === k && old.by !== j.by && this.jobSeed === s.seed) { this.job.known = true; this.say('job', j.by === 9 ? 'done' : j.by < 0 ? 'drop' : 'got', j.by === 9 ? old.by : j.by, k); } this.jobSeed = s.seed;
     if (!this.job.known && this.ferry && this.time > (this.jobAt ??= this.time + 32) && this.soul.st === NONE && this.phase !== OVER && j.by !== 9) { this.job.known = true; this.say('job', 'ask', -1, k); }
@@ -302,7 +307,7 @@ export class Game {
     const old = this.rigs.first; this.rigs.first = false; if (gone === this.rigs.gone) return; for (const r of RIGS) { const g = !!(gone >> r.id & 1); if (!this.rigs.set(r.id, g)) continue; if (!g) { this.fx.forget(r.id); if (r.kind === 'jeep') this.parked = false; continue; } if (old) continue; const at = r.kind === 'jeep' ? { ...r, x: this.jeep.x, z: this.jeep.z } : r; this.fx.rig(at); const d = Math.hypot(at.x - this.me.x, at.z - this.me.z), inside = this.spot >= 0 || this.time < (this.left0 || 0); if (r.kind === 'jeep' && inside) { this.me.safe = 0; this.left0 = 0; this.bitten(JEEP.hurt); } this.fx.shake = Math.min(1.8, this.fx.shake + Math.max(0, 2 - d * 0.1)); this.say('bang', { x: at.x, z: at.z, big: r.kind !== 'barrel' }); if (r.kind !== 'jeep' || !inside) this.blown(at.x, at.z, r.wide, BLAST.hurt[r.kind] || BLAST.hurt.car, r.kind === 'barrel' ? 0.7 : 2.4); }
   }
   mail(drops) { // packages lying around. Everybody gets their own copy of what's inside
-    const id = drops.map(d => d.id).join(); if (id === this.mailed) return; this.mailed = id; this.things = this.things.filter(p => p.what !== 'parcel').concat(drops.map(d => ({ id: 'p' + d.id, no: d.id, what: 'parcel', x: d.x, y: d.y || 0, z: d.z, turn: d.id })));
+    const id = drops.map(d => d.id).join(); if (id === this.mailed) return; this.mailed = id; this.things = this.things.filter(p => !p.no || p.arm).concat(drops.map(d => ({ id: 'p' + d.id, no: d.id, what: ['parcel', 'sidearm', 'kit'][d.k || 0], x: d.x, y: d.y || 0, z: d.z, turn: d.id }))); this.glow();
   }
   ending(s, dt) { // the trip is over: everybody's habits go around, for the score card
     this.tally = s.tally; if (s.phase !== OVER) { this.over = 0; if (this.phase === FIGHT && this.me.pace < 0.1 && !this.me.down && this.spot < 0) this.habit.still += dt; return; } const was = this.over; this.over = (was || 0) + dt; this.cards[this.seat] = habits(this.habit); if (Math.floor(was / 1.5) !== Math.floor(this.over / 1.5) || !was) this.net?.cast?.(['tc', ...habits(this.habit)], true);

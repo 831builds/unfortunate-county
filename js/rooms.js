@@ -72,6 +72,16 @@ export function pane(S, side, at, u, wide, lo, hi, climb, y = 0) {
   const front = side === 'f' || side === 'b', [X, Z] = S.at(...(front ? [u, at] : [at, u])), n = { f: [0, 1], b: [0, -1], r: [1, 0], l: [-1, 0] }[side], N = [n[0] * S.c + n[1] * S.s, -n[0] * S.s + n[1] * S.c], ax = Math.abs(N[1]) > 0.5 ? 'x' : 'z', m = ax === 'x' ? X : Z;
   return window_(ax, ax === 'x' ? Z : X, m - wide / 2, m + wide / 2, lo, hi, Math.round(ax === 'x' ? N[1] : N[0]), climb, y);
 }
+// Which rooms there are, and the doorway you come through to get to each, starting at the front door. For the trash in nooks.js
+function nookRows(S, o, p, rows, A, B) {
+  const list = [], at = []; rows.forEach(([z0, z1, x], k) => { at[k] = []; for (const [a, b] of x === undefined ? [[-A, A]] : [[-A, x], [x, A]]) { at[k].push(list.length); list.push({ a, b, z0, z1 }); } });
+  const E = []; rows.forEach(([, , x, , , hole], k) => { if (x !== undefined && hole) E.push([at[k][0], at[k][1], x, hole[0], 'z']); }); const cuts = [[p.zm, p.cross], ...(p.zr !== undefined ? [[p.zr, p.cross2 || p.cross]] : [])], side = (k, u) => at[k].find(i => u >= list[i].a && u <= list[i].b); cuts.forEach(([z, us], k) => { for (const u of us) E.push([side(k, u), side(k + 1, u), u, z, 'x']); });
+  const [s, u] = o.door, px = s === 'f' || s === 'b' ? u : s === 'r' ? A - 0.2 : -A + 0.2, pz = s === 'f' ? B - 0.2 : s === 'b' ? -B + 0.2 : u, first = list.findIndex(r => px >= r.a && px <= r.b && pz >= r.z0 - 0.1 && pz <= r.z1 + 0.1), seen = new Set([first]), todo = [first], out = [];
+  while (todo.length) { const k = todo.shift(); for (const [a, b, x, z, ax] of E) { const to = a === k ? b : b === k ? a : -1; if (to < 0 || to === undefined || seen.has(to)) continue; seen.add(to); todo.push(to); out.push(nook(S, [list[to].a, list[to].z0, list[to].b, list[to].z1], x, z, ax)); } }
+  const f = list[first]; if (f) out.push(nook(S, [f.a, f.z0, f.b, f.z1])); return out;
+}
+// One room: where it is, and its doorway. Without a doorway it's the one behind the front door
+export function nook(S, rect, x, z, ax, y = 0) { const [x0, z0, x1, z1] = S.box(...rect), r = { x0, z0, x1, z1, y }; if (ax) { const [X, Z] = S.at(x, z), [X2] = ax === 'x' ? S.at(x + 1, z) : S.at(x, z + 1); r.way = { x: X, z: Z, ax: Math.abs(X2 - X) > 0.5 ? 'x' : 'z' }; } return r; }
 // o: like house() in kit.js. plan: { back, zm, zr, xf, xb, xm, hl, hr, f, m, b, wall } in the home's own measures
 export function openHome(S, o, trim) {
   const { w, d, paint, plan: p } = o, a = w / 2, b = d / 2, T = THICK, h = T / 2, sid = [paint, o.skin ?? M.siding], pl = [hex(p.wall || 0xb9a583), M.plaster], pl2 = [hex(p.wall2 || p.wall || 0x9fa898), M.plaster], doors = [[o.door[0], o.door[1], 'the front door'], ...p.back.map(([s, u]) => [s, u, 'the back door'])], holes = side => [...(o.wins?.[side] || []).filter(q => !q[3]).map(([u, wide, , , tall = 1.15]) => [u - wide / 2, u + wide / 2, 2.1 - tall, 2.1, canClimb(wide, 2.1 - tall)]), ...doors.filter(q => q[0] === side).map(q => gap(q[1], 1.2))];
@@ -83,5 +93,6 @@ export function openHome(S, o, trim) {
   // the walls inside, and what's in the rooms
   const I = new Inside(S, S.W.R, p.lit !== false), inner = (ax, at, from, to, hs) => holed(S, ax, at, from, to, hs, pl, pl2, TALL - 0.01, trim, 0.12), t = 0.06; p.custom?.(I, { A, B, inner, t }); if (p.custom || p.up) return;
   const rows = [[p.zm + t, B, p.xf, p.f, 's', p.hf], ...(p.zr !== undefined ? [[p.zr + t, p.zm - t, p.xm, p.m, 'n', p.hm]] : []), [-B, (p.zr ?? p.zm) - t, p.xb, p.b, 'n', p.hb]]; inner('x', p.zm, -A, A, p.cross.map(u => gap(u))); if (p.zr !== undefined) inner('x', p.zr, -A, A, (p.cross2 || p.cross).map(u => gap(u)));
+  S.nooks = nookRows(S, o, p, rows, A, B);
   for (const [z0, z1, x, [L, r], end, hole] of rows) { if (x === undefined) { I.furnish(L[0], [-A, z0, A, z1], 'w', end, L[1]); continue; } if (hole) inner('z', x, z0 - t, z1 + (end === 's' ? 0 : t), [gap(hole[0], hole[1] || 1.3)]); I.furnish(L[0], [-A, z0, x - t, z1], 'w', end, L[1]); I.furnish(r[0], [x + t, z0, A, z1], 'e', end, r[1]); }
 }

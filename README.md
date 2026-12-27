@@ -209,7 +209,9 @@ In the practice yard the shotgun is on the kitchen table, the rifle is in the sh
 
 ### What they wear
 
-The ordinary zombies come in 37 outfits: twelve you meet anywhere, three that belong to each level (a marching band by the stadium, brides in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
+The ordinary zombies come in 38 outfits: thirteen you meet anywhere, three that belong to each level (a marching band by the stadium, brides in the graveyard, divers at the harbor) and once in a while a mall Santa. Colors, prints, hair, skin, dirt and blood are worked out per zombie from its number, so hardly any two look the same, and they look the same on every phone without sending anything. The shapes are made once. A shape only says "the color of the shirt here", and the graphics chip fills it in, so a crowd costs no more than before.
+
+Two outfits mean something. Half the *cops* drop a pistol: if you have one, you take its 12 bullets. Half the *nurses* drop a first aid kit: 50 health when you're under 75, otherwise a bandage to keep. Both blink on the ground, everybody gets their own, and they're gone after two and a half minutes.
 
 To add one, add a line to `js/outfits.js`: the pieces it wears, the colors to choose from and the prints.
 
@@ -272,6 +274,12 @@ Hold the weapon button and a red Drop button shows on the left side of the scree
 ### Rooms that are shut
 
 A third of the empty rooms in the houses with a hall are nailed shut, other ones each time a level starts. Only rooms with one way in and nothing in them: no loot, nobody shouting, nothing somebody asks for, no stairs. Everybody in a game sees the same ones, because they come from the same number as the loot (`js/seals.js`). The boards say NOTHING IN HERE. That is true.
+
+### Rooms you've been in
+
+When one of you has walked into a room and there's nothing left in it, a little trash lies in its doorway: a bag, a pizza box, cans. You walk right through it. When every room of a house is like that, there's trash at the front door too. If something comes back (ammo does, after a while), the trash is gone again.
+
+The host keeps track of who has been where, so it's the same for all four and for somebody who joins later. What's left to take is different for everybody, because everybody gets their own copy, so each phone checks that for itself (`js/nooks.js`). The first time you find something in a room on level 1, a small card explains it, once per phone.
 
 ### The last ones
 
@@ -336,6 +344,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
 | `js/jump.js` | jumping, landing on things, windows |
+| `js/nooks.js` | rooms you've been in, and the trash in their doorways |
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |

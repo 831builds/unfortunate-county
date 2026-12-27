@@ -1,7 +1,7 @@
 // A house with two real floors: a hall with a flight of stairs, rooms on both sides of it, the same again upstairs, and a window you can climb out of onto the porch roof.
 // Measures are the house's own: x to the right when you face it, z towards the street.
 import { Geo, M, hex, shade } from './geo.js';
-import { holed, gap, pane, Inside, TALL, THICK } from './rooms.js';
+import { holed, gap, pane, Inside, TALL, THICK, nook } from './rooms.js';
 
 export const UP = 2.85, ROOM = 2.65, TOP = 2.46, WIDE = 1.3, RUN = 3.5; // where the floor upstairs is, how high the walls on it are, where the ceiling hangs (just under the roof), how wide and long the stairs are
 // The same building, one floor up. Boxes above a floor find out by themselves that they only matter upstairs (buildLevel in level.js)
@@ -31,6 +31,7 @@ function wing(I, S, { rooms, cut }, wall, out, B, blocked, high, trim, pl, pl2, 
   const w = wall < out ? 'e' : 'w', t = 0.06, x0 = Math.min(wall + (w === 'e' ? t : 0), out), x1 = Math.max(wall - (w === 'w' ? t : 0), out), Z = [B, ...cut, -B], holes = [], cross = [];
   rooms.forEach((_, k) => { const hi = Z[k] - 0.15, lo = Z[k + 1] + 0.15, free = blocked ? [[Math.max(lo, blocked[1] + 0.1), hi], [lo, Math.min(hi, blocked[0] - 0.1)]] : [[lo, hi]], q = free.filter(([a, b]) => b - a > 1.3).sort((p, r) => (r[1] - r[0]) - (p[1] - p[0]))[0]; if (q) holes.push(gap(Math.max(q[0] + 0.65, Math.min(q[1] - 0.65, (q[0] + q[1]) / 2)))); else cross.push(k); });
   { let h = 0; rooms.forEach((_, k) => { if (cross.includes(k)) return; const [a, b] = holes[h++]; if ([k - 1, k + 1].some(q => cross.includes(q)) || k === rooms.length - 1 && back.some(([s, u]) => s !== 'b' || u > x0 && u < x1)) return; const r = S.box(x0, Z[k + 1], x1, Z[k]), d = S.box(wall, a, wall, b), flat = d[2] - d[0] > 0.5; (S.W.cells ||= []).push({ x0: r[0], z0: r[1], x1: r[2], z1: r[3], y, door: flat ? { ax: 'x', at: d[1], a: d[0], b: d[2] } : { ax: 'z', at: d[0], a: d[1], b: d[3] } }); }); } // rooms with one way in, which can be closed for good (seals.js)
+  { let h = 0; const mid = (x0 + x1) / 2; rooms.forEach((_, k) => { const R = [x0, Z[k + 1], x1, Z[k]], q = !cross.includes(k) ? null : k < rooms.length - 1 && !cross.includes(k + 1) ? cut[k] : cut[k - 1]; if (q === null) { const [a, b] = holes[h++]; (S.nooks ||= []).push(nook(S, R, wall, (a + b) / 2, 'z', y)); } else if (q !== undefined) (S.nooks ||= []).push(nook(S, R, mid, q, 'x', y)); }); }
   holed(S, 'z', wall, -B, B, holes, pl, pl2, high, trim, 0.12); cut.forEach((z, k) => holed(S, 'x', z, x0, x1, cross.includes(k) || cross.includes(k + 1) ? [gap((x0 + x1) / 2)] : [], pl2, pl, high, trim, 0.12));
   rooms.forEach((r, k) => fill(I, r, [x0, Z[k + 1] + (k < rooms.length - 1 ? t : 0), x1, Z[k] - (k ? t : 0)], w === 'e' ? 'e' : 'w', k === 0 ? 's' : 'n'));
 }

@@ -19,7 +19,8 @@ export const huge = kind => kind === BRUTE || kind > DOG && kind < DEER; // door
 export const spec = kind => SPEC[kind] || NORMAL;
 export const party = kind => kind === TOGA || kind === HATS;
 export const YELL = { far: 17, wind: 1.7, last: 9, again: 13, more: 5, fast: 1.45 }; // she sees you from this far, takes this long to get it out, and for this many seconds everything on the street comes running
-export const PARCEL = { most: 6, last: 150 };
+export const PARCEL = { most: 8, last: 150 };
+export const DROPS = { cop: 1, nurse: 2 }, DROP = { often: 0.5, shots: 12, heal: 50 }; // what some of them had on them: a pistol, a first aid kit
 // What a package holds: always some ammo, and one more thing
 export const inside = id => ['band', 'nades', 'armor', 'wood', 'food'][id * 7 % 5];
 // Who comes along with the crowd at stop n (1 is the first). Kinds in the order they show up
