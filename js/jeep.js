@@ -5,6 +5,7 @@ export const JEEP = { fast: 14, back: 4.5, pull: 7.5, brake: 15, turn: 0.62, bas
 export const SPOTS = [[-0.42, -0.02], [0.42, -0.02], [-0.42, 1.02], [0.42, 1.02]]; // where people sit: across, along. The first one drives
 export const place = (c, x, z) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw); return [c.x + x * k - z * s, c.z + x * s + z * k]; };
 export const into = (c, x, z) => { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), a = x - c.x, b = z - c.z; return [a * k + b * s, -a * s + b * k]; };
+export function onto(c, x, z, more = 0.12) { const [a, b] = into(c, x, z); return Math.abs(a) < JEEP.wide + more && Math.abs(b) < JEEP.long + more ? b < -0.72 ? 1 : 1.16 : 0; } // how high you stand on it: the hood, or the seats
 export function shove(c, p, r) { // moves a round thing out of the car
   const [x, z] = into(c, p.x, p.z), w = JEEP.wide + r, l = JEEP.long + r; if (Math.abs(x) >= w || Math.abs(z) >= l) return false; const a = w - Math.abs(x), b = l - Math.abs(z), q = a < b ? place(c, Math.sign(x || 1) * w, z) : place(c, x, Math.sign(z || 1) * l); p.x = q[0]; p.z = q[1]; return true;
 }

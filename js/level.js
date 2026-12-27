@@ -63,8 +63,8 @@ let ALL = 0, SHUT = null; function stack(ups) {
 
 // --- bumping and seeing ---
 export { hitBox };
-export function push(walk, p, r) { // moves a round thing out of every box it's in
-  const lv = upAt(p.x, p.z, p.y || 0) ? 1 : 0, out = s => { if ((s.lv || 0) !== lv) return; const x = clamp(p.x, s[0], s[3]), z = clamp(p.z, s[2], s[5]); let dx = p.x - x, dz = p.z - z, d = dx * dx + dz * dz; if (d >= r * r) return; if (d > 1e-9) { d = Math.sqrt(d); p.x = x + dx / d * r; p.z = z + dz / d * r; } else { const a = p.x - s[0], b = s[3] - p.x, c = p.z - s[2], e = s[5] - p.z, m = Math.min(a, b, c, e); if (m === a) p.x = s[0] - r; else if (m === b) p.x = s[3] + r; else if (m === c) p.z = s[2] - r; else p.z = s[5] + r; } };
+export function push(walk, p, r, over = -1e9) { // moves a round thing out of every box it's in. over: how high its feet are, for somebody in the air or on top of something
+  const lv = upAt(p.x, p.z, p.y || 0) ? 1 : 0, out = s => { if ((s.lv || 0) !== lv || s[4] <= over) return; const x = clamp(p.x, s[0], s[3]), z = clamp(p.z, s[2], s[5]); let dx = p.x - x, dz = p.z - z, d = dx * dx + dz * dz; if (d >= r * r) return; if (d > 1e-9) { d = Math.sqrt(d); p.x = x + dx / d * r; p.z = z + dz / d * r; } else { const a = p.x - s[0], b = s[3] - p.x, c = p.z - s[2], e = s[5] - p.z, m = Math.min(a, b, c, e); if (m === a) p.x = s[0] - r; else if (m === b) p.x = s[3] + r; else if (m === c) p.z = s[2] - r; else p.z = s[5] + r; } };
   for (let k = 0; k < 2; k++) walk.around(p.x, p.z, r, out); return p;
 }
 // What you can see is finer than the boxes that stop a shot. This finds the real surface near the end of a shot, for the mark it leaves.
@@ -102,6 +102,8 @@ export function flow(blocked, x, z, out = new Uint16Array(ALL), doors = null, sh
     const n = out[q] + 1, i = q % NX; if (n > FAR) continue; const here = doors && doors[q] && shut[doors[q] - 1]; for (let k = 0; k < 5; k++) { const t = k === 4 ? LINK[q] : k === 0 ? i > 0 ? q - 1 : -1 : k === 1 ? i < NX - 1 ? q + 1 : -1 : k === 2 ? q - NX : q + NX; if (t < 0 || t >= all || out[t] !== 65535 || blocked[t]) continue; const w = doors && doors[t] && !here ? shut[doors[t] - 1] : 0; if (w) { out[t] = n + COST[w]; lanes[w][end[w]++] = t; look(); } else { out[t] = n; near[b++] = t; } } }
   return out;
 }
+// Every spot somebody on foot can get to, doors and windows open. Where a jump may end: never outside of the level
+let known = null; export function walkable(level) { if (known?.of === level.id && known.at === LEVEL) return known.map; const b = blockedCells(level.walk.filter(q => q.door === undefined), 0.33), map = new Uint8Array(ALL), q = [], add = c => { if (c >= 0 && c < ALL && !map[c] && !b[c]) { map[c] = 1; q.push(c); } }; for (const [x, z] of [[START.x, START.z], [START.x, START.z - 3], ...(LEVEL.BUS ? [[3.2, LEVEL.BUS.from], [-3.2, LEVEL.BUS.to + 6], [3.2, (LEVEL.BUS.from + LEVEL.BUS.to) / 2]] : [])]) add(cellOf(x, z)); while (q.length) { const c = q.pop(), i = c % NX; add(i > 0 ? c - 1 : -1); add(i < NX - 1 ? c + 1 : -1); add(c - NX); add(c + NX); add(LINK[c]); } known = { of: level.id, at: LEVEL, map }; return map; }
 export function downhill(f, x, z, y = 0) { // which way to walk
   const c = cellOf(x, z, y), i = c % NX, j = (c / NX) | 0, J0 = clamp(Math.floor((z - EDGE.z0) / CELL), 0, NZ - 1), rows = ALL / NX; let best = f[c], bx = 0, bz = 0, tie = -1;
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= NX || J >= rows) continue; if (di && dj && (f[j * NX + I] === 65535 || f[J * NX + i] === 65535)) continue; const v = f[J * NX + I] + (di && dj ? 0.4 : 0); if (v < best) { best = v; bx = di; bz = dj; } }

@@ -162,6 +162,7 @@ Picked while building, easy to change:
 |---|---|---|
 | Walk | hold in the lower third | WASD |
 | Sprint | hold the runner button. The same finger can still drag to look | hold Shift |
+| Jump | the button above the runner. The same finger can still drag to look | Space |
 | Look | drag above that | drag |
 | Shoot | tap the spot, above that | click |
 | Grenade | button, then tap the spot | G, then click |
@@ -186,6 +187,10 @@ No legs means it crawls, no arms means it can only bite.
 Without any of that you only recover to 40 health on the street. In the yard you recover all the way.
 
 In the practice yard the shotgun is on the kitchen table, the rifle is in the shed, the magnum is on the bed, the .50 is on the picnic table, and the submachine gun is on the crate right of the house. Grenades are on the porch, in the shed and in the warehouse office. The bat is on the porch, the axe is by the wood pile next to the house, and the crowbar is on the bench in the warehouse.
+
+### Jumping
+
+About 1.2 meters up, enough for a car, a table or a fence. You land on whatever is under you, up to two meters from the ground, and you can jump again from there. Zombies can still reach you up there. Facing a window with no boards on it, the button takes you through it and breaks the glass if there is any. Upstairs that means a drop to the ground, which costs 8 health but never the last of it. A jump never ends outside of the level: `js/jump.js` only lets you come down where somebody on foot could be. `tests/jump.mjs` runs and jumps at every wall and fence to make sure.
 
 ### Guns on the ground
 
@@ -257,6 +262,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/voice.js` | push to talk |
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
+| `js/jump.js` | jumping, landing on things, windows |
 | `js/seals.js` | rooms that are nailed shut: which ones, and what the boards look like |
 | `js/voices.js` | what zombies and survivors sound like |
 | `js/road.js` | heaps in the road and generators: places, numbers, shapes, and the song |
@@ -325,6 +331,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
+| `tests/jump.mjs` | jumping: nobody gets out of a level, nobody gets stuck, no spot out of the zombies' reach |
 | `tests/asks.mjs` | what people asked for after playing: the last zombies, rooms that are shut |
 | `tests/odd.mjs`, `tests/next.mjs` | moments that broke something once, and four phones going to the next level while somebody quits |
 | `tests/monkey.mjs` | four players who press anything they can: no crash, nobody in a wall, four phones that agree |
