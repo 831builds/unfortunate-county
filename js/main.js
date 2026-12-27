@@ -146,7 +146,7 @@ function hint() { /* fingers down count as trying */ } function teach(dt) { cons
 
 // --- the language. Yours alone: everybody in a room reads their own ---
 function dress() { // puts the words on the page
-  document.documentElement.lang = LANG; for (const e of document.querySelectorAll('[data-t]')) text(e, W.PAGE[e.dataset.t] ?? W.ROOM[e.dataset.t]); for (const e of document.querySelectorAll('[data-l]')) e.setAttribute('aria-label', W.LABEL[e.dataset.l]); for (const e of document.querySelectorAll('[data-place]')) text(e, (numberOf(e.dataset.place) ? numberOf(e.dataset.place) + '. ' : '') + W.PLACE[e.dataset.place]);
+  document.documentElement.lang = LANG; for (const e of document.querySelectorAll('[data-t]')) text(e, W.PAGE[e.dataset.t] ?? W.ROOM[e.dataset.t]); for (const e of document.querySelectorAll('[data-l]')) e.setAttribute('aria-label', W.LABEL[e.dataset.l]); for (const e of document.querySelectorAll('[data-place]')) { const k = e.dataset.place; text(e, numberOf(k) ? String(numberOf(k)) : W.PLACE[k]); e.setAttribute('aria-label', named(k)); } text($('here'), named(level.id));
   $('code').placeholder = W.PAGE.code; $('name').placeholder = W.NAMES[nick]; $('how').replaceChildren(...W.HOW.map(t => { const l = document.createElement('li'); l.textContent = t; return l; })); text($('version'), page.n ? W.NEW.version(page.n) : W.NEW.workshop); for (const id of ['joinlink', 'tip']) if ($(id).say) text($(id), $(id).say()); const b = $('lang'); text(b.lastElementChild, W.OTHER); b.lang = LANG === 'en' ? 'es' : 'en'; if (hintStep > 2) text($('hint'), ''); note(''); shown = ''; buttons(); hud.crew = 0; if (!$('update').hidden) newest.tell?.(); document.documentElement.dataset.ready = '1';
 }
 $('lang').onclick = () => { if (entering) return; speak(LANG === 'en' ? 'es' : 'en'); keep.set('lang', LANG); dress(); };
@@ -158,7 +158,8 @@ function go(id, mine) { // on to the next level in the middle of a game. mine: t
 function travel(id) { // everything that belongs to a place is made again: the ground, the picture and the game in it
   if (!LEVELS[id] || level.id === id) return; const old = game; level = buildLevel(id); forget(); scene?.change(level); game = new Game(level, net, { on }); game.time = old.time; places();
 }
-function places() { $('card').hidden = true; $('ride').hidden = $('soul').hidden = true; for (const b of $('where').children) { const on2 = b.value === level.id; cls(b, 'on', on2); b.setAttribute('aria-pressed', on2); } }
+const named = id => (numberOf(id) ? numberOf(id) + '. ' : '') + W.PLACE[id]; // the levels are buttons with a number, and the one you picked says its name
+function places() { text($('here'), named(level.id)); $('card').hidden = true; $('ride').hidden = $('soul').hidden = true; for (const b of $('where').children) { const on2 = b.value === level.id; cls(b, 'on', on2); b.setAttribute('aria-pressed', on2); } }
 for (const id in LEVELS) { const b = document.createElement('button'); b.type = 'button'; b.value = id; b.dataset.place = id; b.onclick = () => { if (mode !== 'front' || entering) return; keep.set('level', id); travel(id); }; $('where').append(b); } places();
 async function follow() { // you came into somebody's game: go where they are
   let id = ''; for (let i = 0; i < 25 && !(id = Object.values(net.mates).map(m => m.level).find(l => LEVELS[l])); i++) await new Promise(r => setTimeout(r, 100)); if (!net.code) throw new Error('gone'); travel(id || level.id); net.info.level = level.id; net.rename(myName());
