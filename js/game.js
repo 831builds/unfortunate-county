@@ -1,6 +1,7 @@
 // One player's view of the yard: walking, aiming, what you carry, and smooth pictures of everybody else.
 // No screen, no fingers and no sound in here, so tests can play it.
 import { clamp, lerp, smooth, wrapAngle, turnTo, joint, rayAt, TAU } from './math.js';
+import { T } from './words.js';
 import { floorAt, level2, cellOf, START, PICKUPS, LEVEL, EDGE, push, rayWorld } from './level.js';
 import { BONES, PAL, wound, LOST, B, poseZombie, poseCrew, holdGun, holdRim, skin, hitBody, PARTS } from './body.js';
 import { GUNS, ORDER, NADES, CARRY, force } from './guns.js';
@@ -88,11 +89,11 @@ export class Game {
 
   // --- what your hands can do right here: { id, icon, x, y, z, text } for the buttons that float over things
   acts() {
-    const m = this.me, l = []; if (m.down || this.phase === OVER) return l; if (this.spot >= 0) return [{ id: 'out', icon: 'out', fixed: true, text: 'Get out' }];
+    const m = this.me, l = []; if (m.down || this.phase === OVER) return l; if (this.spot >= 0) return [{ id: 'out', icon: 'out', fixed: true, text: T.ACT.out }];
     const near = (x, z, r) => Math.hypot(x - m.x, z - m.z) < r; for (const d of DOORS) { if (!near(d.x, d.z, d.glass ? 1.9 : d.b - d.a > 3 ? 3.4 : 2.7) || Math.abs(floorAt(m.x, m.z) - (d.y || 0)) > 1.5) continue; const hp = this.doors.hp[d.id], n = boards(hp), open = d.leaf && !this.doors.leaf[d.id]; if (d.glass && !n && (!m.wood || Math.cos(Math.atan2(d.x - m.x, m.z - d.z) - m.yaw) < 0.6)) continue; /* a window only asks when you look at it with wood in your hands */
-      const up = d.y || 0, y = up + (d.glass ? (d.lo + d.hi) / 2 : 1.35), at = { x: d.x, z: d.z }; if (d.leaf && !n) l.push({ id: 'swing:' + d.id, icon: 'door', ...at, y: open ? y : up + 0.8, text: open ? 'Shut' : 'Open' }); if (open) continue; if (this.nailing?.id === d.id) l.push({ id: 'stop', icon: 'hammer', busy: true, ...at, y, text: `${n} / ${d.need}` }); else if (hp < full(d)) l.push({ id: 'board:' + d.id, icon: 'hammer', off: !m.wood, ...at, y, text: m.wood ? `${n} / ${d.need}` : 'No wood' }); if (n && this.nailing?.id !== d.id) l.push({ id: 'pry:' + d.id, icon: 'pry', ...at, y: up + 0.75, text: 'Take down' }); }
-    if (!(this.rigs.gone & JEEPS) && near(this.jeep.x, this.jeep.z, 3.2) && this.riders.includes(0)) l.push({ id: 'in', icon: 'in', x: this.jeep.x, y: 1.25, z: this.jeep.z, text: this.riders[0] ? 'Ride along' : 'Drive' });
-    for (const p of this.things) { if (p.what !== 'gun' || !near(p.x, p.z, 1.9) || !level2(p, m) || !this.lying(p)) continue; const k = this.lies[p.id] || p.id; if (m.have[k] || !GUNS[k].melee && this.guns.length < CARRY) continue; l.push({ id: 'trade:' + p.id, icon: 'trade', x: p.x, y: p.y + 0.3, z: p.z, text: `${GUNS[k].name} for ${GUNS[this.offer(k)].name}` }); }
+      const up = d.y || 0, y = up + (d.glass ? (d.lo + d.hi) / 2 : 1.35), at = { x: d.x, z: d.z }; if (d.leaf && !n) l.push({ id: 'swing:' + d.id, icon: 'door', ...at, y: open ? y : up + 0.8, text: open ? T.ACT.shut : T.ACT.open }); if (open) continue; if (this.nailing?.id === d.id) l.push({ id: 'stop', icon: 'hammer', busy: true, ...at, y, text: `${n} / ${d.need}` }); else if (hp < full(d)) l.push({ id: 'board:' + d.id, icon: 'hammer', off: !m.wood, ...at, y, text: m.wood ? `${n} / ${d.need}` : T.ACT.nowood }); if (n && this.nailing?.id !== d.id) l.push({ id: 'pry:' + d.id, icon: 'pry', ...at, y: up + 0.75, text: T.ACT.pry }); }
+    if (!(this.rigs.gone & JEEPS) && near(this.jeep.x, this.jeep.z, 3.2) && this.riders.includes(0)) l.push({ id: 'in', icon: 'in', x: this.jeep.x, y: 1.25, z: this.jeep.z, text: this.riders[0] ? T.ACT.ride : T.ACT.drive });
+    for (const p of this.things) { if (p.what !== 'gun' || !near(p.x, p.z, 1.9) || !level2(p, m) || !this.lying(p)) continue; const k = this.lies[p.id] || p.id; if (m.have[k] || !GUNS[k].melee && this.guns.length < CARRY) continue; l.push({ id: 'trade:' + p.id, icon: 'trade', x: p.x, y: p.y + 0.3, z: p.z, text: T.ACT.trade(T.GUN[k], T.GUN[this.offer(k)]) }); }
     return l;
   }
   act(id) {

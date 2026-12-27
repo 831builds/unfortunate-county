@@ -5,17 +5,17 @@ import { Geo, M, hex, shade } from './geo.js';
 // good: how far it keeps its full force, in meters; weak: what is left of it at twice that distance and beyond.
 // kickup: how much one shot spoils the next, 1 is the most. settle: seconds until the aim is steady again. loose: how far a shot can stray then. run: the same for walking. A single calm shot goes exactly where you tapped.
 export const GUNS = {
-  pistol: { name: 'Pistol', clip: 12, spare: 60, box: 36, gap: 0.17, reload: 1.15, head: 6, body: 4, limb: 3, good: 22, weak: 0.7, rays: 1, spread: 0, far: 60, kick: 0.6, kickup: 0.5, settle: 0.5, loose: 0.09, run: 0.025, note: 'The one you came with' },
-  shotgun: { name: 'Shotgun', clip: 6, spare: 18, box: 12, gap: 0.62, reload: 1.9, head: 3, body: 3, limb: 2, good: 5, weak: 0.35, rays: 7, spread: 0.045, far: 22, kick: 1.5, kickup: 0, settle: 0.5, loose: 0, run: 0.02, long: true, note: 'Not a precision instrument' },
-  rifle: { name: 'Rifle', clip: 24, spare: 48, box: 48, gap: 0.105, reload: 1.6, head: 12, body: 7, limb: 5, good: 60, weak: 1, rays: 1, spread: 0, far: 80, kick: 0.45, kickup: 0.3, settle: 0.5, loose: 0.06, run: 0.015, auto: true, long: true, note: 'Hold your finger down to keep firing' },
-  magnum: { name: 'The Apology', clip: 6, spare: 18, box: 12, gap: 0.62, reload: 2.3, head: 30, body: 22, limb: 20, good: 70, weak: 1, rays: 1, spread: 0, far: 70, kick: 2.3, kickup: 1, settle: 1.1, loose: 0.2, run: 0.03, big: true, note: 'A revolver. Six very loud apologies' },
-  fifty: { name: 'Paperweight .50', clip: 7, spare: 21, box: 14, gap: 0.42, reload: 1.5, head: 16, body: 10, limb: 9, good: 40, weak: 0.8, rays: 1, spread: 0, far: 70, kick: 1.9, kickup: 1, settle: 0.8, loose: 0.17, run: 0.03, big: true, note: 'A pistol that weighs as much as it looks' },
-  smg: { name: 'Stapler', clip: 30, spare: 90, box: 60, gap: 0.075, reload: 1.4, head: 4, body: 2.5, limb: 2, good: 12, weak: 0.5, rays: 1, spread: 0, far: 40, kick: 0.28, kickup: 0.3, settle: 0.5, loose: 0.17, run: 0.04, auto: true, note: 'Small holes, many of them' },
+  pistol: { clip: 12, spare: 60, box: 36, gap: 0.17, reload: 1.15, head: 6, body: 4, limb: 3, good: 22, weak: 0.7, rays: 1, spread: 0, far: 60, kick: 0.6, kickup: 0.5, settle: 0.5, loose: 0.09, run: 0.025 },
+  shotgun: { clip: 6, spare: 18, box: 12, gap: 0.62, reload: 1.9, head: 3, body: 3, limb: 2, good: 5, weak: 0.35, rays: 7, spread: 0.045, far: 22, kick: 1.5, kickup: 0, settle: 0.5, loose: 0, run: 0.02, long: true },
+  rifle: { clip: 24, spare: 48, box: 48, gap: 0.105, reload: 1.6, head: 12, body: 7, limb: 5, good: 60, weak: 1, rays: 1, spread: 0, far: 80, kick: 0.45, kickup: 0.3, settle: 0.5, loose: 0.06, run: 0.015, auto: true, long: true },
+  magnum: { clip: 6, spare: 18, box: 12, gap: 0.62, reload: 2.3, head: 30, body: 22, limb: 20, good: 70, weak: 1, rays: 1, spread: 0, far: 70, kick: 2.3, kickup: 1, settle: 1.1, loose: 0.2, run: 0.03, big: true },
+  fifty: { clip: 7, spare: 21, box: 14, gap: 0.42, reload: 1.5, head: 16, body: 10, limb: 9, good: 40, weak: 0.8, rays: 1, spread: 0, far: 70, kick: 1.9, kickup: 1, settle: 0.8, loose: 0.17, run: 0.03, big: true },
+  smg: { clip: 30, spare: 90, box: 60, gap: 0.075, reload: 1.4, head: 4, body: 2.5, limb: 2, good: 12, weak: 0.5, rays: 1, spread: 0, far: 40, kick: 0.28, kickup: 0.3, settle: 0.5, loose: 0.17, run: 0.04, auto: true },
   // things to swing. far: how far they reach. daze: how long it leaves them standing there
-  hammer: { name: 'Hammer', melee: true, clip: 1, spare: 0, gap: 0.5, head: 6, body: 4, limb: 3, good: 9, weak: 1, rays: 1, spread: 0, far: 1.75, kick: 0.5, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.75, note: 'The one you came with. Also good for doors' },
-  bat: { name: 'Bat', melee: true, clip: 1, spare: 0, gap: 0.62, head: 9, body: 6, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 2.2, kick: 0.7, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 1.2, note: 'Keeps them at a distance' },
-  crowbar: { name: 'Crowbar', melee: true, clip: 1, spare: 0, gap: 0.42, head: 7, body: 5, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 1.9, kick: 0.5, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.7, note: 'Quick, and it opens things' },
-  axe: { name: 'Axe', melee: true, clip: 1, spare: 0, gap: 0.95, head: 24, body: 11, limb: 12, good: 9, weak: 1, rays: 1, spread: 0, far: 2, kick: 0.9, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.9, note: 'Slow. Final' },
+  hammer: { melee: true, clip: 1, spare: 0, gap: 0.5, head: 6, body: 4, limb: 3, good: 9, weak: 1, rays: 1, spread: 0, far: 1.75, kick: 0.5, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.75 },
+  bat: { melee: true, clip: 1, spare: 0, gap: 0.62, head: 9, body: 6, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 2.2, kick: 0.7, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 1.2 },
+  crowbar: { melee: true, clip: 1, spare: 0, gap: 0.42, head: 7, body: 5, limb: 4, good: 9, weak: 1, rays: 1, spread: 0, far: 1.9, kick: 0.5, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.7 },
+  axe: { melee: true, clip: 1, spare: 0, gap: 0.95, head: 24, body: 11, limb: 12, good: 9, weak: 1, rays: 1, spread: 0, far: 2, kick: 0.9, kickup: 0, settle: 0.5, loose: 0, run: 0, daze: 0.9 },
 };
 export const CARRY = 3; // guns at once, plus one thing to swing
 export const force = (g, part, d) => (part === 0 ? g.head : part === 1 ? g.body : g.limb) * (d <= g.good ? 1 : 1 + (g.weak - 1) * Math.min(1, (d - g.good) / g.good));

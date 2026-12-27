@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-v="261227053719" data-n="19">
+<html lang="en" data-v="261227054646" data-n="20">
 <head>
 <meta charset="utf-8">
 <title>Unfortunate County</title>
@@ -13,49 +13,50 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=261227053719">
+<link rel="stylesheet" href="style.css?v=261227054646">
 </head>
 <body>
-<canvas id="view" aria-label="The game"></canvas>
+<canvas id="view" data-l="view"></canvas>
 <div id="hurt"></div>
 <div id="hud" hidden>
-  <div id="hp" role="img" aria-label="Health"><i></i></div><div id="plate" role="img" aria-label="Armor" hidden><i></i></div>
-  <div id="top"><div id="left"><div id="wave"></div><div id="crew"></div></div><button id="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  <div id="hp" role="img" data-l="hp"><i></i></div><div id="plate" role="img" data-l="plate" hidden><i></i></div>
+  <div id="top"><div id="left"><div id="wave"></div><div id="crew"></div></div><button id="menu" data-l="menu"><i></i><i></i><i></i></button></div>
   <canvas id="compass" aria-hidden="true"></canvas>
   <div id="say" role="status"></div><div id="mark"></div><div id="acts"></div><div id="stick"><b></b></div><div id="hint"></div>
-  <div id="side"><button id="arm" aria-label="Weapons"></button>
-  <button id="nade" aria-label="Grenade"><svg viewBox="0 0 24 24"><path d="M10 2h7l3 6-1 1-3-4h-2v2c4 1 6 4 6 8 0 5-3 8-8 8s-8-3-8-8c0-4 2-7 6-8z"/></svg><b></b></button><button id="mic" aria-label="Hold to talk"><svg viewBox="0 0 24 24"><path d="M12 2c2 0 3.5 1.5 3.5 3.5v6c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5v-6C8.5 3.5 10 2 12 2zM5 11h2c0 3 2 5 5 5s5-2 5-5h2c0 3.6-2.5 6.400-6 6.900V21h3v2H8v-2h3v-3.100C7.5 17.400 5 14.600 5 11z"/></svg></button></div>
+  <div id="side"><button id="arm"></button>
+  <button id="nade" data-l="nade"><svg viewBox="0 0 24 24"><path d="M10 2h7l3 6-1 1-3-4h-2v2c4 1 6 4 6 8 0 5-3 8-8 8s-8-3-8-8c0-4 2-7 6-8z"/></svg><b></b></button><button id="mic" data-l="mic"><svg viewBox="0 0 24 24"><path d="M12 2c2 0 3.5 1.5 3.5 3.5v6c0 2-1.5 3.5-3.5 3.5s-3.5-1.5-3.5-3.5v-6C8.5 3.5 10 2 12 2zM5 11h2c0 3 2 5 5 5s5-2 5-5h2c0 3.6-2.5 6.400-6 6.900V21h3v2H8v-2h3v-3.100C7.5 17.400 5 14.600 5 11z"/></svg></button></div>
   <div id="wood" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l14-4 6 2v4l-14 4-6-2zm0 6l6 2 14-4v4l-14 4-6-2z"/></svg><b></b></div>
-  <button id="band" aria-label="Use a bandage" hidden></button>
+  <button id="band" data-l="band" hidden></button>
   <div id="breath"><i></i></div>
-  <button id="sprint" aria-label="Hold to sprint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="3.800" r="2.300"/><path d="M13.500 8.200L9 9.400 7.200 13M13.500 8.200L11 14l4 3-.8 5M11 14l-2.200 3.800L4 18.600M13.500 8.200l2.600 3.600 3.700.4"/></svg></button>
-  <div id="low"><button id="ammo" aria-label="Reload"></button></div>
+  <button id="sprint" data-l="sprint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="3.800" r="2.300"/><path d="M13.500 8.200L9 9.400 7.200 13M13.500 8.200L11 14l4 3-.8 5M11 14l-2.200 3.800L4 18.600M13.500 8.200l2.600 3.600 3.700.4"/></svg></button>
+  <div id="low"><button id="ammo" data-l="ammo"></button></div>
   <div id="wheel" hidden></div>
 </div>
 <div id="stats" hidden></div>
 <button id="update" hidden></button>
 <main id="front" class="sheet">
-  <h1>Unfortunate<br>County</h1><p class="sub">One street, no way out, and far too many visitors.</p>
-  <label class="field">Your name<input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
-  <div id="where" role="group" aria-label="Where to play"></div>
+  <button id="lang" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.200 0 2.700 2.200 3.200 6H8.800C9.300 6.200 10.800 4 12 4zM8.900 4.700C7.900 6 7.200 7.900 6.900 10H4.300a8 8 0 014.600-5.300zM4.100 12h2.600c0 1.400.1 2.700.3 4H5.100a8 8 0 01-1-4zm4.600 0h6.600c0 1.500-.1 2.800-.3 4H9a26 26 0 01-.3-4zm8.600 0h2.600a8 8 0 01-1 4H17c.2-1.300.3-2.600.3-4zm2.400-2h-2.600c-.3-2.100-1-4-2-5.300a8 8 0 014.600 5.300zM9.500 18h5c-.7 1.300-1.700 2-2.500 2s-1.800-.7-2.500-2zm-2.200 0c.4.7.8 1.200 1.300 1.500A8 8 0 016.500 18zm9.400 0h.8a8 8 0 01-2.100 1.500c.5-.3.9-.8 1.300-1.500z"/></svg><span></span></button>
+  <h1>Unfortunate<br>County</h1><p class="sub" data-t="sub"></p>
+  <label class="field"><span data-t="name"></span><input id="name" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <div id="where" role="group" data-l="where"></div>
   <button id="joinlink" class="big" hidden></button>
-  <button id="host" class="big">Start a game with friends</button>
-  <form id="join"><input id="code" maxlength="8" placeholder="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Game code"><button type="submit">Join</button></form>
-  <button id="solo" class="plain">Play alone</button>
-  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small">Test version. One street, a few guns, no refunds. <span id="version"></span><br>Street layout: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+  <button id="host" class="big" data-t="host"></button>
+  <form id="join"><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-l="code"><button type="submit" data-t="join"></button></form>
+  <button id="solo" class="plain" data-t="solo"></button>
+  <p id="note" role="status"></p><p id="tip" class="small"></p><p class="small"><span data-t="test"></span> <span id="version"></span><br><span data-t="layout"></span> © <a data-t="by" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"></a></p>
 </main>
 <section id="pause" class="sheet" hidden>
-  <h2 id="pausename">Paused, sort of</h2><p class="small" id="still"></p>
-  <div id="room" hidden><p>Code <b id="showcode"></b></p><button id="share" class="big">Invite with a link</button><p id="who"></p></div>
-  <button id="full" hidden>Full screen</button>
-  <label>Turning speed<input id="speed" type="range" min="0.4" max="2.5" step="0.1"></label><label>Sound<input id="sound" type="range" min="0" max="1" step="0.05"></label><label class="row"><input id="showfps" type="checkbox"> Show frame rate</label>
-  <details><summary>How to play</summary><ul><li>Hold a thumb low on the screen to walk. The joystick appears under it.</li><li>Hold the runner to sprint. The bar on the left is your breath. When it's gone, you walk like everybody else.</li><li>Drag your other thumb to look around.</li><li>Tap a zombie exactly where it should hurt. Heads end the argument. Legs slow it down. Arms make it less persuasive.</li><li>You carry three guns and one thing to swing. Hold the gun button and they fan out: slide to one and let go. A quick tap goes back to the one before.</li><li>Rifle and submachine gun: hold a finger still to keep firing. Fast firing and running spoil the aim, a calm shot goes where you tap.</li><li>Explosions hurt you too, whoever caused them. Stand back or get behind a wall.</li><li>On the street, about a third of the houses are open, and their doors stand open too. Go in, tap the door to shut it, then the hammer to board it up. A door that's only shut buys you a few seconds. Food heals a little right away. A bandage heals more and takes four seconds: tap the cross. Armor takes most of each hit until it breaks. Without any of that you only recover a little.</li><li>Ammo runs out, the pistol's too. The hammer never does.</li><li>Pick up wood from the piles, stand at a door or a window and tap the hammer. Zombies need a while to get through. You can shoot through the gaps.</li><li>Windows break when you shoot through them, and they stay broken. Zombies can break them too, and climb in.</li><li>The orange car runs. Tap the icon next to it to get in. The thumb that walks also drives: push where you want to go. Friends can ride along and shoot.</li><li>Red barrels go off when you shoot them. So does a car, at the engine or at the gas tank, low behind the back seat.</li><li>Grenade button, then tap where it should go.</li><li>Hold the microphone to talk to the others.</li><li>Friend down? Stand next to them.</li></ul><p class="small">On a computer: WASD, drag to look, click to shoot, R, G, B for a bandage, 1 to 4 and Q for weapons, E for the button next to you, hold T to talk.</p></details>
-  <button id="back" class="big">Back to it</button><button id="quit" class="plain">Leave</button>
+  <h2 id="pausename"></h2><p class="small" id="still"></p>
+  <div id="room" hidden><p><span data-t="code"></span> <b id="showcode"></b></p><button id="share" class="big" data-t="share"></button><p id="who"></p></div>
+  <button id="full" hidden data-t="full"></button>
+  <label><span data-t="speed"></span><input id="speed" type="range" min="0.4" max="2.5" step="0.1"></label><label><span data-t="sound"></span><input id="sound" type="range" min="0" max="1" step="0.05"></label><label class="row"><input id="showfps" type="checkbox"> <span data-t="fps"></span></label>
+  <details><summary data-t="how"></summary><ul id="how"></ul><p class="small" data-t="keys"></p></details>
+  <button id="back" class="big"></button><button id="quit" class="plain" data-t="quit"></button>
 </section>
-<div id="turn">Turn your phone upright.<br>The zombies are used to it that way.</div>
+<div id="turn" data-t="turn"></div>
 <div id="broken" hidden></div>
 <noscript>This game needs JavaScript.</noscript>
-<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=261227053719", "./js/body.js": "./js/body.js?v=261227053719", "./js/boom.js": "./js/boom.js?v=261227053719", "./js/bot.js": "./js/bot.js?v=261227053719", "./js/compass.js": "./js/compass.js?v=261227053719", "./js/doors.js": "./js/doors.js?v=261227053719", "./js/fresh.js": "./js/fresh.js?v=261227053719", "./js/fx.js": "./js/fx.js?v=261227053719", "./js/gable.js": "./js/gable.js?v=261227053719", "./js/game.js": "./js/game.js?v=261227053719", "./js/geo.js": "./js/geo.js?v=261227053719", "./js/gfx.js": "./js/gfx.js?v=261227053719", "./js/guns.js": "./js/guns.js?v=261227053719", "./js/icons.js": "./js/icons.js?v=261227053719", "./js/input.js": "./js/input.js?v=261227053719", "./js/jeep.js": "./js/jeep.js?v=261227053719", "./js/kit.js": "./js/kit.js?v=261227053719", "./js/level.js": "./js/level.js?v=261227053719", "./js/math.js": "./js/math.js?v=261227053719", "./js/net.js": "./js/net.js?v=261227053719", "./js/online.js": "./js/online.js?v=261227053719", "./js/rooms.js": "./js/rooms.js?v=261227053719", "./js/scene.js": "./js/scene.js?v=261227053719", "./js/settings.js": "./js/settings.js?v=261227053719", "./js/sim.js": "./js/sim.js?v=261227053719", "./js/street.js": "./js/street.js?v=261227053719", "./js/town.js": "./js/town.js?v=261227053719", "./js/voice.js": "./js/voice.js?v=261227053719", "./js/words.js": "./js/words.js?v=261227053719", "./js/yard.js": "./js/yard.js?v=261227053719"}}</script>
-<script type="module" src="js/main.js?v=261227053719"></script>
+<script type="importmap">{"imports": {"./js/audio.js": "./js/audio.js?v=261227054646", "./js/body.js": "./js/body.js?v=261227054646", "./js/boom.js": "./js/boom.js?v=261227054646", "./js/bot.js": "./js/bot.js?v=261227054646", "./js/compass.js": "./js/compass.js?v=261227054646", "./js/doors.js": "./js/doors.js?v=261227054646", "./js/fresh.js": "./js/fresh.js?v=261227054646", "./js/fx.js": "./js/fx.js?v=261227054646", "./js/gable.js": "./js/gable.js?v=261227054646", "./js/game.js": "./js/game.js?v=261227054646", "./js/geo.js": "./js/geo.js?v=261227054646", "./js/gfx.js": "./js/gfx.js?v=261227054646", "./js/guns.js": "./js/guns.js?v=261227054646", "./js/icons.js": "./js/icons.js?v=261227054646", "./js/input.js": "./js/input.js?v=261227054646", "./js/jeep.js": "./js/jeep.js?v=261227054646", "./js/kit.js": "./js/kit.js?v=261227054646", "./js/level.js": "./js/level.js?v=261227054646", "./js/math.js": "./js/math.js?v=261227054646", "./js/net.js": "./js/net.js?v=261227054646", "./js/online.js": "./js/online.js?v=261227054646", "./js/rooms.js": "./js/rooms.js?v=261227054646", "./js/scene.js": "./js/scene.js?v=261227054646", "./js/settings.js": "./js/settings.js?v=261227054646", "./js/sim.js": "./js/sim.js?v=261227054646", "./js/street.js": "./js/street.js?v=261227054646", "./js/town.js": "./js/town.js?v=261227054646", "./js/voice.js": "./js/voice.js?v=261227054646", "./js/words.js": "./js/words.js?v=261227054646", "./js/yard.js": "./js/yard.js?v=261227054646"}}</script>
+<script type="module" src="js/main.js?v=261227054646"></script>
 </body>
 </html>

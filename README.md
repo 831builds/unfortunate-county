@@ -41,6 +41,7 @@ Made by the owner:
 | Guns | More of them, with a big magnum and a heavy .50 pistol |
 | Gore | More of it. Heads burst |
 | Warehouse | A business and industrial warehouse next door |
+| Language | English or Spanish, with a button on the main menu. The phone remembers it, a phone set to Spanish starts in Spanish, and everybody in a room reads their own |
 | Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
 | Doors and windows | Every house you can enter has its door standing open. From inside it can be shut, then boarded. Glass breaks when you shoot it, for everybody, and stays broken. A shut door without boards holds one zombie about eight seconds, glass holds it for one blow, and it climbs in through big ground floor windows |
 | Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
@@ -186,7 +187,8 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/yard.js` | the practice yard |
 | `js/gfx.js` | the renderer and its automatic speed control |
 | `js/geo.js`, `js/guns.js`, `js/fx.js`, `js/scene.js` | shapes, guns, blood and smoke, putting one picture together |
-| `js/audio.js`, `js/words.js` | sounds, everything the game says |
+| `js/audio.js` | sounds |
+| `js/words.js` | everything the game says, in English and Spanish. New lines go here, in both |
 
 **Measured on a real phone so far:** 60 frames a second on one recent Android phone (December 26, 2026). Older phones and iPhones haven't been measured.
 
@@ -201,6 +203,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
 | `tests/openings.mjs` | doors shut and hold, glass breaks and the bullet goes on, zombies climb in through windows, boards stop them for a while |
+| `tests/words.mjs` | no line is missing in either language, no text hides in other files, long words fit on a narrow phone |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |
