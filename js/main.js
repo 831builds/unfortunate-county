@@ -1,7 +1,7 @@
 // Puts everything on the page: the picture, the fingers, the buttons and the rooms.
 import { Gfx, Pace } from './gfx.js';
 import { Scene } from './scene.js';
-import { buildLevel, LEVELS, LEVEL, ROOMS, numberOf, forget } from './level.js';
+import { buildLevel, LEVELS, LEVEL, ROOMS, numberOf, onward, forget } from './level.js';
 import { Game, CARE } from './game.js';
 import { Input } from './input.js';
 import { Net, BUILD, SEATS, newCode, cleanCode, cleanName, readLink, denied } from './net.js';
@@ -115,7 +115,7 @@ function moans(t) {
 let carded = ''; function card() {
   const box = $('card'), on = !!game.ferry && game.phase === OVER && game.over > 1.8 && !!game.tally; if (box.hidden === on) box.hidden = !on; if (!on) { carded = ''; return; }
   const list = SEATS.map((s, i) => ({ seat: s, i, own: s === (net?.code ? net.seat : 'a') })).filter(p => p.own || net?.code && net.mates[p.seat]), people = list.map(p => ({ seat: p.seat, kills: game.tally[p.i][0], ...habits(game.cards[p.seat] || []) })), got = hand(people), b = game.ferry;
-  const key = JSON.stringify([game.tally, got, W.CARD.title]); text($('cardnext'), W.CARD.next(Math.max(0, Math.ceil(game.timer)))); if (key === carded) return; carded = key; text($('cardname'), W.CARD.title); text($('cardsum'), W.CARD[b.won ? 'sum' : 'lost'](b.saved, BUS.stops)); const rows = $('cardrows'); rows.textContent = '';
+  const key = JSON.stringify([game.tally, got, W.CARD.title]); { const s = Math.max(0, Math.ceil(game.timer)); text($('cardnext'), b.won ? W.CARD.next(s, W.PLACE[onward(level.id)] || W.PLACE[level.id]) : W.CARD.again(s)); } if (key === carded) return; carded = key; text($('cardname'), W.CARD.title); text($('cardsum'), W.CARD[!b.won ? 'lost' : level.id === 'harbor' ? 'boat' : 'sum'](b.saved, BUS.stops)); const rows = $('cardrows'); rows.textContent = '';
   for (const p of list) { const [k, h, s] = game.tally[p.i], [n, ...v] = got[p.seat], d = document.createElement('div'), a = W.AWARDS[n]; d.innerHTML = '<p><i></i><b></b><s></s></p><h3></h3><q></q>'; d.querySelector('i').style.background = TINT[p.i]; d.querySelector('b').textContent = p.own ? W.MATE.you : net.mates[p.seat]?.name || W.MATE.somebody; d.querySelector('s').textContent = W.CARD.line(k, h, s); d.querySelector('h3').textContent = a[0]; d.querySelector('q').textContent = typeof a[1] === 'function' ? a[1](...v) : a[1]; rows.append(d); }
 }
 // The bus: what to do now, how it's holding up, and who you're bringing

@@ -302,6 +302,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 | `tests/steady.mjs 0` to `3` | no blinking light on the hands while turning |
 | `tests/squad.mjs` | two to four computer players on a whole trip, in any level (`LV=fair`), on a later trip (`TRIP=5`), or with the one running it vanishing (`DROP=150`) |
 | `tests/walkout.mjs` | everybody you can rescue makes it out of every building in every level |
+| `tests/monkey.mjs` | four players who press anything they can: no crash, nobody in a wall, four phones that agree |
 | `tests/look.mjs`, `tests/play.mjs` | pictures of the game to look at |
 
 The network tests need the Firebase database and sign-in emulators on ports 9000 and 9099. The tests expect their tools in `/home/user/tools` (gl, @roamhq/wrtc, @napi-rs/canvas, pngjs, jsdom) and `/home/user/fb` (firebase, firebase-tools).
