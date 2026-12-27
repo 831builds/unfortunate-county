@@ -42,6 +42,7 @@ Made by the owner:
 | Gore | More of it. Heads burst |
 | Warehouse | A business and industrial warehouse next door |
 | Boarding up | Collect wood from piles, tap a hammer icon on a door to board it shut. Zombies take a while to break through |
+| Doors and windows | Every house you can enter has its door standing open. From inside it can be shut, then boarded. Glass breaks when you shoot it, for everybody, and stays broken. A shut door without boards holds one zombie about eight seconds, glass holds it for one blow, and it climbs in through big ground floor windows |
 | Car | One you can drive, and a road that loops around the block. The camera goes behind the car. It steers with the same thumb that walks |
 | Weapons carried | Three guns at most, plus one melee weapon, all in one pop-out wheel instead of a row of buttons |
 | Damage and aim | True to the kind of gun. Weak guns don't kill in one hit |
@@ -171,7 +172,7 @@ The database is shared with another game by the same maker. This game only uses 
 | `js/input.js` | which finger does what |
 | `js/body.js` | skeleton, clothes, every movement, and what a shot hits |
 | `js/town.js` | the road, the warehouse and its lot |
-| `js/doors.js` | which doors can be boarded, and how much boards take |
+| `js/doors.js` | doors and windows: open, shut, whole, broken, boarded, and how much each takes |
 | `js/jeep.js` | the car: driving, seats, shape |
 | `js/icons.js` | drawings on the buttons |
 | `js/compass.js` | the compass at the top: red dots for zombies within 22 m, green triangles for the crew at any distance, a white dot in the middle for you |
@@ -199,6 +200,7 @@ Any static web server works, for example `python3 -m http.server`. Adding `?stat
 |---|---|
 | `tests/solo.mjs` | 7 minutes of play, nobody gets stuck, tapped part = hit part |
 | `tests/street.mjs map`, `play` | the street has no way out, every zombie finds a way in, everything can be reached, the car fits through; five minutes of play |
+| `tests/openings.mjs` | doors shut and hold, glass breaks and the bullet goes on, zombies climb in through windows, boards stop them for a while |
 | `tests/upstairs.mjs` | up the stairs into every room, zombies follow, nobody bites through a floor, boards hold |
 | `tests/loot.mjs` | food, bandages, armor, and the same loot in the same places for everyone |
 | `tests/fingers.mjs` | walking, turning and tapping at the same time |

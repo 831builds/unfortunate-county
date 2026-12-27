@@ -4,8 +4,9 @@ import { skin, bodyOf, corner, ONLY, PAL, B, PART_OF } from './body.js';
 import { rayWorld, Surface, floorAt } from './level.js';
 import { M, WIDE } from './geo.js';
 import { BITS } from './boom.js';
+import { DOORS } from './doors.js';
 
-const R = Math.random, SOFT = 0, DOT = 1, SMOKE = 2, STAIN = 3, HOLE = 4; // how a spark is drawn
+const R = Math.random, SOFT = 0, DOT = 1, SMOKE = 2, STAIN = 3, HOLE = 4, GLASS = 5, SHARDS = 6; // how a spark is drawn
 export class Fx {
   constructor(level) { this.solids = level.solids; this.surface = new Surface(level); this.marks = []; this.wounds = []; this.bits = []; this.spurts = []; this.fires = []; this.most = 60; this.p = []; this.stains = []; this.loose = []; this.lines = []; this.lights = []; this.shake = 0; this.muzzle = 0; this.busy = 1; }
   spark(x, y, z, o) { if (this.p.length > 300) this.p.shift(); this.p.push({ x, y, z, vx: 0, vy: 0, vz: 0, t: 0, life: 0.5, r: 0.05, grow: 0, g: 0, c: [1, 1, 1], a: 1, k: DOT, ...o }); }
@@ -20,6 +21,9 @@ export class Fx {
   }
   hurt(view, [tri, u, v]) { // a wound, on the skin of a zombie. It moves with the limb, also when that comes off
     const g = bodyOf(view.kind), k = g.i[tri * 3]; if (k === undefined) return; const b = g.v[k * WIDE + 10], bone = b < 11 ? b : [B.chest, B.chest, B.chest, B.hips, B.hips][b - 11], part = PART_OF[bone]; while (this.wounds.length >= this.most * 0.8) this.wounds.shift(); this.wounds.push({ own: view, pal: view.pal, kind: view.kind, tri, u, v, part, r: [0.024, 0.036, 0.021, 0.021, 0.028, 0.028][part] * (0.85 + R() * 0.35), s: R() });
+  }
+  glass(d) { // a window goes
+    const wide = d.b - d.a, x = d.ax === 'x'; for (let i = 0; i < 26 * this.busy; i++) { const u = (R() - 0.5) * wide, s = (R() - 0.5) * 3.4; this.spark(x ? d.x + u : d.x, d.y + d.lo + R() * (d.hi - d.lo), x ? d.z : d.z + u, { vx: x ? (R() - 0.5) * 1.4 : s, vz: x ? s : (R() - 0.5) * 1.4, vy: R() * 1.6 - 0.4, g: 9, life: 0.5 + R() * 0.7, r: 0.008 + R() * 0.02, c: R() < 0.3 ? [0.95, 1.0, 1.05] : [0.42, 0.52, 0.56] }); }
   }
   stain(x, z, r, y = 0.02 + floorAt(x, z) * 1.004, c = [0.12, 0.012, 0.01]) { if (this.stains.length > 58) this.stains.shift(); this.stains.push({ x, y: y + this.stains.length % 9 * 0.0012, z, r, s: R(), t: 0, c }); }
   dust(x, y, z, n = 5) { for (let i = 0; i < n; i++) this.spark(x, y, z, { vx: (R() - 0.5) * 2, vy: R() * 1.8, vz: (R() - 0.5) * 2, g: 7, life: 0.3 + R() * 0.25, r: 0.01 + R() * 0.012, c: [0.35, 0.27, 0.18] }); this.spark(x, y, z, { vy: 0.4, life: 0.45, r: 0.05, grow: 0.45, c: [0.3, 0.25, 0.2], a: 0.45, k: SMOKE }); }
@@ -65,18 +69,19 @@ export class Fx {
   }
   brightest() { let best = null, v = 0; for (const l of this.lights) { const k = 1 - l.t / l.life; if (k * l.reach > v) { v = k * l.reach; best = [l, k]; } } return best; }
   // --- into the buffer, four corners each: place 3, corner 2, color 4, kind ---
-  fill(d, most, cam, look) {
+  fill(d, most, cam, look, panes = true) {
     let n = 0; const rx = Math.cos(cam.yaw), rz = Math.sin(cam.yaw), sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch), ux = -Math.sin(cam.yaw) * sp, uy = cp, uz = Math.cos(cam.yaw) * sp;
     const quad = (x, y, z, ax, ay, az, bx, by, bz, r, g, b, a, k) => { if (n >= most) return; for (let i = 0; i < 4; i++) { const u = i === 0 || i === 3 ? -1 : 1, v = i < 2 ? -1 : 1, o = (n * 4 + i) * 10; d[o] = x + ax * u + bx * v; d[o + 1] = y + ay * u + by * v; d[o + 2] = z + az * u + bz * v; d[o + 3] = u; d[o + 4] = v; d[o + 5] = r; d[o + 6] = g; d[o + 7] = b; d[o + 8] = a; d[o + 9] = k; } n++; };
     for (const s of this.stains) { const r = s.r * Math.min(1, 0.4 + s.t * 3); quad(s.x, s.y, s.z, r, 0, 0, 0, 0, -r, s.c[0], s.c[1], s.c[2], 0.55 + s.s * 0.45, STAIN); }
     for (const m of this.marks) { const p = m.p, u = m.u, w = m.w, r = m.r; if ((p[0] - cam.x) * look[0] + (p[2] - cam.z) * look[2] < -1) continue; quad(p[0], p[1], p[2], u[0] * r, u[1] * r, u[2] * r, w[0] * r, w[1] * r, w[2] * r, m.c[0], m.c[1], m.c[2], m.k === STAIN ? 0.6 + m.s * 0.4 : m.s, m.k); }
     for (const q of this.wounds) { const g = bodyOf(q.kind), i = q.tri * 3; corner(g.v, g.i[i], q.pal, C0); corner(g.v, g.i[i + 1], q.pal, C1); corner(g.v, g.i[i + 2], q.pal, C2); for (let k = 0; k < 3; k++) { C1[k] -= C0[k]; C2[k] -= C0[k]; } const n = side(C1, C2, true), l = n[3]; if (l < 1e-8) continue; const a = side(n, C1), b = side(n, a), r = q.r, at = k => C0[k] + C1[k] * q.u + C2[k] * q.v + n[k] * 0.005; quad(at(0), at(1), at(2), a[0] * r, a[1] * r, a[2] * r, b[0] * r, b[1] * r, b[2] * r, 0.2, 0.012, 0.01, q.s, HOLE); }
+    if (panes && this.doors) for (const w of DOORS) { if (!w.glass || Math.hypot(w.x - cam.x, w.z - cam.z) > 48 || (w.x - cam.x) * look[0] + (w.z - cam.z) * look[2] < -1.5) continue; const x = w.ax === 'x', h = (w.b - w.a) / 2, whole = this.doors.leaf[w.id]; quad(w.x, w.y + (w.lo + w.hi) / 2, w.z, x ? h : 0, 0, x ? 0 : h, 0, (w.hi - w.lo) / 2, 0, 0.5, 0.62, 0.7, whole ? 0.16 : (w.id * 0.37) % 1, whole ? GLASS : SHARDS); }
     for (const l of this.lines) { const a = l.a, b = l.b, k = l.t / 0.07, x0 = a[0] + (b[0] - a[0]) * k * 0.7, y0 = a[1] + (b[1] - a[1]) * k * 0.7, z0 = a[2] + (b[2] - a[2]) * k * 0.7, mx = (x0 + b[0]) / 2, my = (y0 + b[1]) / 2, mz = (z0 + b[2]) / 2, hx = (b[0] - x0) / 2, hy = (b[1] - y0) / 2, hz = (b[2] - z0) / 2; let sx = hy * look[2] - hz * look[1], sy = hz * look[0] - hx * look[2], sz = hx * look[1] - hy * look[0]; const w = 0.012 / (Math.hypot(sx, sy, sz) || 1); quad(mx, my, mz, sx * w, sy * w, sz * w, hx, hy, hz, 0.9 * (1 - k), 0.65 * (1 - k), 0.3 * (1 - k), 1, SOFT); }
     for (const s of this.p) { const k = 1 - s.t / s.life, a = s.k === SMOKE ? s.a * k : s.a * Math.min(1, k * 3), r = s.r; quad(s.x, s.y, s.z, rx * r, 0, rz * r, ux * r, uy * r, uz * r, s.c[0] * (s.hot ? 0.35 + 0.65 * k : 1), s.c[1] * (s.hot ? k : 1), s.c[2] * (s.hot ? k * k : 1), a, s.k); }
     return n;
   }
   near(d, cam, look) { // the flash at the end of your own gun
-    if (this.muzzle <= 0 || !this.tip) return 0; const [x, y, z] = this.tip, k = this.muzzle / 0.06, keep = [this.stains, this.lines, this.p, this.marks, this.wounds]; this.stains = []; this.lines = []; this.marks = []; this.wounds = []; const r = this.big * (0.7 + 0.5 * k); this.p = [{ x, y, z, r, t: 0, life: 1, c: [1.3 * k, 0.85 * k, 0.4 * k], a: 1, k: SOFT }, { x: x + look[0] * 0.05, y: y + look[1] * 0.05, z: z + look[2] * 0.05, r: r * 0.45, t: 0, life: 1, c: [1.2 * k, 1.1 * k, 0.9 * k], a: 1, k: SOFT }]; const n = this.fill(d, 10, cam, look); [this.stains, this.lines, this.p, this.marks, this.wounds] = keep; return n;
+    if (this.muzzle <= 0 || !this.tip) return 0; const [x, y, z] = this.tip, k = this.muzzle / 0.06, keep = [this.stains, this.lines, this.p, this.marks, this.wounds]; this.stains = []; this.lines = []; this.marks = []; this.wounds = []; const r = this.big * (0.7 + 0.5 * k); this.p = [{ x, y, z, r, t: 0, life: 1, c: [1.3 * k, 0.85 * k, 0.4 * k], a: 1, k: SOFT }, { x: x + look[0] * 0.05, y: y + look[1] * 0.05, z: z + look[2] * 0.05, r: r * 0.45, t: 0, life: 1, c: [1.2 * k, 1.1 * k, 0.9 * k], a: 1, k: SOFT }]; const n = this.fill(d, 10, cam, look, false); [this.stains, this.lines, this.p, this.marks, this.wounds] = keep; return n;
   }
 }
 const C0 = [0, 0, 0], C1 = [0, 0, 0], C2 = [0, 0, 0];

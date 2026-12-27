@@ -2,7 +2,7 @@
 // Its own measures: x to the right when you stand in front of it, z towards the street, y up. All in meters.
 import { Geo, M, hex, shade } from './geo.js';
 import { Site, windowOn, doorOn, bush, bin, pitched, walls } from './kit.js';
-import { holed, Inside } from './rooms.js';
+import { holed, pane, Inside } from './rooms.js';
 
 const UP = 3.65, IN = 0.75, EAVE = 4.5, X = 4.75, Z = 4.7, KNEE = 1.2, TOP = 2.4, K = 4.2, F = 3.0; // UP: the floor upstairs. IN: the porch. KNEE: how high the low walls under the roof are, K where they stand, F where the ceiling is flat
 class Upstairs extends Site { // the same place, one floor up. Whatever stands there also stops feet
@@ -48,7 +48,7 @@ export function grayHouse(W, x, z, q) {
   g.box(po, 1.35, Z + 0.3, po + 0.03, 2.85, Z + 1.35, trim); g.quad([po + 0.035, 1.45, Z + 1.25], [po + 0.035, 1.45, Z + 0.4], [po + 0.035, 2.75, Z + 0.4], [po + 0.035, 2.75, Z + 1.25], hex(0x2a323c), M.metal); f.box(po + 0.035, 1.45, Z + 0.8, po + 0.05, 2.75, Z + 0.85, trim);
   g.box(po, 0, Z, pr, IN, P, deck, M.floor); step(po, 0, Z, pr, IN, P); const n = 4, run = 0.275; for (let k = 1; k < n; k++) { const y = IN * (1 - k / n), z1 = P + run * k; g.box(po + 0.1, 0, z1 - run, pr - 0.1, y, z1, shade(stone, 0.95 + k * 0.03), M.plaster); step(po + 0.1, 0, z1 - run, pr - 0.1, y, z1); } const foot = P + run * n;
   S.block(pr - 0.13, IN, P - 0.13, pr, py - 0.3, P, trim); S.ghost(po, 0, P - 0.05, po + 0.1, 1.6, P); g.box(pr - 0.09, 1.62, Z, pr - 0.02, 1.7, P - 0.1, trim); g.box(pr - 0.08, 0.86, Z, pr - 0.03, 0.92, P - 0.1, trim); for (let v = Z + 0.12; v < P - 0.15; v += 0.13) f.box(pr - 0.075, 0.9, v, pr - 0.035, 1.64, v + 0.04, trim); S.ghost(pr - 0.1, IN, Z, pr, 1.7, P); S.feet(pr - 0.08, P, pr + 0.02, foot); S.feet(po - 0.02, P, po + 0.08, foot);
-  for (const v of [1.6, 2.7]) g.box(v, IN, Z, v + 0.1, 2.95, Z + 0.05, trim); g.box(1.6, 2.85, Z, 2.8, 2.97, Z + 0.05, trim); g.box(2.92, 2.3, Z, 3.04, 2.52, Z + 0.14, hex(0xffd9a0), M.glow); { const k = new Geo(), c = hex(0xe2e1dc); k.box(-0.48, 0, 0, 0.48, 2.08, 0.05, c, M.plaster); for (const s of [0, 1]) for (const [y0, y1] of [[0.2, 0.95], [1.12, 1.9]]) for (const zz of [-0.012, 0.05]) k.box(-0.36 + s * 0.42, y0, zz, -0.06 + s * 0.42, y1, zz + 0.012, shade(c, 0.86), M.plaster); k.box(0.36, 0.98, 0.05, 0.43, 1.05, 0.11, hex(0xb89a50), M.metal); g.add(k, 1.62, IN, Z - 0.7, Math.PI / 2); } // the door itself stands open
+  for (const v of [1.6, 2.7]) g.box(v, IN, Z, v + 0.1, 2.95, Z + 0.05, trim); g.box(1.6, 2.85, Z, 2.8, 2.97, Z + 0.05, trim); g.box(2.92, 2.3, Z, 3.04, 2.52, Z + 0.14, hex(0xffd9a0), M.glow); 
 
   // --- the stairs ---
   const s0 = 0.75, s1 = 4.2, sx = 1.5, sr = 2.9, N = 14; g.quad([sx, IN, Z - 0.02], [sr, IN, Z - 0.02], [sr, IN, s1 - 0.01], [sx, IN, s1 - 0.01], wood, M.floor); step(sx, 0, s1, sr, IN, Z - 0.2);
@@ -88,7 +88,7 @@ export function grayHouse(W, x, z, q) {
   { const xo = -X - 1.15, y = 3.0, zc = -0.5; tile([xo, y, zc + 0.9], [-X, y, zc + 0.9], [-X, y + 0.6, zc], [xo, y + 0.6, zc]); tile([-X, y, zc - 0.9], [xo, y, zc - 0.9], [xo, y + 0.6, zc], [-X, y + 0.6, zc]); g.quad([-X, y - 0.02, zc + 0.9], [xo, y - 0.02, zc + 0.9], [xo, y - 0.02, zc - 0.9], [-X, y - 0.02, zc - 0.9], trim); g.tri([xo - 0.01, y, zc - 0.9], [xo - 0.01, y, zc + 0.9], [xo - 0.01, y + 0.6, zc], trim); for (const s of [-1, 1]) g.box(xo, 1.9, zc + s * 0.8 - 0.05, xo + 0.1, y, zc + s * 0.8 + 0.05, trim); S.block(-X - 1.5, 0, zc - 1, -X, IN - 0.05, zc + 1, wood, M.floor); }
   S.done(); U.done();
   const b = S.box(-X, -Z, X, Z), at = (v, o) => S.at(v, o), [dx, dz] = at(2.2, Z - 0.1); W.bare.push(b, S.box(pl, Z, pr, foot));
-  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: UP + TOP + 0.06 }, doors: [q % 2 ? { what: 'the front door', ax: 'z', at: dx, a: dz - 0.5, b: dz + 0.5, h: 2.1, y: IN, out: q === 1 ? 1 : -1, need: 4 } : { what: 'the front door', ax: 'x', at: dz, a: dx - 0.5, b: dx + 0.5, h: 2.1, y: IN, out: q === 0 ? 1 : -1, need: 4 }],
+  W.homes.push({ room: { x0: b[0] + 0.1, z0: b[1] + 0.1, x1: b[2] - 0.1, z1: b[3] - 0.1, h: UP + TOP + 0.06 }, doors: [q % 2 ? { what: 'the front door', leaf: hex(0xe2e1dc), hinge: S.at(1.7, 0)[q % 2 ? 1 : 0] > S.at(2.2, 0)[q % 2 ? 1 : 0] ? 1 : -1, ax: 'z', at: dx, a: dz - 0.5, b: dz + 0.5, h: 2.1, y: IN, out: q === 1 ? 1 : -1, need: 4 } : { what: 'the front door', leaf: hex(0xe2e1dc), hinge: S.at(1.7, 0)[q % 2 ? 1 : 0] > S.at(2.2, 0)[q % 2 ? 1 : 0] ? 1 : -1, ax: 'x', at: dz, a: dx - 0.5, b: dx + 0.5, h: 2.1, y: IN, out: q === 0 ? 1 : -1, need: 4 }, pane(S, 'f', 4.62, 0.95, 0.62, 0.85, 2.35, false, UP), pane(S, 'f', 4.62, 1.93, 0.62, 0.85, 2.35, false, UP), pane(S, 'r', 4.59, -0.68, 1.15, 0.95, 2.05, false, UP), pane(S, 'l', -4.59, -2.45, 0.85, 0.95, 2.05, false, UP), pane(S, 'l', -4.59, 1.55, 1.0, 0.95, 2.05, false, UP)],
     lamps: U.lamps.map(([v, y, o, ...r]) => { const [m, n1] = at(v, o); return [m, y + UP, n1, ...r]; }), spots: U.spots.map(([kind, v, o, y, r]) => { const [m, n1] = at(v, o); return { kind, x: m, y: y + UP, z: n1, turn: S.turn + r * Math.PI / 2 }; }) });
 
   // --- the garden in front ---
