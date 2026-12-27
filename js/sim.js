@@ -2,7 +2,7 @@
 // If that phone leaves, the next one carries on from the last picture it got, so nothing starts over.
 import { LEVEL, floorAt, homes, GATES, START, flow, downhill, push, blockedCells, doorCells, cellOf, cells, rayWorld } from './level.js';
 import { DOORS, WOOD, LEAF, START_LEAF, boards, crosses, full, shut } from './doors.js';
-import { BUS, ROLL, STOP, END, NONE, CRY, PACK, COME, IN, LOST_, HURT, back, boxOf, side, shove as nudge, stopsOf } from './bus.js';
+import { BUS, ROLL, STOP, END, NONE, CRY, PACK, COME, IN, LOST_, HURT, MID, facing, gate, boxOf, side, shove as nudge, stopsOf } from './bus.js';
 import { JEEP, SPOTS, place, into, shove } from './jeep.js';
 import { RIGS, BARRELS, JEEPS } from './boom.js';
 import { LOST, KINDS } from './body.js';
@@ -54,7 +54,7 @@ export class Sim {
   }
   // players: four places, each { x, z, down } or null
   step(dt, players) {
-    dt = Math.min(dt, 0.1); const up = players.filter(p => p && !p.down), all = players.filter(Boolean); this.timer -= dt; this.targets = up; this.ride(dt, players); if (this.bus) this.tour(dt, players, up, all);
+    dt = Math.min(dt, 0.1); const up = players.filter(p => p && !p.down), all = players.filter(Boolean); this.timer -= dt; this.targets = up; this.ride(dt, players); this.pave(); if (this.bus) this.tour(dt, players, up, all);
     for (const f of this.fuses) f.t -= dt; for (const f of this.fuses.filter(q => q.t <= 0)) this.detonate(f.id, f.seat); this.fuses = this.fuses.filter(f => f.t > 0);
     if (this.phase === OVER) { if (this.timer <= 0) { this.fresh(this.round + 1); this.say('round'); } }
     else if (all.length && !up.length) { this.phase = OVER; this.timer = 7; this.say('over'); }
@@ -78,24 +78,25 @@ export class Sim {
   tour(dt, players, up, all) {
     const b = this.bus, s = this.soul, L = LEVEL.BUS, H = homes(), size = n => swarm(n, all.length || 1, b.trip); this.stops ||= []; if (this.stops.seed !== this.seed) { this.stops = stopsOf(this.seed, H); this.stops.seed = this.seed; } if (this.phase === OVER) return void (b.v = 0);
     if (b.hp <= 0) { b.v = 0; this.phase = OVER; this.timer = 9; this.say('over'); return; }
-    if (b.st === ROLL) { const h = H[this.stops[b.n]], to = h ? Math.max(L.to, Math.min(L.from, h.door.z - BUS.long - 1.4)) : L.to; if (this.timer > 0) { b.v = 0; return; } /* the driver is still finishing something */ b.wait -= dt; b.v = b.wait > 0 || !up.length ? 0 : BUS.fast; b.z = Math.max(to, b.z - b.v * dt); if (!this.left && !this.angry) this.left = 1;
+    if (b.st === ROLL) { const h = H[this.stops[b.n]], to = h ? Math.max(L.to, Math.min(L.from, h.door.z - MID)) : L.to; if (this.timer > 0) { b.v = 0; return; } /* the driver is still finishing something */ b.wait -= dt; b.v = b.wait > 0 || !up.length ? 0 : BUS.fast; b.z = Math.max(to, b.z - b.v * dt); if (!this.left && !this.angry) this.left = 1;
       if (h && s.st !== CRY && b.z - to < BUS.hear) { this.hide(this.stops[b.n]); this.say('cry'); } if (b.z <= to + 0.01) { b.v = 0; b.st = h ? STOP : END; b.t = h ? 0 : BUS.hold; this.wave = ++b.n; this.phase = FIGHT; this.swarm = null; if (h) this.left = 2; else { this.angry = true; this.left = size(b.n - 1); } } }
     else if (b.st === END) { b.v = 0; b.t -= dt; if (b.t < 20 && this.left < 1 && this.living < 6) this.left = 3; if (b.t <= 0) { b.won = 1; b.t = 0; this.phase = OVER; this.timer = 16; this.angry = false; for (const z of this.zs.values()) if (z.st !== DEAD) { z.hp = 0; z.st = DEAD; z.gone = 0; } } }
     else { b.t += dt; if (s.st === CRY && b.t > 60 && !this.angry) this.rouse(size(b.n)); /* take too long and the whole street has heard them too */ }
-    this.pave(); const room = H[s.home]?.room, fit = up.filter(p => inside(room, p)); if (s.st === CRY || s.st === PACK) { const p = up.find(q => Math.hypot(q.x - s.x, q.z - s.z) < 2.6 && this.clear(q, s)); if (p) s.yaw = turnTo(s.yaw, Math.atan2(p.x - s.x, s.z - p.z), dt * 5); if (s.st === CRY && p && b.st === STOP) { s.st = PACK; s.t = BUS.pack; this.rouse(size(b.n)); } if (s.st === PACK && fit.length && (s.t -= dt) <= 0) { s.st = COME; s.t = 0; } }
+    const room = H[s.home]?.room, fit = up.filter(p => inside(room, p)); if (s.st === CRY || s.st === PACK) { const p = up.find(q => Math.hypot(q.x - s.x, q.z - s.z) < 2.6 && this.clear(q, s)); if (p) s.yaw = turnTo(s.yaw, Math.atan2(p.x - s.x, s.z - p.z), dt * 5); if (s.st === CRY && p && b.st === STOP) { s.st = PACK; s.t = BUS.pack; this.rouse(size(b.n)); } if (s.st === PACK && fit.length && (s.t -= dt) <= 0) { s.st = COME; s.t = 0; } }
     else if (s.st === COME) this.follow(dt, players, room);
     else if (s.st === HURT) { const p = up.some(q => Math.hypot(q.x - s.x, q.z - s.z) < 1.8 && this.clear(q, s)); s.help = Math.max(0, (s.help || 0) + (p ? dt : -dt * 0.5)); if (!p) s.t -= dt; if (s.help > 2.6) { s.st = COME; s.hp = 45; s.help = 0; } else if (s.t <= 0) { s.st = LOST_; b.lost++; this.done(2); } }
   }
-  pave() { // where the bus stands, nobody walks
-    const b = this.bus; if (this.paved && Math.abs(this.paved.z - b.z) < (b.v ? 0.25 : 0.01)) return; if (this.paved) for (const [k, v] of this.paved.was) this.blocked[k] = v; const was = []; cells(boxOf(b), 0.02, k => { was.push([k, this.blocked[k]]); this.blocked[k] = 1; }); this.paved = { z: b.z, was };
+  pave() { // where the bus or a parked car stands, nobody walks: they go around it
+    const b = this.bus, c = this.car, P = this.paved ||= { z: 1e9, x: 1e9, y: 1e9, a: 0, cells: [] }, car = !(this.blown & JEEPS) && !c.seats[0] && Math.abs(c.v) < 0.2, base = this.base ||= this.blocked.slice(); if ((!b || Math.abs(P.z - b.z) < (b.v ? 0.25 : 0.01)) && P.car === car && (!car || Math.hypot(P.x - c.x, P.y - c.z) + Math.abs(wrapAngle(P.a - c.yaw)) < 0.05)) return;
+    for (const k of P.cells) this.blocked[k] = base[k]; P.cells = []; const lay = k => { P.cells.push(k); this.blocked[k] = 1; }; if (b) { cells(boxOf(b), 0.02, lay); P.z = b.z; } P.car = car; if (car) { for (let u = -JEEP.wide; u <= JEEP.wide; u += 0.12) for (let w = -JEEP.long; w <= JEEP.long; w += 0.12) lay(cellOf(...place(c, u, w))); P.x = c.x; P.y = c.z; P.a = c.yaw; }
   }
   rouse(n) { this.angry = true; this.left = n; this.swarm = null; this.gap = 2.5; this.say('rouse'); }
   hide(i) { // somebody waits in this house, as far from the front door as they could get, on a spot you can walk to
     const s = this.soul, { room: r, door } = homes()[i], f = flow(this.wide ||= blockedCells(this.walk.filter(q => q.door === undefined), 0.36), door.x + (door.ax === 'z' ? door.out : 0) * 0.8, door.z + (door.ax === 'x' ? door.out : 0) * 0.8), l = []; for (let x = r.x0 + 0.7; x < r.x1 - 0.6; x += 0.5) for (let z = r.z0 + 0.7; z < r.z1 - 0.6; z += 0.5) { const v = f[cellOf(x, z)]; if (v < 400 && (r.h < 4 || floorAt(x, z) > 3)) l.push([v, x, z]); } l.sort((a, b) => b[0] - a[0]); const q = l[Math.floor(this.chance() * l.length * 0.35)] || [0, door.x, door.z]; Object.assign(s, { st: CRY, x: q[1], z: q[2], yaw: Math.atan2(door.x - q[1], q[2] - door.z), hp: BUS.soul, t: 0, help: 0, who: (this.seed + this.bus.n) % 6, home: i, pace: 0 });
   }
   follow(dt, players, room) { // stays close to whoever is nearest, and runs for the bus once it's in reach
-    const s = this.soul, b = this.bus, [bx, bz] = back(b), out = !inside(room, s), far = Math.hypot(s.x - bx, s.z - bz); if (far < 1.3) { s.st = IN; b.saved++; b.hp = Math.min(BUS.hits, b.hp + BUS.mend); this.done(4); return; } let best = -1, bd = 1e9; players.forEach((p, i) => { if (!p || p.down) return; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = i; } });
-    let v = null, go = 0; if (out && far < 24) { if (this.rode?.z !== b.z) this.rode = { z: b.z, f: flow(this.blocked, bx, bz) }; v = far < 2.5 ? [(bx - s.x) / far, (bz - s.z) / far] : downhill(this.rode.f, s.x, s.z); go = 3.3; } else if (best >= 0 && bd > 1.7) { v = this.fields[best] && downhill(this.fields[best], s.x, s.z); go = bd > 5 ? 3.5 : 2.9; } if (!v) return;
+    const s = this.soul, b = this.bus, [bx, bz] = gate(b, facing(homes()[s.home])), out = !inside(room, s), far = Math.hypot(s.x - bx, s.z - bz); if (far < 0.6) { s.st = IN; b.saved++; b.hp = Math.min(BUS.hits, b.hp + BUS.mend); this.done(4); return; } let best = -1, bd = 1e9; players.forEach((p, i) => { if (!p || p.down) return; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = i; } });
+    let v = null, go = 0; if (out && far < 24) { if (this.rode?.z !== b.z) this.rode = { z: b.z, f: flow(this.blocked, bx, bz) }; v = far < 1.4 ? [(bx - s.x) / far, (bz - s.z) / far] : downhill(this.rode.f, s.x, s.z); go = 3.3; } else if (best >= 0 && bd > 1.7) { v = this.fields[best] && downhill(this.fields[best], s.x, s.z); go = bd > 5 ? 3.5 : 2.9; } if (!v) return;
     const k = this.doorAt[cellOf(s.x + v[0] * 0.55, s.z + v[1] * 0.55)]; if (k && this.stuck(k - 1)) { if (this.doors[k - 1]) return; this.leaf[k - 1] = 0; } if (DOORS[this.doorAt[cellOf(s.x, s.z)] - 1]?.glass) go *= 0.4; s.yaw = turnTo(s.yaw, Math.atan2(v[0], -v[1]), dt * 7); s.x += v[0] * go * dt; s.z += v[1] * go * dt; push(this.walk, s, 0.27); nudge(b, s, 0.2); if (!(this.blown & JEEPS)) shove(this.car, s, 0.27);
   }
   done(wait) { const b = this.bus; b.st = ROLL; b.t = 0; b.wait = wait; this.phase = REST; this.timer = 0; this.left = 0; this.angry = false; this.blown &= ~BARRELS; /* fresh barrels. Nobody asks who brings them */ if (this.blown & JEEPS) { this.blown &= ~JEEPS; this.park(); } /* and a new car */ this.say('clear', this.wave); } // the bus rolls on, whatever is still chasing you

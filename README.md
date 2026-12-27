@@ -28,7 +28,7 @@ It starts at the south end of the street and drives very slowly to the north end
 1. Somebody shouts for help from a house. You hear which side it comes from, a speech bubble points there, and a yellow dot shows on the compass. The bus stops at that house.
 2. Go in and find them. They need 30 seconds to pack, and only while somebody is in the house with them.
 3. That's when the horde comes. It goes for the players in the house, not for the bus. Shut the door, board what you can, shoot through the gaps.
-4. Walk them to the back of the bus. They follow whoever is closest, and run the last stretch on their own.
+4. Walk them to the side door of the bus. It opens on the side that faces the house and shuts behind them. They follow whoever is closest, and run the last stretch on their own.
 5. After five rescues comes the end of the road. The bus needs 60 seconds to clear the wreck, and you hold them off. Then you've won.
 
 The numbers are `BUS` at the top of `js/bus.js`, and the size of a crowd is `swarm` in `js/sim.js`.
@@ -43,7 +43,7 @@ Made by the owner:
 |---|---|
 | Players | Up to 4, co-op, by share link or code |
 | View | First person, on an upright phone, full screen |
-| Walking | Hold the lower part of the screen; a joystick pops up under the thumb |
+| Walking | Hold the lower third of the screen; a joystick pops up under the thumb. Looking and shooting start only above that line (the owner drew it at two thirds of the way down), and a drag that starts above keeps looking when it slides below |
 | Turning | Drag the thumb that isn't walking. A quick swipe turns much further than a slow drag (asked for after the first try, December 26, 2026) |
 | Shooting | Tap the exact spot: head, arms, legs and body are separate hits. A drag never fires |
 | Voice | Push to talk |
@@ -90,6 +90,8 @@ Picked while building, easy to change:
 - **Rescues:** five a trip, from different houses each time, and the gray house is always one of them. There are six people to save, and each has things to say.
 - **The bus can be lost.** It takes 240 blows. Zombies only bother with it when they're right next to it and none of you is near, four at a time, and a few more at the end of the road. One piece of wood repairs a tenth of it, and every rescue repairs some. Without a bus the trip starts over, the same as when everybody is down.
 - **The one you save can be hurt too.** When they go down, stand next to them for about three seconds. After 22 seconds without anybody they're gone, and the bus goes on without them.
+- **The bus has a folding door on each side,** just ahead of the front wheels, black inside. Only the one facing the house opens, when the bus stops, and it shuts once the survivor has climbed in (asked for by the owner, December 26, 2026, in place of an open back).
+- **The sprint button** sits below the line, but the finger on it can still drag to look. Otherwise nobody could turn while running.
 - **After each rescue** food, wood and ammo are back, with new barrels and a new car.
 - **After a won trip** you keep what you carry, and the next trip is harder: about a third more zombies each time.
 - **The shout** is made by code, like every other sound: a buzz and three narrow bands, one voice per person. The words are only on the screen.
@@ -114,10 +116,10 @@ Picked while building, easy to change:
 
 | | Phone | Computer |
 |---|---|---|
-| Walk | hold low on the screen | WASD |
+| Walk | hold in the lower third | WASD |
 | Sprint | hold the runner button. The same finger can still drag to look | hold Shift |
-| Look | drag the other thumb | drag |
-| Shoot | tap the spot | click |
+| Look | drag above that | drag |
+| Shoot | tap the spot, above that | click |
 | Grenade | button, then tap the spot | G, then click |
 | Reload | tap the ammo counter | R |
 | Weapons | hold the weapon button, slide, let go. Tap for the last one | 1 to 4, Q |

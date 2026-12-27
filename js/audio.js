@@ -27,6 +27,7 @@ export function play(name, where = {}) { // where: { pan, far } with far 0 to 1
   else if (name === 'siren') { for (const [f, v] of [[1, 0.2], [1.5, 0.07]]) { tone(d, t, 'sawtooth', 190 * f, 440 * f, 0.5, v * 0.5, 1.9); tone(d, t + 1.7, 'sawtooth', 440 * f, 430 * f, 0.1, v * 0.5, 1.3); tone(d, t + 2.8, 'sawtooth', 430 * f, 170 * f, 0.1, v * 0.5, 2.2); } }
   else if (name === 'horde') { hiss(d, t, 'lowpass', 180, 520, 1, 0.8, 0.8, 2.6); for (let k = 0; k < 7; k++) { const f = 70 + R() * 60; tone(d, t + R() * 1.4, 'sawtooth', f, f * (0.7 + R() * 0.5), 0.3, 0.09, 0.9 + R() * 0.8); } }
   else if (name === 'horn') for (const at of [0, 0.42]) for (const f of [196, 247, 294]) tone(d, t + at, 'sawtooth', f, f * 0.99, 0.02, 0.16, at ? 0.7 : 0.22);
+  else if (name === 'hiss') { hiss(d, t, 'highpass', 3000, 1500, 0.7, 0.01, 0.45, 0.45); hiss(d, t + 0.5, 'lowpass', 500, 160, 1, 0.002, 0.6, 0.12); }
   else if (name === 'brakes') { hiss(d, t, 'bandpass', 3400, 2300, 14, 0.15, 0.5, 0.9); hiss(d, t + 0.9, 'highpass', 2400, 900, 0.7, 0.01, 0.5, 0.6); }
   else if (name === 'smash') { hiss(d, t, 'highpass', 3800, 2600, 0.8, 0.001, 0.8, 0.12); hiss(d, t + 0.03, 'bandpass', 6200, 4200, 2, 0.002, 0.5, 0.3); for (let k = 0; k < 9; k++) tone(d, t + 0.04 + R() * 0.38, 'sine', 2600 + R() * 3800, 2400 + R() * 3000, 0.001, 0.1 + R() * 0.12, 0.07 + R() * 0.09); }
   else if (name === 'hinge') { hiss(d, t, 'bandpass', 700, 420, 5, 0.03, 0.25, 0.16); tone(d, t + 0.15, 'sine', 150, 70, 0.002, 0.7, 0.12); hiss(d, t + 0.15, 'lowpass', 1500, 300, 1, 0.001, 0.5, 0.07); }

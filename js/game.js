@@ -2,13 +2,13 @@
 // No screen, no fingers and no sound in here, so tests can play it.
 import { clamp, lerp, smooth, wrapAngle, turnTo, joint, rayAt, TAU } from './math.js';
 import { T } from './words.js';
-import { floorAt, level2, cellOf, START, PICKUPS, LEVEL, EDGE, push, rayWorld } from './level.js';
+import { homes, floorAt, level2, cellOf, START, PICKUPS, LEVEL, EDGE, push, rayWorld } from './level.js';
 import { BONES, PAL, wound, LOST, B, poseZombie, poseCrew, poseSoul, holdGun, holdRim, skin, hitBody, PARTS } from './body.js';
 import { GUNS, ORDER, NADES, CARRY, force } from './guns.js';
 import { RIGS, Rigs, BLAST, JEEPS } from './boom.js';
 import { DOORS, WOOD, LEAF, Doors, boards, crosses, full } from './doors.js';
 import { JEEP, SPOTS, RIM, place as onCar, shove, drive, jeepBones } from './jeep.js';
-import { BUS, ROLL, STOP, END, NONE, CRY, PACK, COME, IN, LOST_, HURT, back, side, boxOf, busBones, shove as nudge } from './bus.js';
+import { BUS, ROLL, STOP, END, NONE, CRY, PACK, COME, IN, LOST_, HURT, MID, facing, side, boxOf, busBones, shove as nudge } from './bus.js';
 import { Sim, applyHit, unpackSnap, goodSnap, traits, WALK, BITE, DEAD, REST, FIGHT, OVER } from './sim.js';
 import { Chair, SEATS } from './net.js';
 import { Fx, Nade } from './fx.js';
@@ -173,13 +173,13 @@ export class Game {
   // --- the bus and the one who shouts, from the phone that runs them
   escort(s, dt) {
     const b = this.ferry, n = s.bus, o = s.soul, c = this.soul; if (!b || !n) return; const old = b.said, went = old ? clamp(b.z - n.z, -0.5, 0.5) : 0; b.said = { ...n, soul: o.st, angry: s.angry }; b.spin = (b.spin + went / 0.5) % TAU; b.z = n.z; b.v = n.v; b.st = n.st; b.t = n.t; b.saved = n.saved; b.lost = n.lost; b.won = n.won; b.trip = n.trip; b.hp = n.hp; const run = n.hp > 0;
-    b.bob = run ? Math.sin(this.time * 43) * 0.004 + Math.sin(this.time * 2.1) * 0.012 * n.v : -0.1; b.lean = run ? Math.sin(this.time * 1.3) * 0.006 * n.v : 0.03; busBones(b, b.pal, joint); this.rigs.bus = boxOf(b);
+    b.bob = run ? Math.sin(this.time * 43) * 0.004 + Math.sin(this.time * 2.1) * 0.012 * n.v : -0.1; b.lean = run ? Math.sin(this.time * 1.3) * 0.006 * n.v : 0.03; const face = o.st === NONE ? 0 : facing(homes()[o.home]), on = o.st === IN && this.time < c.aboard; b.open ||= { [-1]: 0, 1: 0 }; for (const q of [-1, 1]) { const to = run && q === face && (n.st === STOP || on) ? 1 : 0, was = b.open[q]; b.open[q] = clamp(was + (to ? dt : -dt) / 0.7, 0, 1); if (old && (to ? was === 0 : was === 1 && b.open[q] < 1)) this.say('hiss', { x: q * BUS.wide, z: b.z + MID }); } busBones({ ...b, open: { [-1]: smooth(b.open[-1]), 1: smooth(b.open[1]) } }, b.pal, joint); this.rigs.bus = boxOf(b);
     if (old) {
       if (n.hp < old.hp) { if (run) { const q = side(b, this.me.x, this.me.z); this.fx.dust(q.x, 1.1, q.z, 2); this.say('dent', { x: 0, z: b.z }, n.hp); if (old.hp >= BUS.hits * 0.35 && n.hp < BUS.hits * 0.35) this.say('weak'); } else { for (const z of [-3.4, 0, 3.4]) this.fx.bang((z % 2) * 0.4, 1.4, b.z + z); this.fx.shake = Math.min(1.8, this.fx.shake + Math.max(0, 2.2 - Math.hypot(this.me.x, this.me.z - b.z) * 0.06)); this.say('bang', { x: 0, z: b.z, big: true }); this.blown(0, b.z, 9, 45, 5); } }
       if (n.won && !old.won) this.say('won', n.saved, n.lost); if (n.st !== old.st) this.say(n.st === STOP ? 'halt' : n.st === END ? 'end' : 'roll', { x: 0, z: b.z }); if (s.angry && !old.angry && o.st !== LOST_) this.say('rouse');
       if (o.st !== old.soul) { const k = o.st === PACK ? 'pack' : o.st === COME ? old.soul === HURT ? 'again' : 'go' : o.st === IN ? 'in' : o.st === HURT ? 'hurt' : o.st === LOST_ ? 'lost' : ''; if (k) this.say('soul', k, o.who); }
     }
-    if (o.st === NONE || o.st === IN) { c.shown = false; c.st = o.st; return; } if (c.st !== o.st && o.st === CRY) { c.x = o.x; c.z = o.z; c.next = this.time + 0.2; c.turnNo = 0; c.wave = 0; } c.st = o.st; c.who = o.who; c.hp = o.hp; c.idle = c.t === o.t ? (c.idle || 0) + dt : 0; /* nobody is with them, so nothing gets packed */ c.t = o.t; c.help = o.help; c.shown = true;
+    if (o.st === IN && old?.soul === COME) c.aboard = this.time + 1; if (o.st === IN && this.time < c.aboard) { c.st = IN; const x = facing(homes()[o.home]), k = Math.min(1, dt * 4.5); c.yaw = turnTo(c.yaw, -x * Math.PI / 2, dt * 9); c.x = lerp(c.x, x * 0.55, k); c.z = lerp(c.z, b.z + MID, k * 1.5); c.y = lerp(c.y, 0.46, k * 1.3); c.pace = 0.6; c.phase += dt * 7; c.wave = c.scared = 0; poseSoul(c.bones, c, this.time); skin(c.pal, c.bones); return; } /* up the step and in */ if (o.st === NONE || o.st === IN) { c.shown = false; c.st = o.st; return; } if (c.st !== o.st && o.st === CRY) { c.x = o.x; c.z = o.z; c.next = this.time + 0.2; c.turnNo = 0; c.wave = 0; } c.st = o.st; c.who = o.who; c.hp = o.hp; c.idle = c.t === o.t ? (c.idle || 0) + dt : 0; /* nobody is with them, so nothing gets packed */ c.t = o.t; c.help = o.help; c.shown = true;
     if (o.st === CRY && this.time >= c.next) { c.next = this.time + 5.5; c.crying = 2.4; this.say('shout', c, o.who, c.turnNo++); } c.crying = Math.max(0, (c.crying || 0) - dt);
     const go = Math.hypot(o.x - c.x, o.z - c.z), v = go < 2 ? go / Math.max(dt, 1e-3) : 0, low = o.st === HURT || o.st === LOST_; c.x = o.x; c.z = o.z; c.yaw = turnTo(c.yaw, o.yaw, dt * 9); c.pace = lerp(c.pace, clamp(v / 3.4, 0, 1.3), Math.min(1, dt * 8)); c.phase += v * dt * 3.1; c.down = clamp(c.down + (low ? dt * 2.5 : -dt * 2), 0, 1); c.wave = lerp(c.wave || 0, c.crying > 0 ? 1 : 0, Math.min(1, dt * 6)); c.scared = lerp(c.scared || 0, s.angry && !low && c.pace < 0.2 ? 1 : 0, Math.min(1, dt * 3)); c.lift = lerp(c.lift || 0, this.sill(c, low), Math.min(1, dt * 7)); c.y = floorAt(c.x, c.z) + c.lift; poseSoul(c.bones, c, o.st === LOST_ ? 0 : this.time); skin(c.pal, c.bones);
   }
