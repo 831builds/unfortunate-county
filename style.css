@@ -78,3 +78,4 @@ html:not([data-ready]) .sheet > :not(h1) { visibility: hidden; } /* no words yet
 @keyframes wave { from { opacity: .35; } to { opacity: 1; } }
 #gone { background: var(--red); font-size: 17px; margin-bottom: 8px; }
 @keyframes silent { 0%, 23.9% { opacity: 1; } 24%, 74% { opacity: 0; } 74.1%, 100% { opacity: 1; } }
+/* the 831Builds bar, on the start screen only */ .sheet > a.home831 { position: absolute; inset: 0 0 auto; } #front { padding-top: calc(var(--t) + 46px + 3vh); } #front #lang { top: calc(var(--t) + 46px + 3vh - 7px); }
